@@ -631,44 +631,44 @@ const workshopEvents = (() => {
   const two = v => String(v).padStart(2, '0'), at = (y, m, d) => new Date(y, m-1, d), plus = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate()+n);
   const nth = (y, m, weekday, n) => { const first = at(y, m, 1).getDay(); return at(y, m, 1+(weekday-first+7)%7+7*(n-1)); };
   function easter(y) { const a = y%19, b = Math.floor(y/100), c = y%100, d = Math.floor(b/4), e = b%4, f = Math.floor((b+8)/25), g = Math.floor((b-f+1)/3), h = (19*a+b-d-g+15)%30, i = Math.floor(c/4), k = c%4, l = (32+2*e+2*i-h-k)%7, m = Math.floor((a+11*h+22*l)/451), n = h+l-7*m+114; return at(y, Math.floor(n/31), n%31+1); }
-  // id, name, its four toys, what she can wear at the end, two colours, its tune (a file in app/audio; null: the world's own), a line about it
+  // id, name, its four toys, what she can wear at the end, two colours, a line about it
   const MONTHS = [
-    ['jan','Winter Wonderland',['snowglobe','hotcocoa','skipenguin','mittens'],'hat-earmuffs',['#2f7fb8','#cfeaf6'],null,'Snow is falling on the workshop.'],
-    ['feb','Sweetheart Season',['cupidbear','lovebug','lovepotion','heartballoons'],'face-hearts',['#c62e58','#ffd0dc'],'valentine','Love is in the air, and on the workbench.'],
-    ['mar','Luck of the Toymaker',['leprechaun','potofgold','luckypig','shamrock'],'hat-lucky',['#1f8a4a','#ffe08a'],'w14','There is gold at the end of this one.'],
-    ['apr','Spring Fling',['easterbunny','paintedegg','hatchling','rainduck'],'hat-bunnyears',['#7a5cc4','#d9f2c8'],'spring','Everything is hatching.'],
-    ['may','Blossom Festival',['flowerbear','nestlings','maypole','strawberrycart'],'hat-flowers',['#d0467e','#fbe3ec'],'spring','The garden has come to the workshop.'],
-    ['jun','Splash Party',['flamingofloat','coolcrab','lemonadestand','surfpup'],'face-snorkel',['#1897b5','#fff0a8'],'w18','Summer is here. Bring a towel.'],
-    ['jul','Star-Spangled Fair',['fireworkrocket','sambear','libertybell','goldeagle'],'hat-samhat',['#27489c','#f5e9dc'],'fireworks','Stars, stripes and sparklers.'],
-    ['aug','Island Luau',['tikitotem','ukulele','hulabear','volcano'],'neck-lei',['#d8622a','#fbe2a0'],'w18','Aloha from the workshop.'],
-    ['sep','Harvest Fair',['haywagon','applebasket','leaffox','pumpkincrow'],'hat-strawhat',['#b4631c','#f8dfa0'],'harvest','The barn doors are open.'],
-    ['oct','Spooky Season',['jackolantern','trickghost','mummybear','witchbrew'],'hat-witchhat',['#5c2f86','#ffb347'],'spooky','Something giggles under the workbench.'],
-    ['nov','Thankful Table',['pilgrimturkey','cornucopia','pumpkinpie','paradeballoon'],'hat-leaves',['#a1461c','#f6d9a6'],'harvest','So much to be grateful for.'],
-    ['dec','Christmas Workshop',['santa','xmastree','nutcracker','santasleigh'],'hat-santahat',['#b3222c','#e9f5df'],'carols','The busiest month in the workshop.']];
+    ['jan','Winter Wonderland',['snowglobe','hotcocoa','skipenguin','mittens'],'hat-earmuffs',['#2f7fb8','#cfeaf6'],'Snow is falling on the workshop.'],
+    ['feb','Sweetheart Season',['cupidbear','lovebug','lovepotion','heartballoons'],'face-hearts',['#c62e58','#ffd0dc'],'Love is in the air, and on the workbench.'],
+    ['mar','Luck of the Toymaker',['leprechaun','potofgold','luckypig','shamrock'],'hat-lucky',['#1f8a4a','#ffe08a'],'There is gold at the end of this one.'],
+    ['apr','Spring Fling',['easterbunny','paintedegg','hatchling','rainduck'],'hat-bunnyears',['#7a5cc4','#d9f2c8'],'Everything is hatching.'],
+    ['may','Blossom Festival',['flowerbear','nestlings','maypole','strawberrycart'],'hat-flowers',['#d0467e','#fbe3ec'],'The garden has come to the workshop.'],
+    ['jun','Splash Party',['flamingofloat','coolcrab','lemonadestand','surfpup'],'face-snorkel',['#1897b5','#fff0a8'],'Summer is here. Bring a towel.'],
+    ['jul','Star-Spangled Fair',['fireworkrocket','sambear','libertybell','goldeagle'],'hat-samhat',['#27489c','#f5e9dc'],'Stars, stripes and sparklers.'],
+    ['aug','Island Luau',['tikitotem','ukulele','hulabear','volcano'],'neck-lei',['#d8622a','#fbe2a0'],'Aloha from the workshop.'],
+    ['sep','Harvest Fair',['haywagon','applebasket','leaffox','pumpkincrow'],'hat-strawhat',['#b4631c','#f8dfa0'],'The barn doors are open.'],
+    ['oct','Spooky Season',['jackolantern','trickghost','mummybear','witchbrew'],'hat-witchhat',['#5c2f86','#ffb347'],'Something giggles under the workbench.'],
+    ['nov','Thankful Table',['pilgrimturkey','cornucopia','pumpkinpie','paradeballoon'],'hat-leaves',['#a1461c','#f6d9a6'],'So much to be grateful for.'],
+    ['dec','Christmas Workshop',['santa','xmastree','nutcracker','santasleigh'],'hat-santahat',['#b3222c','#e9f5df'],'The busiest month in the workshop.']];
   const STEPS = [8, 20, 36, 56, 80], SHORT = [12, 24], OURS = [6, 14, 24, 36];
   // The big days: from and to, the toy, something to wear.
   const DAYS = [
-    ['newyear','New Year’s Eve',y => [at(y, 12, 29), at(y+1, 1, 3)],'midnightclock','face-stars',['#1d2f6f','#ffe08a'],'newyear','Three, two, one…'],
-    ['valentine','Valentine’s Day',y => [at(y, 2, 11), at(y, 2, 16)],'heartballoonride','ears-heartdrops',['#c21f45','#ffd9e2'],'valentine','A ride for two.'],
-    ['patrick','St. Patrick’s Day',y => [at(y, 3, 14), at(y, 3, 19)],'goldclover','ears-gems',['#157a3d','#fff0a0'],'w14','Everyone is a little lucky today.'],
-    ['easter','Easter',y => { const e = easter(y); return [plus(e, -4), plus(e, 2)]; },'jewelegg','hat-candy',['#8759c9','#fff3b0'],'spring','One very special egg is hidden here.'],
-    ['mothers','Mother’s Day',y => { const d = nth(y, 5, 0, 2); return [plus(d, -4), plus(d, 2)]; },'mamabear','neck-locket',['#d05a86','#fdebd8'],'w07','For the ones who hold us.'],
-    ['july4','Fourth of July',y => [at(y, 7, 1), at(y, 7, 6)],'skyshow','face-shades',['#1f3f95','#ffd9d9'],'fireworks','Look up!'],
-    ['halloween','Halloween',y => [at(y, 10, 27), at(y, 11, 2)],'hauntedhouse','face-mask',['#3d1f5e','#ff9f3a'],'spooky','Trick or treat?'],
-    ['thanksgiving','Thanksgiving',y => { const d = nth(y, 11, 4, 4); return [plus(d, -4), plus(d, 3)]; },'feasttable','body-apron',['#94421a','#ffe2ad'],'harvest','There is always room for one more.'],
-    ['christmas','Christmas Week',y => [at(y, 12, 19), at(y, 12, 27)],'stockingkitten','body-xmas',['#14623b','#ffd9d0'],'christmas','Something is wriggling in that stocking.']];
+    ['newyear','New Year’s Eve',y => [at(y, 12, 29), at(y+1, 1, 3)],'midnightclock','face-stars',['#1d2f6f','#ffe08a'],'Three, two, one…'],
+    ['valentine','Valentine’s Day',y => [at(y, 2, 11), at(y, 2, 16)],'heartballoonride','ears-heartdrops',['#c21f45','#ffd9e2'],'A ride for two.'],
+    ['patrick','St. Patrick’s Day',y => [at(y, 3, 14), at(y, 3, 19)],'goldclover','ears-gems',['#157a3d','#fff0a0'],'Everyone is a little lucky today.'],
+    ['easter','Easter',y => { const e = easter(y); return [plus(e, -4), plus(e, 2)]; },'jewelegg','hat-candy',['#8759c9','#fff3b0'],'One very special egg is hidden here.'],
+    ['mothers','Mother’s Day',y => { const d = nth(y, 5, 0, 2); return [plus(d, -4), plus(d, 2)]; },'mamabear','neck-locket',['#d05a86','#fdebd8'],'For the ones who hold us.'],
+    ['july4','Fourth of July',y => [at(y, 7, 1), at(y, 7, 6)],'skyshow','face-shades',['#1f3f95','#ffd9d9'],'Look up!'],
+    ['halloween','Halloween',y => [at(y, 10, 27), at(y, 11, 2)],'hauntedhouse','face-mask',['#3d1f5e','#ff9f3a'],'Trick or treat?'],
+    ['thanksgiving','Thanksgiving',y => { const d = nth(y, 11, 4, 4); return [plus(d, -4), plus(d, 3)]; },'feasttable','body-apron',['#94421a','#ffe2ad'],'There is always room for one more.'],
+    ['christmas','Christmas Week',y => [at(y, 12, 19), at(y, 12, 27)],'stockingkitten','body-xmas',['#14623b','#ffd9d0'],'Something is wriggling in that stocking.']];
   const PRIVATE = [
-    ['birthday','Birthday Week',['birthdaybear','gifttower','pinata'],'hat-party',['#c93a86','#fff0b0'],'birthday','This one is all about you.'],
-    ['anniversary','Anniversary Week',['toastglasses','ringdoves','weddingbears'],'hat-veil',['#a8323f','#fff3dc'],'valentine','Here’s to the two of you.']];
-  const make = (id, year, name, start, end, prizes, colors, tune, text, kind, shelf) => ({id, key:id+'-'+year, name, start:start.getTime(), end:end.getTime(), prizes, colors, tune, text, kind, shelf});
+    ['birthday','Birthday Week',['birthdaybear','gifttower','pinata'],'hat-party',['#c93a86','#fff0b0'],'This one is all about you.'],
+    ['anniversary','Anniversary Week',['toastglasses','ringdoves','weddingbears'],'hat-veil',['#a8323f','#fff3dc'],'Here’s to the two of you.']];
+  const make = (id, year, name, start, end, prizes, colors, text, kind, shelf) => ({id, key:id+'-'+year, name, start:start.getTime(), end:end.getTime(), prizes, colors, text, kind, shelf});
   const rungs = (steps, toys, item) => [...toys.map(t => ['toy', t]), ['item', item]].map((p, i) => [steps[i], ...p]);
   // Every event that touches the days around `now`; `days` holds the two private dates as MM-DD.
   function all(now, days = {}) {
     const y = now.getFullYear(), list = [];
-    for (const m of [0, 1]) { const d = new Date(y, now.getMonth()+m, 1), [id, name, toys, item, colors, tune, text] = MONTHS[d.getMonth()]; list.push(make(id, d.getFullYear(), name, d, new Date(d.getFullYear(), d.getMonth()+1, 1), rungs(STEPS, toys, item), colors, tune, text, 'month', 'ev-'+id)); }
+    for (const m of [0, 1]) { const d = new Date(y, now.getMonth()+m, 1), [id, name, toys, item, colors, text] = MONTHS[d.getMonth()]; list.push(make(id, d.getFullYear(), name, d, new Date(d.getFullYear(), d.getMonth()+1, 1), rungs(STEPS, toys, item), colors, text, 'month', 'ev-'+id)); }
     for (const year of [y-1, y, y+1]) {
-      for (const [id, name, when, toy, item, colors, tune, text] of DAYS) { const [a, b] = when(year); list.push(make(id, year, name, a, b, rungs(SHORT, [toy], item), colors, tune, text, 'day', 'ev-days')); }
-      for (const [id, name, toys, item, colors, tune, text] of PRIVATE) { if (!/^\d{2}-\d{2}$/.test(days[id] ?? '')) continue; const [m, d] = days[id].split('-').map(Number), on = at(year, m, d); list.push(make(id, year, name, plus(on, -3), plus(on, 4), rungs(OURS, toys, item), colors, tune, text, 'ours', 'ev-'+id)); }
+      for (const [id, name, when, toy, item, colors, text] of DAYS) { const [a, b] = when(year); list.push(make(id, year, name, a, b, rungs(SHORT, [toy], item), colors, text, 'day', 'ev-days')); }
+      for (const [id, name, toys, item, colors, text] of PRIVATE) { if (!/^\d{2}-\d{2}$/.test(days[id] ?? '')) continue; const [m, d] = days[id].split('-').map(Number), on = at(year, m, d); list.push(make(id, year, name, plus(on, -3), plus(on, 4), rungs(OURS, toys, item), colors, text, 'ours', 'ev-'+id)); }
     }
     return list;
   }
@@ -1374,7 +1374,7 @@ if (typeof module !== 'undefined') module.exports = workshopCampaign;
 <script>/* Plays the recorded effects and music. Effects live in one file, the sheet, and are cut out of it by a list of times; each tune is its own
    file and is only fetched when it is needed. If a file cannot be reached the game simply stays quiet and tries again later. */
 const workshopSound = (() => {
-  const SHEET = {"click":0.1,"at":{"pick":[0.2,0.217],"put":[0.497,0.2199],"tick":[0.7969,0.0979],"bump":[0.9748,0.2],"tap":[1.2548,0.2],"swish":[1.5348,0.3847],"open":[1.9995,0.5802],"close":[2.6596,0.4991],"warn":[3.2387,0.4988],"rush":[3.8175,0.2997],"chute":[4.1972,0.5304],"note":[4.8076,1.3978],"chord":[6.2854,1.5998],"crate":[7.9652,0.9582],"melt":[9.0035,0.8899],"unlock":[9.9734,1.1],"door":[11.1534,0.9989],"screw":[12.2322,0.7],"unwrap":[13.0122,0.7994],"dip":[13.8917,0.9],"turn":[14.8717,0.4495],"press":[15.4012,0.55],"oneway":[16.0312,0.2996],"flip":[16.4108,0.5366],"doll":[17.0274,0.7962],"gold":[17.9036,1.398],"rope":[19.3815,0.6997],"ready":[20.1612,0.7987],"bonus":[21.0399,1.2977],"alarm":[22.4176,0.9991],"calmed":[23.4967,0.8996],"hammer":[24.4763,1.2047],"freeze":[25.7609,2.5373],"thaw":[28.3782,2.0609],"sand":[30.5191,1.7],"tock1":[32.2991,0.2987],"tock2":[32.6778,0.298],"win":[33.0558,2.9997],"fail":[36.1355,3.3987],"star1":[39.6143,1.2],"star2":[40.8943,1.2],"star3":[42.1743,1.8],"cheer":[44.0543,5.3129],"nice":[49.4471,2.103],"sad":[51.6302,2.3998],"slip":[54.1099,1.0987],"drop":[55.2887,1.696],"heartbreak":[57.0646,3.2],"mend":[60.3446,2.5639],"heart1":[62.9885,1.0],"roll":[64.0685,0.8999],"whistle":[65.0484,1.8],"hop":[66.9284,0.5],"land":[67.5084,0.6999],"brake":[68.2883,0.7998],"tumble":[69.1681,1.4247],"gift":[70.6728,2.1081],"coins":[72.8609,1.141],"coin":[74.082,0.4799],"peg":[74.6418,0.16],"whirl":[74.8818,0.9979],"prize":[75.9598,2.3683],"scrape":[78.408,0.4999],"found":[78.9879,1.142],"nothing":[80.21,0.7],"chest":[80.99,3.5998],"shelve":[84.6698,1.1],"stamp":[85.8498,0.6871],"sticker":[86.6169,0.6],"dress":[87.2969,0.7996],"buy":[88.1765,1.0738],"love":[89.3303,2.5497],"kiss":[91.96,0.9],"drumroll":[92.94,2.4],"section":[95.42,7.8],"world":[103.2999,14.525],"boom":[117.9049,1.1692],"crackle":[119.1541,1.4457],"rocket":[120.6798,1.0961],"applause":[121.8559,3.5972],"curtain":[125.5331,1.6],"party":[127.2131,1.2823],"jingle":[128.5754,1.2378],"bot_hey":[129.8932,0.7959],"bot_wow":[130.769,0.8963],"bot_giggle":[131.7453,0.8948],"bot_hum":[132.72,1.3955],"bot_oops":[134.1956,0.7958],"bot_think":[135.0713,0.9963],"bot_tickle":[136.1476,1.0932],"bot_yay":[137.3209,1.1971],"bot_dance":[138.598,1.3281],"bot_sad":[140.0061,1.2942],"bot_yawn":[141.3804,1.5954],"bot_love":[143.0558,1.1957],"bot_uhoh":[144.3315,0.8956],"bot_go":[145.3071,0.797]}}, TUNES = {"birthday":{"bpm":96,"key":"C","loop":45.0},"carols":{"bpm":82,"key":"F","loop":93.65854},"christmas":{"bpm":84,"key":"G","loop":68.57143},"fireworks":{"bpm":84,"key":"G","loop":91.42857},"harvest":{"bpm":76,"key":"F","loop":101.05263},"newyear":{"bpm":74,"key":"F","loop":103.78378},"spooky":{"bpm":76,"key":"Am","loop":75.78947},"spring":{"bpm":92,"key":"G","loop":62.6087},"valentine":{"bpm":88,"key":"D","loop":65.45455},"w01":{"bpm":76,"key":"F","loop":101.05263},"w02":{"bpm":72,"key":"Am","loop":106.66667},"w03":{"bpm":80,"key":"G","loop":96.0},"w04":{"bpm":78,"key":"Bb","loop":98.46154},"w05":{"bpm":74,"key":"Eb","loop":103.78378},"w06":{"bpm":70,"key":"D","loop":109.71429},"w07":{"bpm":78,"key":"C","loop":98.46154},"w08":{"bpm":74,"key":"G","loop":103.78378},"w09":{"bpm":72,"key":"D","loop":106.66667},"w10":{"bpm":76,"key":"F","loop":101.05263},"w11":{"bpm":70,"key":"Am","loop":109.71429},"w12":{"bpm":66,"key":"Em","loop":116.36364},"w13":{"bpm":78,"key":"G","loop":98.46154},"w14":{"bpm":74,"key":"A","loop":103.78378},"w15":{"bpm":72,"key":"Cm","loop":106.66667},"w16":{"bpm":74,"key":"Dm","loop":103.78378},"w17":{"bpm":68,"key":"C","loop":112.94118},"w18":{"bpm":78,"key":"F","loop":98.46154},"w19":{"bpm":66,"key":"Eb","loop":116.36364},"w20":{"bpm":72,"key":"D","loop":106.66667}};
+  const SHEET = {"click":0.1,"at":{"pick":[0.2,0.217],"put":[0.497,0.2199],"tick":[0.7969,0.0979],"bump":[0.9748,0.2],"tap":[1.2548,0.2],"swish":[1.5348,0.3847],"open":[1.9995,0.5802],"close":[2.6596,0.4991],"warn":[3.2387,0.4988],"rush":[3.8175,0.2997],"chute":[4.1972,0.5304],"note":[4.8076,1.3978],"chord":[6.2854,1.5998],"crate":[7.9652,0.9582],"melt":[9.0035,0.8899],"unlock":[9.9734,1.1],"door":[11.1534,0.9989],"screw":[12.2322,0.7],"unwrap":[13.0122,0.7994],"dip":[13.8917,0.9],"turn":[14.8717,0.4495],"press":[15.4012,0.55],"oneway":[16.0312,0.2996],"flip":[16.4108,0.5366],"doll":[17.0274,0.7962],"gold":[17.9036,1.398],"rope":[19.3815,0.6997],"ready":[20.1612,0.7987],"bonus":[21.0399,1.2977],"alarm":[22.4176,0.9991],"calmed":[23.4967,0.8996],"hammer":[24.4763,1.2047],"freeze":[25.7609,2.5373],"thaw":[28.3782,2.0609],"sand":[30.5191,1.7],"tock1":[32.2991,0.2987],"tock2":[32.6778,0.298],"win":[33.0558,2.9997],"fail":[36.1355,3.3987],"star1":[39.6143,1.2],"star2":[40.8943,1.2],"star3":[42.1743,1.8],"cheer":[44.0543,5.3129],"nice":[49.4471,2.103],"sad":[51.6302,2.3998],"slip":[54.1099,1.0987],"drop":[55.2887,1.696],"heartbreak":[57.0646,3.2],"mend":[60.3446,2.5639],"heart1":[62.9885,1.0],"roll":[64.0685,0.8999],"whistle":[65.0484,1.8],"hop":[66.9284,0.5],"land":[67.5084,0.6999],"brake":[68.2883,0.7998],"tumble":[69.1681,1.4247],"gift":[70.6728,2.1081],"coins":[72.8609,1.141],"coin":[74.082,0.4799],"peg":[74.6418,0.16],"whirl":[74.8818,0.9979],"prize":[75.9598,2.3683],"scrape":[78.408,0.4999],"found":[78.9879,1.142],"nothing":[80.21,0.7],"chest":[80.99,3.5998],"shelve":[84.6698,1.1],"stamp":[85.8498,0.6871],"sticker":[86.6169,0.6],"dress":[87.2969,0.7996],"buy":[88.1765,1.0738],"love":[89.3303,2.5497],"kiss":[91.96,0.9],"drumroll":[92.94,2.4],"section":[95.42,7.8],"world":[103.2999,14.525],"boom":[117.9049,1.1692],"crackle":[119.1541,1.4457],"rocket":[120.6798,1.0961],"applause":[121.8559,3.5972],"curtain":[125.5331,1.6],"party":[127.2131,1.2823],"jingle":[128.5754,1.2378],"bot_hey":[129.8932,0.7959],"bot_wow":[130.769,0.8963],"bot_giggle":[131.7453,0.8948],"bot_hum":[132.72,1.3955],"bot_oops":[134.1956,0.7958],"bot_think":[135.0713,0.9963],"bot_tickle":[136.1476,1.0932],"bot_yay":[137.3209,1.1971],"bot_dance":[138.598,1.3281],"bot_sad":[140.0061,1.2942],"bot_yawn":[141.3804,1.5954],"bot_love":[143.0558,1.1957],"bot_uhoh":[144.3315,0.8956],"bot_go":[145.3071,0.797]}}, TUNES = {"w01":{"bpm":76,"key":"F","loop":101.05263},"w02":{"bpm":72,"key":"Am","loop":106.66667},"w03":{"bpm":80,"key":"G","loop":96.0},"w04":{"bpm":78,"key":"Bb","loop":98.46154},"w05":{"bpm":74,"key":"Eb","loop":103.78378},"w06":{"bpm":70,"key":"D","loop":109.71429},"w07":{"bpm":78,"key":"C","loop":98.46154},"w08":{"bpm":74,"key":"G","loop":103.78378},"w09":{"bpm":72,"key":"D","loop":106.66667},"w10":{"bpm":76,"key":"F","loop":101.05263},"w11":{"bpm":70,"key":"Am","loop":109.71429},"w12":{"bpm":66,"key":"Em","loop":116.36364},"w13":{"bpm":78,"key":"G","loop":98.46154},"w14":{"bpm":74,"key":"A","loop":103.78378},"w15":{"bpm":72,"key":"Cm","loop":106.66667},"w16":{"bpm":74,"key":"Dm","loop":103.78378},"w17":{"bpm":68,"key":"C","loop":112.94118},"w18":{"bpm":78,"key":"F","loop":98.46154},"w19":{"bpm":66,"key":"Eb","loop":116.36364},"w20":{"bpm":72,"key":"D","loop":106.66667}};
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), later = typeof setTimeout === 'function' ? setTimeout : () => {};
   let ctx = null, bus = null, room = null, sheet = null, skew = 0, asked = 0, settings = {sound:true, music:true, haptics:true, loud:1, tune:.7}, away = false;
   // ----- files -----
@@ -3168,21 +3168,22 @@ const workshopArcade = (() => {
 <script>/* Putting away what she has won: the thing is held up at the bottom of the screen, its place lights up above, and she drags it there. Close to its
    place it snaps in by itself. The bookcase uses it for toys and the dressing room for clothes; until then the save keeps each of them as new. */
 const workshopUnpack = (() => {
-  const T = workshopStage, {clamp, soft, spring, out} = T, SNAP = 95, NEAR = 200, FLY = 170, REST = 640, IDLE = 1100, LOOP = 2700;   // stage units: snaps while still held, and when let go
+  const T = workshopStage, {clamp, soft, spring, out} = T, SNAP = 95, NEAR = 200, FLY = 170, REST = 640;   // stage units: snaps while still held, and when let go
   // `list`: what is still to be put away. `goal(id)`: where it belongs on the screen, {x, y, size}. `aim(id)` brings that place into view.
-  function create(env, {list, goal, aim, paint, name, title, hint, aside, setAside, put, landed, done, reach = 1}) {
-    const {g, D, now, calm, sfx, say, button, H, refresh, F} = env; let id = null, phase = '', t0 = 0, at = null, hold = null, from = null, idle = 0, shook = -1e9, count = 0;
-    const size = () => Math.min(430, 330+(H()-1536)*.16), low = () => H()-84, home = () => ({x:512, y:low()-198-size()/2, size:size()}), mix = (a, b, k) => ({x:a.x+(b.x-a.x)*k, y:a.y+(b.y-a.y)*k, size:a.size+(b.size-a.size)*k});
+  function create(env, {list, goal, aim, paint, name, title, hint, used, aside, setAside, put, landed, done, reach = 1}) {
+    const {g, D, now, calm, sfx, say, button, H, refresh, F} = env; let id = null, phase = '', t0 = 0, at = null, hold = null, from = null, shook = -1e9, count = 0;
+    const size = () => Math.min(430, 330+(H()-1536)*.16), low = () => H()-(aside ? 84 : 24), home = () => ({x:512, y:low()-198-size()/2, size:size()}), mix = (a, b, k) => ({x:a.x+(b.x-a.x)*k, y:a.y+(b.y-a.y)*k, size:a.size+(b.size-a.size)*k});
+    const tell = () => used() ? '' : hint;                       // said only until she has done it once
     const far = (p, q) => Math.hypot(p.x-q.x, p.y-q.y);
     function start(first) { const all = list(); count = 0; if (!all.length) return stop(); show(all.includes(first) ? first : all[0]); }
-    function show(k) { id = k; phase = 'show'; t0 = idle = now(); at = hold = from = null; aim(k); sfx(count++ ? 'found' : 'prize'); say(title(k) + ' ' + name(k) + '. ' + hint); refresh(); }
+    function show(k) { id = k; phase = 'show'; t0 = now(); at = hold = from = null; aim(k); sfx(count++ ? 'found' : 'prize'); say(title(k) + ' ' + name(k) + '. ' + tell()); refresh(); }
     function stop() { id = null; phase = ''; hold = null; }
     // In the hand it takes the size it will have on the shelf as it gets there.
     const held = () => { const h = home(), z = goal(id), k = clamp(1-(far(at, z)-SNAP*reach)/Math.max(1, far(h, z)*.7)); return {...at, size:h.size+(z.size-h.size)*soft(k)}; };
     function settle() { from = at ? held() : home(); hold = null; phase = 'snap'; t0 = now(); put(id); refresh(); }
     function down(x, y, e) { if (!id || phase !== 'show' && phase !== 'back') return; const p = where(); if (Math.abs(x-p.x) > p.size*.6 || Math.abs(y-p.y) > p.size*.6) return; hold = {dx:p.x-x, dy:p.y-y, x, y, e:e?.pointerId, moved:false}; at = {x:p.x, y:p.y}; phase = 'held'; sfx('hop'); }
     function move(x, y, e) { if (!hold || e?.pointerId !== hold.e) return; hold.moved ||= Math.hypot(x-hold.x, y-hold.y) > 14; at = {x:x+hold.dx, y:y+hold.dy}; if (hold.moved && far(at, goal(id)) < SNAP*reach) settle(); }
-    function up(e) { if (!hold || e && e.pointerId !== hold.e) return; const near = hold.moved && far(at, goal(id)) < NEAR*reach; if (near) return settle(); from = held(); if (!hold.moved) shook = now(); else sfx('swish'); hold = null; phase = 'back'; t0 = idle = now(); }
+    function up(e) { if (!hold || e && e.pointerId !== hold.e) return; const near = hold.moved && far(at, goal(id)) < NEAR*reach; if (near) return settle(); from = held(); if (!hold.moved) shook = now(); else sfx('swish'); hold = null; phase = 'back'; t0 = now(); }
     const where = () => phase === 'held' ? held() : phase === 'back' ? mix(from, home(), calm() ? 1 : out((now()-t0)/320)) : phase === 'snap' ? mix(from, goal(id), calm() ? 1 : soft((now()-t0)/FLY)) : home();
     function draw() {
       if (!id) return; const t = now(), z = goal(id), h = home(), age = t-t0;
@@ -3193,12 +3194,12 @@ const workshopUnpack = (() => {
       const beat = calm() ? .5 : .5+.5*Math.sin(t/240), r = z.size*(.56+.04*beat); g.save(); g.globalCompositeOperation = 'lighter'; const glow = g.createRadialGradient(z.x, z.y, r*.2, z.x, z.y, r*1.35); glow.addColorStop(0, `rgba(255,214,110,${.34+.2*beat})`); glow.addColorStop(1, 'rgba(255,190,70,0)'); g.fillStyle = glow; g.fillRect(z.x-r*1.4, z.y-r*1.4, r*2.8, r*2.8); g.restore();
       g.save(); g.strokeStyle = '#ffe49a'; g.lineWidth = 6; g.setLineDash([20, 15]); g.lineDashOffset = calm() ? 0 : -t/40; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8; D.round(g, z.x-r, z.y-r, 2*r, 2*r, r*.32); g.stroke(); g.restore();
       const p = where(), k = phase === 'show' && !calm() ? spring(age/560) : 1, wag = t-shook < 420 && !calm() ? Math.sin((t-shook)/28)*.09*(1-(t-shook)/420) : 0, still = phase === 'show' || phase === 'back' && age > 320;
-      if (still) { F.rays(h.x, h.y, h.size*.95, .75*soft(age/300), undefined, .45); if (t-idle > IDLE && !calm()) { const u = ((t-idle-IDLE)%LOOP)/LOOP, go = soft(u/.62), ghost = mix(h, z, go); if (u < .8) { g.save(); g.globalAlpha = .5*Math.min(1, u*8, (.8-u)*8); paint(id, ghost.x, ghost.y, ghost.size); g.restore(); } } }
+      if (still) { F.rays(h.x, h.y, h.size*.95, .75*soft(age/300), undefined, .45); }
       g.save(); g.translate(p.x, p.y); g.rotate(wag+(still && !calm() ? Math.sin(t/700)*.03 : 0)); g.scale(k, k); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = phase === 'held' ? 34 : 18; g.shadowOffsetY = phase === 'held' ? 26 : 10; paint(id, 0, 0, p.size); g.restore();
-      F.fitText(title(id), 512, h.y-h.size/2-22, 46, 900, '#ffd65c'); F.fitText(name(id), 512, low()-146, 56, 900); const left = list().length-1; F.fitText(hint + (left > 0 ? '  ' + left + ' more to go.' : ''), 512, low()-88, 34, 920, '#cfe3dc'); F.teal(aside, 512, low(), 470);
+      F.fitText(title(id), 512, h.y-h.size/2-22, 46, 900, '#ffd65c'); F.fitText(name(id), 512, low()-146, 56, 900); const left = list().length-1; const words = [tell(), left > 0 ? left + ' more to go' : ''].filter(Boolean).join('  '); if (words) F.fitText(words, 512, low()-88, 34, 920, '#cfe3dc'); if (aside) F.teal(aside, 512, low(), 470);
     }
     // The finger drags it; a keyboard or a screen reader has a button that puts it in its place.
-    function place() { if (!id || phase === 'snap' || phase === 'rest') return; const h = home(); button('Put away: ' + name(id), h.x-h.size/2, h.y-h.size/2, h.size, h.size, e => { if (e.detail === 0 && phase !== 'held') settle(); }); button(aside, 277, low()-48, 470, 96, () => { if (hold) return; sfx('tap'); const k = id; stop(); setAside(k); refresh(); }); }
+    function place() { if (!id || phase === 'snap' || phase === 'rest') return; const h = home(); button('Put away: ' + name(id), h.x-h.size/2, h.y-h.size/2, h.size, h.size, e => { if (e.detail === 0 && phase !== 'held') settle(); }); if (aside) button(aside, 277, low()-48, 470, 96, () => { if (hold) return; sfx('tap'); const k = id; stop(); setAside(k); refresh(); }); }
     return {start, stop, down, move, up, draw, place, get on() { return Boolean(id); }, get id() { return id; }, get flying() { return phase === 'snap' ? id : null; }, get state() { return id && {id, phase, at:where(), goal:goal(id)}; }};
   }
   return {create};
@@ -3224,7 +3225,7 @@ const workshopBookcase = (() => {
     const find = k => { for (const [t, list] of units.entries()) for (const [u, unit] of list.entries()) if (unit.items.some(([id]) => id === k)) return {tab:t, u}; return null; };
     // A new toy is held up and she puts it in its place; the case travels to the right compartment by itself.
     const seat = id => { const at = find(id), u = units[at.tab][at.u], [x, floor] = spot(u, u.items.findIndex(([k]) => k === id)); return {...at, x, floor, size:u.size, q:u.q}; };
-    const unpack = workshopUnpack.create(env, {list:() => save().waiting().toys, goal:id => { const s = seat(id); return {x:s.x, y:Y0()-scroll.pos+s.floor-s.size/2, size:s.size}; }, paint:(id, x, y, s) => S.toy(g, id, x, y, s), name:id => C.toy(id).name, title:id => { const k = C.SHELVES[C.toy(id).shelf].kind; return k === 'event' ? 'Limited edition from an event!' : k === 'trophy' ? 'A trophy!' : 'A new toy!'; }, hint:'Drag it to its place on the shelf.', aside:'Later', setAside:() => settle(),
+    const unpack = workshopUnpack.create(env, {list:() => save().waiting().toys, goal:id => { const s = seat(id); return {x:s.x, y:Y0()-scroll.pos+s.floor-s.size/2, size:s.size}; }, paint:(id, x, y, s) => S.toy(g, id, x, y, s), name:id => C.toy(id).name, title:id => { const k = C.SHELVES[C.toy(id).shelf].kind; return k === 'event' ? 'Limited edition from an event!' : k === 'trophy' ? 'A trophy!' : 'A new toy!'; }, hint:'Drag it to its place on the shelf.', used:() => count() > 0,
       aim:id => { const s = seat(id), y = Y0(); S.want(s.q.id); if (tab !== s.tab) { tab = s.tab; scroll.pos = 0; placed = -1; } scroll.max = 1e6; scroll.to(s.floor-s.size/2-Math.min(430, (H()-900-y)/2+140), 650); }, put:id => save().put(id),
       landed:(id, z) => { bounce.set(id, now()); sfx('shelve'); F.sprinkle(z.x, z.y+z.size*.2, 34, 640); const q = seat(id).q; if (q.items.every(([k]) => stands(k))) { banner = {text:q.name + ' complete!', t0:now()}; sfx('cheer', {wait:.2}); F.sprinkle(512, z.y, 60, 1100); } }, done:() => settle()});
     const full = () => Math.max(0, units[tab].tall+FOOT-view()+40), settle = () => { placed = -1; if (scroll.pos > full()) scroll.to(full(), 450); else scroll.max = full(); };   // near the foot the case is raised to show the place, and sinks back afterwards
@@ -3245,10 +3246,9 @@ const workshopBookcase = (() => {
       const fade = g.createLinearGradient(0, y0-6, 0, y0+34); fade.addColorStop(0, 'rgba(24,12,4,.75)'); fade.addColorStop(1, 'rgba(24,12,4,0)'); if (scroll.pos > 4) { g.fillStyle = fade; g.fillRect(0, y0-6, 1024, 40); }
       F.header('Bookcase'); F.tabs(TABS, tab, F.extra()*.2+188); if (scroll.max > UNIT*2 && scroll.max < 1e6) drawKnob(y0, list, first);
       if (scroll.still && first !== placed && !F.prize) { placed = first; refresh(); }
-      if (look) drawLook(); unpack.draw(); if (!unpack.on && !look && save().waiting().toys.length) F.plate(PUT(), 512, H()-92, 470, true, F.pulse());
+      if (look) drawLook(); unpack.draw();
       if (banner) { const u = (t-banner.t0)/2400; if (u > 1) banner = null; else { g.save(); g.globalAlpha = Math.min(1, (1-u)*5); const k = calm() ? 1 : spring(u*3.4); g.translate(512, y0+60); g.scale(k, k); F.fitText(banner.text, 0, 0, 72, 920, '#ffd65c'); g.restore(); } }
     }
-    const PUT = () => { const n = save().waiting().toys.length; return 'Put away ' + n + (n > 1 ? ' toys' : ' toy'); };
     // A brass knob on a rail for long journeys; while it is held it names the category it passes.
     const rail = y0 => [y0+90, H()-150];
     function drawKnob(y0, list, first) {
@@ -3272,7 +3272,7 @@ const workshopBookcase = (() => {
     function place() {
       if (look) { const cy = LY(); if (!look.own && save().orderable(look.id)) button('Order ' + look.word + ' for ' + C.ORDER + ' coins', 192, cy+545, 640, 190, order); button('Close', -20, 0, 1064, H(), () => { look = null; sfx('close'); refresh(); }).style.zIndex = -1; return; }
       const y = F.extra()*.2, list = units[tab]; button('Back to world map', 64, 16+y, 108, 108, () => { sfx('close'); go('map'); }); if (unpack.on) return unpack.place(); const strip = env.strip(Y0()); F.tabButtons(TABS, y+188, show);
-      const first = placed = level(scroll.pos), last = level(scroll.pos+view()+LOW), s = have(); for (const unit of list.slice(first, last+1)) unit.items.forEach(([id, word], i) => { const [x, floor] = spot(unit, i), w = unit.size-18; strip.append(button(s[id] ? word : 'Not found yet', x-w/2, Y0()+floor-unit.size-6, w, unit.size+18, () => tap(unit.q, id, word))); }); if (save().waiting().toys.length) button(PUT(), 277, H()-163, 470, 142, () => unpack.start());
+      const first = placed = level(scroll.pos), last = level(scroll.pos+view()+LOW), s = have(); for (const unit of list.slice(first, last+1)) unit.items.forEach(([id, word], i) => { const [x, floor] = spot(unit, i), w = unit.size-18; strip.append(button(s[id] ? word : 'Not found yet', x-w/2, Y0()+floor-unit.size-6, w, unit.size+18, () => tap(unit.q, id, word))); });
     }
     function down(x, y, e) { if (unpack.on) return unpack.down(x, y, e); if (look || F.prize || y < Y0()-6) return; if (x > 962 && scroll.max > UNIT*2) { knob = true; move(x, y); return; } scroll.down(y); }
     function move(x, y, e) { if (unpack.on) return unpack.move(x, y, e); if (knob) { const [a, b] = rail(Y0()); scroll.pos = clamp((y-a)/(b-a))*scroll.max; } else scroll.move(y); }
@@ -3328,7 +3328,7 @@ const workshopCalendar = (() => {
   function create(env) {
     const {g, D, C, now, calm, sfx, save, button, H, refresh, F, go} = env, scroll = T.scroller(now, calm); let t0 = 0, named = null;
     const Y0 = () => F.extra()*.2+196, live = () => { const on = save().running(); return [...on, ...save().live().filter(e => !on.some(o => o.key === e.key))]; }, coming = () => save().coming(), view = () => H()-Y0();
-    function enter() { if (live().some(e => /carols|christmas/.test(e.tune ?? ''))) sfx('jingle', {wait:.12}); t0 = now(); named = null; F.clear(); scroll.pos = 0; }
+    function enter() { t0 = now(); named = null; F.clear(); scroll.pos = 0; }
     const art = (g, kind, id, x, y, s, ghost) => kind === 'toy' ? S.toy(g, id, x, y, s, ghost) : workshopAvatar.item(g, id, x, y, s*.82, ghost, save().look());
     const fresh = id => Boolean(save().peek().fresh[id]);          // won, but not put away yet: a touch leads there
     const nameOf = (kind, id) => kind === 'toy' ? C.toy(id).name : C.NAMES[id];
@@ -3349,7 +3349,7 @@ const workshopCalendar = (() => {
       if (!list.length && !next) F.fitText('Nothing is on right now. Come back soon!', 512, 300, 40, 900); g.restore(); F.header('Events');
     }
     function place() { button('Back to world map', 64, 16+F.extra()*.2, 108, 108, () => { sfx('close'); go('map'); }); const strip = env.strip(Y0()-30), y0 = Y0(); live().forEach((e, i) => { const y = y0+52+i*(HIGH+GAP)+520, size = Math.min(170, 790/e.prizes.length), pts = save().peek().events[e.key] ?? 0; e.prizes.forEach(([n, kind, id], j) => { const x = 118+788*(j+1)/e.prizes.length-(j === e.prizes.length-1 ? 24 : 0)-size*.32; strip.append(button(nameOf(kind, id) + (pts >= n ? ', won' : ', ' + n + ' stars'), x-size*.45, y-106-size/2, size*.9, size+20, () => { if (fresh(id)) { sfx('open'); return go(kind === 'toy' ? 'shelf' : 'portrait'); } named = named === e.key+j ? null : e.key+j; sfx('tap'); })); }); }); }
-    return {enter, place, draw, scroll, down:(x, y) => scroll.down(y), move:(x, y) => scroll.move(y), up:() => scroll.up(), wheel:d => scroll.nudge(d), tune:() => save().running().find(e => e.tune)?.tune ?? null, get state() { return {events:live().map(e => e.id), next:coming()?.id ?? null}; }};
+    return {enter, place, draw, scroll, down:(x, y) => scroll.down(y), move:(x, y) => scroll.move(y), up:() => scroll.up(), wheel:d => scroll.nudge(d), get state() { return {events:live().map(e => e.id), next:coming()?.id ?? null}; }};
   }
   return {create};
 })();
@@ -3375,7 +3375,7 @@ const workshopPortrait = (() => {
     function fill() { const slot = TABS[tab][0], own = k => slot === 'pal' || save().owns(k), all = things(slot); list = [...CAN_BE_NONE.has(slot) ? [null] : [], ...all.filter(own), ...all.filter(k => !own(k))]; scroll.max = slot === 'me' ? 0 : Math.ceil(list.length/COLS)*(CELL+16)+40-view(); scroll.pos = 0; placed = -1; hint = null; }
     function enter() { t0 = now(); name = ''; F.clear(); fill(); unpack.start(); }
     // Something new to wear is held up first; dragged onto her picture it is put on, or it goes into the wardrobe for another day.
-    const unpack = workshopUnpack.create(env, {list:() => save().waiting().items, goal:() => ({x:512, y:PY(), size:W*.62}), reach:1.7, paint:(k, x, y, s) => { D.baked(g, 'clotheslight', [-170,-170,340,340], z => { const v = z.createRadialGradient(0, 0, 20, 0, 0, 168); v.addColorStop(0, 'rgba(255,238,200,.62)'); v.addColorStop(.55, 'rgba(255,228,170,.34)'); v.addColorStop(1, 'rgba(255,220,150,0)'); z.fillStyle = v; z.fillRect(-170, -170, 340, 340); }, x, y); F.picture({kind:'item', id:k}, x, y, s); }, name:k => C.NAMES[k], title:k => C.FESTIVE.includes(k) ? 'Limited edition from an event!' : /^(scene|frame)/.test(k) ? 'New for your portrait!' : 'Something new to wear!', hint:'Drag it onto your portrait.', aside:'Into the wardrobe',
+    const unpack = workshopUnpack.create(env, {list:() => save().waiting().items, goal:() => ({x:512, y:PY(), size:W*.62}), reach:1.7, paint:(k, x, y, s) => { D.baked(g, 'clotheslight', [-170,-170,340,340], z => { const v = z.createRadialGradient(0, 0, 20, 0, 0, 168); v.addColorStop(0, 'rgba(255,238,200,.62)'); v.addColorStop(.55, 'rgba(255,228,170,.34)'); v.addColorStop(1, 'rgba(255,220,150,0)'); z.fillStyle = v; z.fillRect(-170, -170, 340, 340); }, x, y); F.picture({kind:'item', id:k}, x, y, s); }, name:k => C.NAMES[k], title:k => C.FESTIVE.includes(k) ? 'Limited edition from an event!' : /^(scene|frame)/.test(k) ? 'New for your portrait!' : 'Something new to wear!', hint:'Drag it onto your portrait.', used:() => Object.keys(save().peek().closet).length > save().waiting().items.length, aside:'Into the wardrobe',
       aim:k => { tab = Math.max(0, TABS.findIndex(x => x[0] === k.split('-')[0])); fill(); }, put:k => { tab = Math.max(0, TABS.findIndex(x => x[0] === k.split('-')[0])); save().wear(k.split('-')[0], k); fill(); }, landed:k => { cheer = now(); name = C.NAMES[k]; sfx('dress'); const y = PY(); F.sprinkle(512-W*.4, y, 14, 520); F.sprinkle(512+W*.4, y, 14, 520); }, setAside:k => { save().put(k); fill(); if (save().waiting().items.length) unpack.start(); }});
     const cellAt = i => [34+(i%COLS)*(CELL+4)+CELL/2, Math.floor(i/COLS)*(CELL+16)+CELL/2+8];
     function wear(k) { const slot = TABS[tab][0]; if (k && slot !== 'pal' && !save().owns(k)) { hint = {k, t0:now()}; sfx('bump'); return; } if (!save().wear(slot, k)) return sfx('bump'); cheer = now(); name = k ? slot === 'pal' ? C.toy(k).name : C.NAMES[k] : ''; hint = null; sfx(k ? 'dress' : 'tap'); if (k) { const y = PY(); F.sprinkle(512-W*.4, y, 9, 420); F.sprinkle(512+W*.4, y, 9, 420); } refresh(); }
@@ -3483,8 +3483,8 @@ const workshopParty = (() => {
       const w = 512*k+90*(1-k), sway = calm() ? 0 : Math.sin(now()/600)*4*(1-k); g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 40; g.drawImage(art, 0, 0, 620, h, -30+sway, 0, w+34, h); g.translate(1024, 0); g.scale(-1, 1); g.drawImage(art, 0, 0, 620, h, -30+sway, 0, w+34, h); g.restore(); if (offscreen() > 0) { g.fillStyle = '#5d0a1c'; g.fillRect(-offscreen(), 0, offscreen()-28, h); g.fillRect(1052, 0, offscreen()-28, h); }
     }
     // ----- an event with every prize won -----
-    // Its own colors and tune, the prizes on show one after another, him dancing and fireworks until she taps.
-    function event(e, still, done) { show = {n:0, e, still, done, step:'event', t0:now(), said:0}; ribbon = null; rockets = []; sparks = []; for (const [, kind, k] of e.prizes) if (kind === 'toy') S.pic('toys/' + S.where(k)[0] + '.webp'); sfx('world'); sfx('applause', {wait:1.1}); env.music?.(e.tune ?? null, 1.5); if (!calm()) for (const [x, a] of [[0, -.36], [1024, -.64]]) F.sprinkle(x, H()*.8, 50, 1700, PARTY, .7, Math.PI*a); refresh(); }
+    // Its own colors, the prizes on show one after another, him dancing and fireworks until she taps.
+    function event(e, still, done) { show = {n:0, e, still, done, step:'event', t0:now(), said:0}; ribbon = null; rockets = []; sparks = []; for (const [, kind, k] of e.prizes) if (kind === 'toy') S.pic('toys/' + S.where(k)[0] + '.webp'); sfx('world'); sfx('applause', {wait:1.1}); if (!calm()) for (const [x, a] of [[0, -.36], [1024, -.64]]) F.sprinkle(x, H()*.8, 50, 1700, PARTY, .7, Math.PI*a); refresh(); }
     const shelfOf = n => n <= 3 ? [n] : [Math.ceil(n/2), n >> 1];
     function drawEvent() {
       const s = show, e = s.e, t = now()-s.t0, h = H(), [dark, light] = e.colors, x2 = F.extra(), top = 300+x2*.2, rows = shelfOf(e.prizes.length), by = h-250-x2*.08, size = rows.length > 1 ? 250 : 290, tall = size+66, zoom = Math.min(rows[0] > 2 ? 1.04 : 1.3, (by-330-top)/(tall*rows.length+34*(rows.length-1))), mid = (top+by-330)/2; if (s.step === 'bye' && t > (calm() ? 0 : 420)) { show = null; rockets = []; sparks = []; s.done?.(); refresh(); return; }
@@ -4159,8 +4159,8 @@ let pepped = Math.floor(Math.random()*99); const pep = () => { try { pepped = sa
 
 // ---------- sound ----------
 function applySound() { const s = stock().settings; sound.configure({sound:s.sound, music:s.music, haptics:s.haptics, loud:s.loud/10, tune:s.tune/10}); }
-// The map and the puzzles share one radio; on a big day the map plays that day's tune, and the events screen its own.
-function score() { const day = save.running().find(e => e.kind !== 'month' && e.tune), here = W.track(save.current()); if (party.busy) return; sound.music(screen === 'game' ? here : screen === 'event' ? calendar.tune() ?? day?.tune ?? here : day?.tune ?? here); }
+// One radio for the whole game, whatever day it is.
+function score() { if (!party.busy) sound.music(W.track(save.current())); }
 
 // ---------- getting about ----------
 function go(to, arg) {
@@ -4194,7 +4194,12 @@ function play(n) {
 // ---------- the map ----------
 const TALK = [['joy','Hello, hello!','bot_hey'],['giggle','Hee hee! That tickles!','bot_tickle'],['dance','Watch this!','bot_dance'],['joy','Next stop: everywhere!','bot_yay'],['giggle','Beep boop. That means I like you.','bot_love'],['joy','All aboard!','bot_go'],['dance','My gears feel groovy!','bot_dance'],['giggle','Who built you? You’re great.','bot_giggle'],['joy','I counted your toys. Twice.','bot_think'],['joy','Did you hug him today?','bot_love']]; let talk = 0;
 function chat() { if (map.riding || map.acting) return; const [move, text, voice] = TALK[talk++%TALK.length]; map.react(move, text, 2300); sfx(voice); say(text); }
-function drawMap() { if (!party.covers) { map.draw(); if (!map.moving && !party.busy) { portrait.badge(); arcade.drawIcons(); } } party.draw(); }
+// Her portrait and the icons fade away as he drives off, and come back once he has arrived.
+let shownAt = 0, shown = 1; const FADE = 450; function drawExtras() {
+  const t = now(), away = map.moving || party.busy, dt = Math.min(60, t-shownAt); shownAt = t; shown = party.busy ? 0 : calm() ? +!away : Math.max(0, Math.min(1, shown+(away ? -dt : dt)/FADE)); if (!shown) return;
+  g.save(); g.globalAlpha = shown*shown*(3-2*shown); portrait.badge(); arcade.drawIcons(); g.restore();
+}
+function drawMap() { if (!party.covers) { map.draw(); drawExtras(); } party.draw(); }
 function placeMap() {
   if (party.busy) return party.place(); const s = map.hud(), here = save.current(); road = document.createElement('div'); road.id = 'road'; hits.append(road); laid = new Map(); pave();
   if (!map.riding) { const [x, , flip] = map.home(here), b = button('The robot', x-78, -map.height(here)-128, 156, 196, chat); b.dataset.flip = flip; road.append(b); }
@@ -4274,7 +4279,7 @@ function status() { return unsaved ? 'Progress cannot be saved in this browser.'
 // ---------- loop ----------
 // Sixty pictures a second at most. Where nothing has been touched for a while and nothing is going on, half of that is plenty and spares the battery.
 let touched = 0, painted = 0; for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click']) addEventListener(e, () => { touched = now(); }, {capture:true, passive:true});
-const quiet = () => now()-touched > 8000 && !F.prize && !party.busy && (screen === 'game' ? !game.lively : screen === 'map' ? !map.moving : !['wheel', 'hunt', 'gift', 'shelf'].includes(screen));
+const quiet = () => now()-touched > 8000 && !F.prize && !party.busy && (screen === 'game' ? !game.lively : screen === 'map' ? !map.moving && shown === 1 : !['wheel', 'hunt', 'gift', 'shelf'].includes(screen));
 function frame(t = now()) {
   requestAnimationFrame(frame); if (t-painted < (quiet() ? 30 : 10)) return; painted = t; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#06262b'; g.fillRect(0, 0, innerWidth, innerHeight); g.setTransform(dpr*scale, 0, 0, dpr*scale, dpr*offX, 0);
   if (screen === 'gift') map.draw(); current().draw(); if (F.prize) F.drawPrize(); if (screen !== 'game') F.dust(); follow();
@@ -4282,7 +4287,7 @@ function frame(t = now()) {
 Promise.all([D.load(workshopArt), document.fonts?.load('800 40px Toy')]).then(() => { applySound(); layout(); openMap(); frame(); keepDraft(); document.body.dataset.ready = 'true'; const sign = $('loading'); sign.classList.add('gone'); setTimeout(() => sign.remove(), 500); })
   .catch(() => { const again = put('button', {type:'button'}, 'Try again'); again.onclick = () => location.reload(); $('loading-words').textContent = 'The workshop could not open.'; $('loading').append(again); });
 // Read-only hook for automated browser checks.
-globalThis.workshopDebug = {get play() { return game.play; }, get screen() { return screen; }, get prize() { return F.prize; }, toClient:(col, row) => { const [x, y] = game.toStage(col, row); return [offX+x*scale, y*scale]; }, at:(x, y) => [offX+x*scale, y*scale], save:() => structuredClone(stock()), rules:() => save, go, map, party, game, arcade, bookcase, love, calendar, portrait, settings, atlas, sound};
+globalThis.workshopDebug = {get play() { return game.play; }, get screen() { return screen; }, get prize() { return F.prize; }, toClient:(col, row) => { const [x, y] = game.toStage(col, row); return [offX+x*scale, y*scale]; }, at:(x, y) => [offX+x*scale, y*scale], save:() => structuredClone(stock()), rules:() => save, go, map, party, game, arcade, bookcase, love, calendar, portrait, settings, atlas, sound, get shown() { return shown; }};
 })();
 </script>
 <script>// Fills the phone with the rest of the game after the first visit and tells the settings screen how far it is.
