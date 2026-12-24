@@ -3338,7 +3338,8 @@ const workshopArcade = (() => {
       const s = save().peek(), y = extra()*.2+(extra() > 200 ? 330 : 300), events = save().running(), event = events[0], toys = save().waiting().toys.length, left = [{id:'love', label:'Love notes: win back hearts', word:'Love', ready:s.hearts < 1}], right = [];
       if (save().spins()) left.push({id:'wheel', label:'Prize wheel', word:'Spin!', n:save().spins(), hot:true}); if (save().giftReady()) left.push({id:'gift', label:'Daily gift', word:'Gift', hot:true});
       if (event || retired) right.push({id:'event', label:events.map(e => e.name).join(' and ') || retired.e.name, word:event && !retired ? workshopEvents.short(event.end-Date.now()) + ' left' : 'Complete!', events}); right.push({id:'hunt', label:'Toy hunt', word:'Toy hunt', n:s.hunt.plays, ready:save().chestReady(), stamps:s.stamps}, {id:'shelf', label:'Bookcase', word:toys > 1 ? 'New toys!' : toys ? 'New toy!' : 'Bookcase', n:toys, hot:toys > 0}); const day = save().puzzle(); if (day) right.push({id:'daily', label:day.done ? 'Daily puzzle, solved' : 'Daily puzzle', word:day.done ? 'Solved!' : 'Puzzle', done:day.done, ready:!day.done});
-      left.forEach((c, i) => { c.x = 94; c.y = y+(extra() > 200 ? 150 : 110)+i*206; }); right.forEach((c, i) => { c.x = 930; c.y = y+i*206; }); return [...left, ...right];
+      left.forEach((c, i) => { c.x = 94; c.y = y+(extra() > 200 ? 150 : 110)+i*206; }); right.forEach((c, i) => { c.x = 930; c.y = y+i*206; }); const out = env.apart(), all = [...left, ...right];
+      if (out) { left.forEach((c, i) => { c.x = 94-out; c.y = 460+i*270; }); right.forEach((c, i) => { c.x = 930+out; c.y = 300+i*270; }); } for (const c of all) c.k = out ? 1.3 : 1; return all;   // a wide screen: out beside the track, and larger
     };
     // Everything that is on lies fanned out like a hand of cards: what ends first on top, the rest peeking out behind it. `retired` is the card
     // of an event just finished: it is stamped, lifts off and spins away, and what lay behind it moves up.
@@ -3349,7 +3350,7 @@ const workshopArcade = (() => {
     function drawIcons() {
       const t = now(), list = ICONS(), bump = {}; for (const q of guests) if (t > q.t0+820 && t < q.t0+1150) bump[HOME[q.p.kind]] = Math.sin((t-q.t0-820)/330*Math.PI);
       for (const [i, c] of list.entries()) {
-        const live = c.hot || c.ready || c.n > 0, beat = calm() || !live ? 0 : Math.max(0, Math.sin(((t+i*900)%3600)/3600*TAU*3))*((t+i*900)%3600 < 1200 ? 1 : 0); g.save(); g.translate(c.x, c.y); const up = 1+.22*(bump[c.id] ?? 0); g.scale(up, up);
+        const live = c.hot || c.ready || c.n > 0, beat = calm() || !live ? 0 : Math.max(0, Math.sin(((t+i*900)%3600)/3600*TAU*3))*((t+i*900)%3600 < 1200 ? 1 : 0); g.save(); g.translate(c.x, c.y); const up = c.k*(1+.22*(bump[c.id] ?? 0)); g.scale(up, up);
         if (c.hot && !calm()) rays(0, 0, 150, .5); shadowed('tray', [-82,-82,164,164], q => q.drawImage(img.tile, -82, -82, 164, 164), 12, 7);
         g.save(); g.translate(0, -4-beat*7); g.rotate(beat*.07*Math.sin(t/45));
         if (c.id === 'gift') fit('gift', 0, 0, 122); else if (c.id === 'wheel') { g.save(); g.rotate(calm() ? 0 : t/2600); fit('wheel', 0, 0, 122); g.restore(); fit('pointer', 0, -58, 40); } else if (c.id === 'shelf') shelfIcon(); else if (c.id === 'love') { fit('heart', -16, 8, 88); g.save(); g.rotate(.2); fit('heart', 24, -22, 58); g.restore(); } else if (c.id === 'event') eventIcon(c.events); else if (c.id === 'daily') dailyIcon(c.done); else card(g, img, 118);
@@ -3357,7 +3358,7 @@ const workshopArcade = (() => {
         D.baked(g, 'word'+c.word, [-100,62,200,48], q => { q.font = `800 27px ${D.FONT}`; const w = Math.min(196, q.measureText(c.word).width+30); q.fillStyle = 'rgba(3,24,28,.9)'; D.round(q, -w/2, 68, w, 36, 18); q.fill(); fitText(c.word, 0, 87, 27, 176, undefined, undefined, q); });
         const bx = c.x < 512 ? 68 : -68; if (c.ready) D.badge(g, bx, -66, '!'); else if (c.n) D.badge(g, bx, -66, Math.min(99, c.n)); g.restore();
       }
-      guests = guests.filter(q => { const k = (t-q.t0)/820; if (k < 0) return true; if (k >= 1) { if (!q.home) { q.home = true; sfx('sticker'); } return k < 1.5; } const to = HOME[q.p.kind], icon = list.find(c => c.id === to), [x1, y1] = icon ? [icon.x, icon.y] : to === 'purse' ? [820, 64+extra()*.2] : [122, 150+extra()*.2], e = soft(k), x = q.from[0]+(x1-q.from[0])*e, y = q.from[1]+(y1-q.from[1])*e-190*Math.sin(Math.PI*k); g.save(); g.translate(x, y); g.rotate(Math.sin(k*Math.PI)*.4); g.scale(1-.45*e, 1-.45*e); g.drawImage(workshopStickers.make(q.p, save()), -85, -85, 170, 170); g.restore(); return true; });
+      guests = guests.filter(q => { const k = (t-q.t0)/820; if (k < 0) return true; if (k >= 1) { if (!q.home) { q.home = true; sfx('sticker'); } return k < 1.5; } const to = HOME[q.p.kind], icon = list.find(c => c.id === to), [x1, y1] = icon ? [icon.x, icon.y] : to === 'purse' ? [820, 64+extra()*.2] : env.portrait.spot(), e = soft(k), x = q.from[0]+(x1-q.from[0])*e, y = q.from[1]+(y1-q.from[1])*e-190*Math.sin(Math.PI*k); g.save(); g.translate(x, y); g.rotate(Math.sin(k*Math.PI)*.4); g.scale(1-.45*e, 1-.45*e); g.drawImage(workshopStickers.make(q.p, save()), -85, -85, 170, 170); g.restore(); return true; });
     }
     // A page of the calendar with a block on it.
     function dailyIcon(done) { D.baked(g, 'dailyicon', [-62,-64,124,130], q => { q.shadowColor = 'rgba(0,0,0,.5)'; q.shadowBlur = 10; q.shadowOffsetY = 5; q.fillStyle = '#fffaf0'; D.round(q, -50, -52, 100, 104, 14); q.fill(); q.shadowColor = 'transparent'; q.save(); D.round(q, -50, -52, 100, 104, 14); q.clip(); q.fillStyle = '#d8342b'; q.fillRect(-50, -52, 100, 26); q.restore(); q.strokeStyle = '#d9e2e6'; q.lineWidth = 6; q.lineCap = 'round'; for (const x of [-26, 26]) { q.beginPath(); q.moveTo(x, -60); q.lineTo(x, -44); q.stroke(); } const b = D.block([[0,0],[0,1],[1,1]], 'purple', 34); q.drawImage(b.c, -34-b.M, -20-b.M); }); if (done) F.tick(34, 36, 20); }
@@ -3371,7 +3372,7 @@ const workshopArcade = (() => {
         else { const a = spot(i, n), b = retired ? spot(i-1, n-1) : a, [x, y, turn, z] = a.map((v, k) => v+(b[k]-v)*up); g.translate(x, y); g.rotate(turn); g.scale(z, z); eventCard(e); } g.restore(); }
     }
     function stamp(x, y, r, on) { if (on) workshopStars.star(g, x, y, r*1.05); else { g.save(); g.fillStyle = 'rgba(3,24,28,.85)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,214,130,.65)'; g.setLineDash([5, 4]); g.stroke(); g.restore(); } }
-    const placeIcons = () => { for (const c of ICONS()) button(c.label + (c.n ? ', ' + c.n : ''), c.x-84, c.y-86, 168, 194, () => { sfx('open'); c.id === 'daily' ? env.daily() : go(c.id); }); };
+    const placeIcons = () => { for (const c of ICONS()) button(c.label + (c.n ? ', ' + c.n : ''), c.x-84*c.k, c.y-86*c.k, 168*c.k, 194*c.k, () => { sfx('open'); c.id === 'daily' ? env.daily() : go(c.id); }); };
 
     // ----- daily gift: the map stays behind it -----
     let gift = {};
@@ -3771,7 +3772,7 @@ const workshopLetters = (() => {
     function hide() {
       const area = put('textarea', {id:'words', rows:5, maxLength:6000, placeholder:'Write a note…'}), tip = put('p', {id:'words-hint'}), when = put('select', {}, put('option', {value:''}, 'When? Any day, as a surprise'), ...workshopEvents.upcoming(new Date(), env.save().peek().days).map(([on, title, d]) => put('option', {value:on}, title + ', ' + d.toLocaleDateString('en-US', {month:'long', day:'numeric'})))), keep = () => when.value ? {on:when.value} : {}, pick = put('input', {type:'file', accept:'image/*', multiple:true, hidden:true}); area.setAttribute('aria-label', 'Your note'); tip.setAttribute('role', 'status');
       const name = () => { photo.textContent = area.value.trim() ? 'Add a photo with these words' : 'Add photos'; }, photo = put('button', {type:'button'}, 'Add photos'), tell = text => { name(); tip.textContent = text ?? (hidden() ? hidden() + ' hidden so far.' : 'Leave an empty line between two notes.'); }; tell();
-      info('Hide something for her', 'They stay on this phone, and she sees them one at a time: with a treasure chest, every fifth daily puzzle, or when she finishes a world. Or pick a holiday, and it opens on that day.', [['See what is inside', peekIn], ['Done', () => { area.blur(); refresh(); }]], false, {parts:[area, put('div', {className:'pick'}, when), tip, pick]});
+      info('Hide something for her', 'They stay on this device, and she sees them one at a time: with a treasure chest, every fifth daily puzzle, or when she finishes a world. Or pick a holiday, and it opens on that day.', [['See what is inside', peekIn], ['Done', () => { area.blur(); refresh(); }]], false, {parts:[area, put('div', {className:'pick'}, when), tip, pick]});
       const add = more => { if (all().length+more.length > MANY) { tell('The box is full.'); return false; } try { store([...all(), ...more]); globalThis.navigator?.storage?.persist?.().catch?.(() => {}); return true; } catch { tell('There is no room left on this device.'); return false; } };
       const note = put('button', {type:'button', className:'go'}, 'Hide the note'); note.onclick = () => { const texts = area.value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean); if (!texts.length) return tell('Write something first.'); if (texts.some(s => s.length > LONG)) return tell('One of them is longer than ' + LONG + ' letters. Split it with an empty line.'); if (!add(texts.map(text => ({id:id(), kind:'note', text, ...keep(), open:0})))) return; area.value = ''; sfx('stamp'); tell((texts.length > 1 ? texts.length + ' notes are' : 'Your note is') + ' hidden' + (when.value ? ' until ' + when.selectedOptions[0].textContent : '') + '. ' + hidden() + ' in all.'); };
       photo.onclick = () => pick.click(); pick.onchange = async () => { const files = [...pick.files], words = area.value.trim().slice(0, LONG); pick.value = ''; let n = 0, bad = 0; for (const f of files) { tell('Putting in photo ' + (n+bad+1) + ' of ' + files.length + '…'); try { const bytes = await shrink(f), k = id(); await deal('readwrite', s => s.put(bytes, k)); if (!add([{id:k, kind:'photo', text:files.length === 1 ? words : '', ...keep(), open:0}])) { await deal('readwrite', s => s.delete(k)); return; } n++; } catch { bad++; } } if (n) { if (files.length === 1) area.value = ''; sfx('stamp'); } tell((n ? plural(n, 'photo') + ' hidden. ' : '') + (bad ? plural(bad, 'photo') + ' could not be kept here. ' : '') + (n ? hidden() + ' in all.' : '')); };
@@ -3844,7 +3845,7 @@ const workshopPortrait = (() => {
     const look = () => save().look(), extra = () => F.extra();
 
     // ----- on the map -----
-    const SPOT = () => [122, 150+extra()*.2, 150];
+    const SPOT = () => env.apart() ? [122-env.apart(), 180, 200] : [122, 150+extra()*.2, 150];   // further out and larger where there is room beside the track
     function badge() { const [x, y, w] = SPOT(), l = look(), t = now(), fresh = save().waiting().items.length; g.save(); A.draw(g, l, x, y, w, {now:t, calm:calm(), mood:t-cheer < 1600 ? 1 : .45, cache:'map'}); if (fresh) D.badge(g, x+w*.56, y-w*.62, fresh); g.restore(); }
     const placeBadge = () => { const [x, y, w] = SPOT(), h = w*A.ratio; button('Your portrait: dress up' + (save().waiting().items.length ? ', ' + save().waiting().items.length + ' new' : ''), x-w/2-14, y-h/2-14, w+28, h+28, () => { sfx('curtain'); go('portrait'); }); };
 
@@ -4202,13 +4203,13 @@ const workshopBackup = (() => {
     async function show() {
       let code; try { code = await pack(JSON.stringify({...JSON.parse(save().copy()), letters:letters().copy()})); } catch { return info('Back up', 'This browser could not make a code.', [['OK', () => {}, 'go']]); }
       const area = field('Your backup code', code, true), tip = hint('It holds ' + about(save().peek()) + '.'), copied = () => { tip.textContent = 'Copied. Paste it into a note or a message to yourself.'; }, by = () => { area.focus(); area.select(); area.setSelectionRange(0, code.length); tip.textContent = 'Press and hold the code, then tap Copy.'; };
-      info('Back up', 'Keep this code somewhere safe. Pasted into Toy Workshop on another phone, it brings all your progress along.' + (letters().photos() ? ' His photos stay on this phone.' : ''), [['Done', () => {}], ['I have a code to paste', paste]], false, {parts:[area, tip]});
+      info('Back up', 'Keep this code somewhere safe. Pasted into Toy Workshop on another phone or iPad, it brings all your progress along.' + (letters().photos() ? ' His photos stay on this device.' : ''), [['Done', () => {}], ['I have a code to paste', paste]], false, {parts:[area, tip]});
       const copy = put('button', {type:'button', className:'go'}, 'Copy the code'); area.scrollTop = 0; copy.onclick = () => { sfx('tap'); try { navigator.clipboard.writeText(code).then(copied, by); } catch { by(); } }; document.getElementById('dialog-actions').prepend(copy);
     }
     // "open level 500" in place of a code: for whoever wants to look around without playing 499 levels first.
     const tour = text => { const n = +(/^\s*open\s*level\s*(\d{1,4})\s*$/i.exec(text)?.[1] ?? 0); return n >= 1 && n <= 1000 ? save().visit(n) : null; };
     function paste() {
-      const area = field('Paste your code here', '', false), tip = hint(''); area.placeholder = 'TW1.…'; info('Paste a code', 'It takes the place of the progress on this phone: ' + about(save().peek()) + '.', [['Not now', () => {}]], false, {parts:[area, tip]});
+      const area = field('Paste your code here', '', false), tip = hint(''); area.placeholder = 'TW1.…'; info('Paste a code', 'It takes the place of the progress on this device: ' + about(save().peek()) + '.', [['Not now', () => {}]], false, {parts:[area, tip]});
       const go = put('button', {type:'button', className:'go'}, 'Bring it in'); document.getElementById('dialog-actions').prepend(go); let found = null, turn = 0; go.disabled = true;
       area.oninput = async () => { const mine = ++turn; found = null; go.disabled = true; let raw = null; try { raw = tour(area.value) ?? await unpack(area.value); save().read(raw); } catch { raw = null; } if (mine !== turn) return; found = raw; go.disabled = !raw; tip.textContent = raw ? 'Found ' + about(save().read(raw)) + '.' : area.value.trim() ? 'That is not a whole Toy Workshop code.' : ''; };
       go.onclick = () => { if (!found) return; save().paste(found); letters().take(JSON.parse(found).letters); sfx('cheer'); document.getElementById('dialog').close(); anew(); info('Welcome back!', 'Everything is here: ' + about(save().peek()) + '.', [['Hooray', () => {}, 'go']]); };
@@ -4225,7 +4226,7 @@ const workshopSettings = (() => {
   function create(env) {
     const {g, D, C, now, calm, sfx, save, button, H, refresh, F, go, map, info} = env, img = D.images; let back = 'map', flips = {}, drag = null, act = null, word = null, lifted = 0, t0 = 0;
     const set = () => save().peek().settings, e = () => F.extra(), top = () => e()*.2+148, Y = v => top()+v*(H()-top()-26)/1362;
-    const SW = [['sound','Sounds',158],['music','Music',388],['haptics','Buzz',618],['symbols','Symbols',848]], RAIL = [['loud','Sounds',420],['tune','Music',548]], X0 = 330, X1 = 880, LEVER = [['reduced','Gentle'],['system','Like my phone'],['full','Lively']], LINKS = [['How to play',186,'guide'],['Every world',448,'atlas'],['Back up',710]], backup = workshopBackup.create(env), PAGES = [['birthday','My birthday',188],['anniversary','Our anniversary',468]];
+    const SW = [['sound','Sounds',158],['music','Music',388],['haptics','Buzz',618],['symbols','Symbols',848]], RAIL = [['loud','Sounds',420],['tune','Music',548]], X0 = 330, X1 = 880, LEVER = [['reduced','Gentle'],['system','Like my device'],['full','Lively']], LINKS = [['How to play',186,'guide'],['Every world',448,'atlas'],['Back up',710]], backup = workshopBackup.create(env), PAGES = [['birthday','My birthday',188],['anniversary','Our anniversary',468]];
     // What he says and does.
     const react = (name, text, voice) => { act = {name, t0:now()}; word = {text, t0:now()}; if (voice) sfx(voice); };
     function enter(_, from) { if (from) back = from; t0 = now(); flips = {}; act = word = null; lifted = 0; F.clear(); }
@@ -4234,7 +4235,7 @@ const workshopSettings = (() => {
     const LINES = {0:'Shhh… quiet as a sock.', 3:'Nice and gentle.', 6:'Just right.', 9:'Now we’re talking!', 10:'WHAT? I CAN’T HEAR YOU!'};
     function volume(name, v) { v = Math.round(clamp(v, 0, 10)); if (v === set()[name]) return; change(name, v); sfx('tick', {rate:.8+.05*v}); }
     const said = name => { const v = set()[name], line = LINES[v] ?? LINES[v < 3 ? 3 : v < 9 ? 6 : 9]; react(v > 8 ? 'dance' : 'giggle', line, v ? 'bot_hey' : null); if (name === 'loud') sfx('note'); };
-    function motion(v) { change('motion', v); flips.motion = now(); sfx('press'); react(v === 'full' ? 'dance' : 'giggle', {reduced:'Easy does it.', system:'Whatever your phone likes.', full:'Wheeee!'}[v], 'bot_go'); refresh(); }
+    function motion(v) { change('motion', v); flips.motion = now(); sfx('press'); react(v === 'full' ? 'dance' : 'giggle', {reduced:'Easy does it.', system:'Whatever your device likes.', full:'Wheeee!'}[v], 'bot_go'); refresh(); }
     // ----- drawing -----
     function board() {
       const y = top()-10, h = H()-y+40; F.shadowed('console'+Math.round(h), [26,0,972,h], q => { const i = img.ui_board, k = i.width/972; q.drawImage(i, 0, 0, i.width, Math.min(i.height, h*k), 26, 0, 972, Math.min(i.height/k, h)); }, 24, 12, 0, y);
@@ -4327,10 +4328,10 @@ const workshopFrost = (() => {
         for (let i = 0; i < order.length; i++) { const e = (order[i]-line)/.12; d[i*4] = red; d[i*4+1] = green; d[i*4+2] = blue; d[i*4+3] = c === mask ? 255*clamp(e) : 150*Math.exp(-(((e-.55)/.42)**2)); } q.putImageData(im, 0, 0); }
     }
     // Paints a frozen part of the scene, less whatever has melted. `top` is where the part's own origin sits on the stage.
-    function icy(name, [x, y, w, h], top, paint, sharp = 1, damp = 1) {
+    function icy(name, [x, y, w, h], top, paint, sharp = 1, damp = 1, over = 0) {
       const {scale, dpr, offX} = view(), k = Math.min(1, dpr*scale)*sharp, c = sheets[name] ??= D.canvas(8, 8), q = c.getContext('2d'), cw = Math.ceil(w*k), ch = Math.ceil(h*k);
       if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } else { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, cw, ch); }
-      q.globalCompositeOperation = 'source-over'; q.setTransform(k, 0, 0, k, -x*k, -y*k); paint(q); const left = -offX/scale, wide = innerWidth/scale;
+      q.globalCompositeOperation = 'source-over'; q.setTransform(k, 0, 0, k, -x*k, -y*k); paint(q); const left = -offX/scale-over, wide = innerWidth/scale;
       q.globalCompositeOperation = 'destination-in'; q.drawImage(mask, left, -top, wide, H()); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = damp; q.drawImage(wet, left, -top, wide, H()); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; g.drawImage(c, x, y, cw/k, ch/k);
     }
     // Meltwater: runnels down the board, and drops falling from the clock and the frame.
@@ -4369,9 +4370,18 @@ const workshopGame = (() => {
     const tween = (dur, done) => { const a = {t0:now(), dur:Math.max(1, calm() ? 0 : dur), done}; anims.push(a); return a; }, prog = a => Math.min(1, (now()-a.t0)/a.dur);
     // Puts something on show for a while: `list` holds it until its time is up.
     const flash = (list, fx, dur) => { list.add(fx); fx.a = tween(dur, () => list.delete(fx)); return fx; };
-    const shift = () => { const extra = H()-1536; return {head:extra*.3, board:extra*.55, tools:extra*.8}; };
+    const shift = () => { const extra = H()-1536; return env.wide() ? {head:0, board:H()/2-843, tools:0} : {head:extra*.3, board:extra*.55, tools:extra*.8}; };
+    // A screen held sideways: the board on the right, as tall as the screen; on the left the header with the clock, and under it the tools, in one row
+    // or in two. `head` and `tools` are [x, y, size]: where the origin of that part lies, and how large it is drawn. `board`: how far it moves aside.
+    const PART = [[0, 0, 1], [0, 0, 1]];
+    function seats() {
+      if (!env.wide()) return {head:PART[0], tools:PART[1], board:0, pair:false, mid:512, note:shift().tools+1272, room:900};
+      const out = env.side(), free = Math.max(0, 2*out+1024-1400), board = 1024+out-455-free*.2-512, room = board+512-440+out, k = Math.min(1, room/930), pair = room < 860, mid = -out+room/2, z = pair ? Math.min(1.05, room/470) : Math.min(1.1, room/900), top = 455*k+70, tall = (pair ? 410 : 200)*z, y = top+(H()-top-tall)/2;
+      return {head:[free ? mid-512*k : -out-44*k, 0, k], tools:[mid-512*z, y-1297*z, z], board, pair, mid, note:y-46, room:room-30};
+    }
+    const within = ([x, y, k], draw) => { g.save(); g.translate(x, y); g.scale(k, k); draw(); g.restore(); };
     const find = id => play.engine.snapshot().find(p => p.id === id), cellsOf = p => GEO.occupiedCells({...p, column:0, row:0}, shapes);
-    const cellAt = (x, y) => { const b = play.board; return [(x-b.x)/b.s, (y-shift().board-b.y)/b.s]; };
+    const cellAt = (x, y) => { const b = play.board; return [(x-seats().board-b.x)/b.s, (y-shift().board-b.y)/b.s]; };
     const note = (text, hold = 1800) => { play.note = text; play.noteUntil = now()+hold; say(text); };
 
     // ----- an attempt. fresh() is everything a restart clears -----
@@ -4422,7 +4432,7 @@ const workshopGame = (() => {
     // ----- the finger -----
     // In the dark the lantern follows the last touch; steam is wiped off any exit the finger passes.
     function light(x, y) {
-      const p = play, b = p.board, Y = y-shift().board; if (p.level.dark) p.lampTo = [Math.max(b.x, Math.min(b.x+b.w, x)), Math.max(b.y, Math.min(b.y+b.h, Y))]; if (!p.level.misty) return;
+      const p = play, b = p.board, Y = y-shift().board; x -= seats().board; if (p.level.dark) p.lampTo = [Math.max(b.x, Math.min(b.x+b.w, x)), Math.max(b.y, Math.min(b.y+b.h, Y))]; if (!p.level.misty) return;
       for (const gt of p.level.gates) { const [mx, my] = X.mouth(gt, b), side = gt.side === 'left' || gt.side === 'right', half = gt.span*b.s/2+34; if (Math.abs(x-mx) < (side ? 78 : half) && Math.abs(Y-my) < (side ? half : 78)) { if (now()-(p.seen.get(gt.id) ?? -1e9) > 3200) sfx('scrape', {gain:.5, rate:1.5}); p.seen.set(gt.id, now()); } }
     }
     function refuse(text) { sfx('bump'); note(text); }
@@ -4536,7 +4546,7 @@ const workshopGame = (() => {
     }
     // Using an item: one star slips off its place and falls. The last one holds until time runs out.
     function useItem(p) { const had = C.rate(p.uses); p.uses++; if (C.rate(p.uses) < had) p.falls.push({i:had-1, t0:now()+420, hang:820}); }
-    function drawFalls(p, s) { p.falls = p.falls.filter(f => { const t = now()-f.t0; if (t >= 0 && !f.slipped) { f.slipped = true; if (!p.lost) sfx('slip'); } if (t >= f.hang && !f.gone) { f.gone = true; sfx('drop'); } return workshopStars.slip(g, STAR_X[f.i], STAR_Y+s.head, 19, t, f.hang, H()); }); }
+    function drawFalls(p, s) { p.falls = p.falls.filter(f => { const t = now()-f.t0; if (t >= 0 && !f.slipped) { f.slipped = true; if (!p.lost) sfx('slip'); } if (t >= f.hang && !f.gone) { f.gone = true; sfx('drop'); } return workshopStars.slip(g, STAR_X[f.i], STAR_Y+s.head, 19, t, f.hang, H()/seats().head[2]); }); }
     // While he grieves he watches the star that is going.
     function mourn(p) { const f = p.falls.find(f => now() >= f.t0); if (!f) return [-.2, .9]; const t = now()-f.t0-f.hang; return [-.95, t < 0 ? -.35 : Math.min(1, t/330-.35)]; }
 
@@ -4565,9 +4575,11 @@ const workshopGame = (() => {
       const p = play, t = now(); for (const a of anims.filter(a => t-a.t0 >= a.dur)) { anims.splice(anims.indexOf(a), 1); a.done?.(); } if (play !== p || !p) return; const tick = p.session.tick(); if (tick.state === 'failed' && !p.result) fail(); clockwork(p, tick); rush(p, Math.min(60, t-(p.drawnAt ?? t)));
       const dt = Math.min(60, t-(p.drawnAt ?? t)); p.drawnAt = t; const s = shift(), snap = p.lost ? {...tick, state:'failed', suspended:false} : tick; if (frost.step(p, snap.frozen) && !p.result) { sfx('thaw'); note('Thawing: the clock is running'); }
       const h = H(), {scale, offX} = view(), ice = p.ice, solid = ice >= 1, bare = ice <= 0, cold = ice > .5, wide = [-offX/scale, innerWidth/scale], fill = (style, y = 0) => { g.fillStyle = style; g.fillRect(wide[0], y, wide[1], h); };
-      fill(D.memo('leather', () => g.createPattern(D.images.fabric, 'repeat'))); if (!bare) fill(`rgba(20,110,170,${.28*ice})`); const shade = g.createLinearGradient(0, s.head+330, 0, s.head+520); shade.addColorStop(0, 'rgba(0,14,18,0)'); shade.addColorStop(1, 'rgba(0,14,18,.12)'); fill(shade, s.head+330);   // the leather meets the header's darker lower edge
-      const gears = cogs.update(t, snap.frozen || calm()), cog = (i, art, x, y, k = 1) => workshopGears.draw(g, D.images['gear_'+art], x, y, gears[i].angle, k); cog(3, 'd', -13, h-30); cog(4, 'e', 1016, h-2);
-      g.save(); g.translate(0, s.head); drawHead(p, snap, ice, s, cog); g.restore(); g.save(); g.translate(0, s.board); drawBoard(p, ice, s.board, dt); g.restore(); g.save(); g.translate(0, s.tools); drawTools(p, ice, s.tools, snap.frozen); g.restore();
+      fill(D.memo('leather', () => g.createPattern(D.images.fabric, 'repeat'))); if (!bare) fill(`rgba(20,110,170,${.28*ice})`); const seat = seats(), wideOn = env.wide(); if (!wideOn) { const shade = g.createLinearGradient(0, s.head+330, 0, s.head+520); shade.addColorStop(0, 'rgba(0,14,18,0)'); shade.addColorStop(1, 'rgba(0,14,18,.12)'); fill(shade, s.head+330); }   // the leather meets the header's darker lower edge
+      const gears = cogs.update(t, snap.frozen || calm()), cog = (i, art, x, y, k = 1) => workshopGears.draw(g, D.images['gear_'+art], x, y, gears[i].angle, k); const past = wideOn ? env.side() : 0; cog(3, 'd', -13-past, h-30); cog(4, 'e', 1016+past, h-2);
+      const lose = () => { const k = calm() ? 1 : Math.min(1, (t-(p.lostAt ??= t))/1600); if (wideOn) return fill(`rgba(1,8,14,${.58*k})`); const v = g.createLinearGradient(0, s.head+430, 0, s.head+620); v.addColorStop(0, 'rgba(1,8,14,0)'); v.addColorStop(1, `rgba(1,8,14,${.58*k})`); fill(v, s.head+430); };
+      const head = () => within([seat.head[0], seat.head[1]+s.head, seat.head[2]], () => drawHead(p, snap, ice, s, cog)); if (!wideOn) head();
+      g.save(); g.translate(seat.board, s.board); drawBoard(p, ice, s.board, dt, seat.board); g.restore(); within([seat.tools[0], seat.tools[1]+s.tools, seat.tools[2]], () => drawTools(p, ice, s.tools, snap.frozen, seat.pair)); if (wideOn) { if (p.lost) lose(); head(); }
       // the frozen header brings its own frost, so the border makes room for it; on tall phones it also covers the strip above
       const border = q => { q.drawImage(D.images.frost, 0, 0, 1024, 1536, 0, 0, 1024, h);
         if (s.head > 8) { const T = s.head+70, strip = D.canvas(1024, T), z = strip.getContext('2d'); let v = z.createLinearGradient(0, s.head*.5, 0, T); z.drawImage(D.images.frost, 0, 560, 1024, T, 0, 0, 1024, T); z.scale(1, -1); z.drawImage(D.images.frost, 0, 1536-T, 1024, T, 0, -T, 1024, T); z.scale(1, -1); z.globalCompositeOperation = 'destination-in'; v.addColorStop(0, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); z.fillStyle = v; z.fillRect(0, 0, 1024, T);
@@ -4577,9 +4589,9 @@ const workshopGame = (() => {
         const c = D.canvas(1024, h), z = c.getContext('2d'); border(z); for (let k = -Math.ceil(out/624); k <= Math.ceil(out/624); k++) { q.save(); q.translate(512+624*k, 0); if (k%2) q.scale(-1, 1); q.drawImage(c, 200, 0, 624, h, -312, 0, 624, h); q.restore(); }
         for (const right of [0, 1]) { const m = D.canvas(260, h), y = m.getContext('2d'), v = y.createLinearGradient(right ? 0 : 260, 0, right ? 80 : 180, 0); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, '#000'); y.drawImage(c, right ? 764 : 0, 0, 260, h, 0, 0, 260, h); y.globalCompositeOperation = 'destination-in'; y.fillStyle = v; y.fillRect(0, 0, 260, h); const x = right ? 764+out : -out; q.globalCompositeOperation = 'destination-out'; const w = q.createLinearGradient(right ? x : x+260, 0, right ? x+80 : x+180, 0); w.addColorStop(0, 'rgba(0,0,0,0)'); w.addColorStop(1, '#000'); q.fillStyle = w; q.fillRect(x, 0, 260, h); q.globalCompositeOperation = 'source-over'; q.drawImage(m, x, 0); } });
       if (solid) rime(g); else if (!bare) for (const [i, edge] of [[-out, 0, 200, h], [824+out, 0, 200, h], [200-out, h-170, 624+2*out, 170], [200-out, 0, 624+2*out, 60+s.head]].entries()) frost.icy('frost'+i, edge, 0, rime, .7);   // it only touches the edges
-      if (p.thawing) frost.water(ice, p.board, s); if (p.lost) { const k = calm() ? 1 : Math.min(1, (t-(p.lostAt ??= t))/1600), v = g.createLinearGradient(0, s.head+430, 0, s.head+620); v.addColorStop(0, 'rgba(1,8,14,0)'); v.addColorStop(1, `rgba(1,8,14,${.58*k})`); fill(v, s.head+430); }
-      drawFalls(p, s); if (p.word) { const u = t-p.word.t0, ms = p.word.ms ?? 2100, k = calm() ? 1 : u < 420 ? workshopStage.spring(u/420) : u > ms-140 ? (ms-u)/140 : 1; if (u > ms) p.word = null; else F.bubble(p.word.text, 704, 204+s.head, k, {size:33, wide:330, side:-1}); }
-      if (tick.state === 'ready' && !tick.suspended && !p.yawned && t-p.idleAt > YAWN) { p.yawned = true; p.robot.poke('wave', t); p.word = {text:'Take your time… yaaawn.', t0:t}; sfx('bot_yawn'); } const msg = t < p.noteUntil ? p.note : ''; if (msg) { g.font = `800 30px ${D.FONT}`; const w = g.measureText(msg).width+48; g.fillStyle = 'rgba(3,24,28,.92)'; D.round(g, 512-w/2, s.tools+1246, w, 50, 25); g.fill(); D.text(g, msg, 512, s.tools+1272, 30); }
+      if (p.thawing) { g.save(); g.translate(seat.board, 0); frost.water(ice, p.board, wideOn ? {...s, head:-9e3} : s); g.restore(); } if (p.lost && !wideOn) lose();
+      within(seat.head, () => drawFalls(p, s)); if (p.word) { const u = t-p.word.t0, ms = p.word.ms ?? 2100, k = calm() ? 1 : u < 420 ? workshopStage.spring(u/420) : u > ms-140 ? (ms-u)/140 : 1; if (u > ms) p.word = null; else within([seat.head[0]+704*seat.head[2], 204*seat.head[2]+s.head, Math.min(1, seat.head[2]*1.35)], () => F.bubble(p.word.text, 0, 0, k, {size:33, wide:330, side:-1})); }
+      if (tick.state === 'ready' && !tick.suspended && !p.yawned && t-p.idleAt > YAWN) { p.yawned = true; p.robot.poke('wave', t); p.word = {text:'Take your time… yaaawn.', t0:t}; sfx('bot_yawn'); } const msg = t < p.noteUntil ? p.note : ''; if (msg) { g.font = `800 30px ${D.FONT}`; const w = g.measureText(msg).width+48; within([seat.mid, seat.note, Math.min(1, seat.room/w)], () => { g.fillStyle = 'rgba(3,24,28,.92)'; D.round(g, -w/2, -26, w, 50, 25); g.fill(); D.text(g, msg, 0, 0, 30); }); }
     }
     // What the running clock drives: two-colour exits, and the last ten seconds.
     function clockwork(p, snap) {
@@ -4588,8 +4600,8 @@ const workshopGame = (() => {
       if (snap.seconds !== p.second) { p.second = snap.seconds; sfx(snap.seconds%2 ? 'tock1' : 'tock2', {gain:.7+.3*(10-snap.seconds)/10}); if (snap.seconds <= 3) sfx('warn', {gain:.8}); }
     }
     // The painted header stops at the sides of a phone. On a wider screen its edges, and the light falling across it, melt into the leather.
-    const edged = key => { const im = D.images[key]; return env.side() < 4 ? im : D.memo('edged'+key, () => { const w = im.width, h = im.height, c = D.canvas(w, h), q = c.getContext('2d'), wash = (x0, x1, y0, y1) => { const m = D.canvas(w, h), z = m.getContext('2d'), v = z.createLinearGradient(x0, 0, x1, 0), u = z.createLinearGradient(0, y0, 0, y1); v.addColorStop(0, '#000'); v.addColorStop(.35, 'rgba(0,0,0,.72)'); v.addColorStop(1, 'rgba(0,0,0,0)'); z.fillStyle = v; z.fillRect(0, 0, w, h); u.addColorStop(0, 'rgba(0,0,0,0)'); u.addColorStop(1, '#000'); z.globalCompositeOperation = 'destination-in'; z.fillStyle = u; z.fillRect(0, 0, w, h); q.drawImage(m, 0, 0); };
-      q.drawImage(im, 0, 0); q.globalCompositeOperation = 'destination-out'; wash(0, 66, -2, -1); wash(0, 330, 112, 190); wash(w, w-50, -2, -1); return c; }); };
+    const edged = key => { const im = D.images[key], low = env.wide(); return env.side() < 4 ? im : D.memo('edged'+low+key, () => { const w = im.width, h = im.height, c = D.canvas(w, h), q = c.getContext('2d'), wash = (x0, x1, y0, y1) => { const m = D.canvas(w, h), z = m.getContext('2d'), v = z.createLinearGradient(x0, 0, x1, 0), u = z.createLinearGradient(0, y0, 0, y1); v.addColorStop(0, '#000'); v.addColorStop(.35, 'rgba(0,0,0,.72)'); v.addColorStop(1, 'rgba(0,0,0,0)'); z.fillStyle = v; z.fillRect(0, 0, w, h); u.addColorStop(0, 'rgba(0,0,0,0)'); u.addColorStop(1, '#000'); z.globalCompositeOperation = 'destination-in'; z.fillStyle = u; z.fillRect(0, 0, w, h); q.drawImage(m, 0, 0); };
+      q.drawImage(im, 0, 0); q.globalCompositeOperation = 'destination-out'; wash(0, 66, -2, -1); wash(0, 330, 112, 190); wash(w, w-(low ? 150 : 50), -2, -1); if (low) { const v = q.createLinearGradient(0, h, 0, h-150); v.addColorStop(0, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(0, 0, w, h); } return c; }); };
     function drawHead(p, snap, ice, s, cog) {
       const solid = ice >= 1, bare = ice <= 0, t = now(), eager = snap.state === 'ready' && !snap.suspended ? Math.max(0, t-p.idleAt-WAIT) : 0, robot = p.robot.update(snap, p.level.countdownSeconds, {now:t, look:p.lost ? mourn(p) : gaze(p), calm:calm(), hold:p.grief, wait:eager}), early = p.lost && bare;
       // the moves and stars sit on a plate of their own; the robot passes in front of it on his way out
@@ -4601,10 +4613,10 @@ const workshopGame = (() => {
         g.drawImage(edged('head'), 0, 0); if (early) tally();
         workshopRobot.back(g, D.images, robot, D.baked); D.baked(g, 'placard', [205,190,610,270], q => { q.shadowColor = 'rgba(0,0,0,.55)'; q.shadowBlur = 28; q.shadowOffsetY = 14; q.drawImage(D.images.placard, 235, 210); }); if (!bare) workshopRobot.front(g, D.images, robot);
       }
-      if (solid) g.drawImage(edged('head_ice'), 0, 0); else if (!bare) frost.icy('head', [0, 0, 1024, D.images.head_ice.height], s.head, q => q.drawImage(edged('head_ice'), 0, 0), 1, .3);
+      if (solid) g.drawImage(edged('head_ice'), 0, 0); else if (!bare && env.wide()) { g.save(); g.globalAlpha = ice; g.drawImage(edged('head_ice'), 0, 0); g.restore(); } else if (!bare) frost.icy('head', [0, 0, 1024, D.images.head_ice.height], s.head, q => q.drawImage(edged('head_ice'), 0, 0), 1, .3);
       g.save(); g.beginPath(); g.rect(-400, -400, 2400, 900); g.arc(119, 64, 42, 0, 7, true); g.clip();
         D.baked(g, 'cogshade', [-120,-120,260,290], q => { for (const [x, y, r] of [[58,46,34],[8,74,50],[-8,6,76]]) { const v = q.createRadialGradient(x, y, r*.6, x, y, r+14); v.addColorStop(0, 'rgba(0,0,0,.55)'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(-120, -120, 260, 290); } }); cog(2, 'dim', 56, 42, .66); cog(1, 'b', 5.5, 67.5); cog(0, 'a', -12, -3); g.restore();
-        D.baked(g, 'cogshade2', [950,260,170,170], q => { const v = q.createRadialGradient(1036, 348, 30, 1036, 348, 66); v.addColorStop(0, 'rgba(0,0,0,.5)'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(950, 260, 170, 170); }); cog(5, 'c', 1034, 341);   // the same gears, frozen or not: the frost grows over them
+        if (!env.wide()) { D.baked(g, 'cogshade2', [950,260,170,170], q => { const v = q.createRadialGradient(1036, 348, 30, 1036, 348, 66); v.addColorStop(0, 'rgba(0,0,0,.5)'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(950, 260, 170, 170); }); cog(5, 'c', 1034, 341); }   // the same gears, frozen or not: the frost grows over them
       F.fitText(p.title, 511, 47, 42, 260, p.hard ? '#ffb08a' : undefined); F.fitText(p.sub, 511, 84, 24, 246, p.hard ? '#ff8a5c' : '#ffc93d'); if (!early) tally(); if (!p.lost) for (let i = 0; i < C.rate(p.uses); i++) D.baked(g, 'lit'+i, [STAR_X[i]-32, STAR_Y-32, 64, 68], q => workshopStars.star(q, STAR_X[i], STAR_Y, 19)); F.fitText(String(save().peek().coins), 806, 66, 30, 92);
       // added time pours back in along the lamps
       const pour = p.gain ? prog(p.gain.a) : 1, left = Math.max(0, snap.remainingMs-(p.gain ? p.gain.ms*(1-ease(pour)) : 0)); D.clock(g, {seconds:Math.ceil(left/1000), left, now:t, calm:calm(), total:p.level.countdownSeconds, frozen:ice > .5, failed:snap.state === 'failed', rise:p.gain ? Math.min(1, 3*(1-pour)) : 0});
@@ -4613,9 +4625,9 @@ const workshopGame = (() => {
     // The point a share of the way along a run of points.
     function along(way, share) { let go = far(way[0], way)*share; for (let i = 1; i < way.length; i++) { const [a, b] = [way[i-1], way[i]], d = Math.hypot(b[0]-a[0], b[1]-a[1]); if (d >= go) return d ? [a[0]+(b[0]-a[0])*go/d, a[1]+(b[1]-a[1])*go/d] : b; go -= d; } return way.at(-1); }
     const state = (p, q) => { const e = p.engine; return {locked:e.isLocked(q.id), screwed:e.isScrewed(q.id), thaw:e.thawLeft(q.id), wrap:e.wrapLeft(q.id), alarm:q.alarm ? e.alarmLeft(q.id) : null, next:q.order ? !e.isWaiting(q.id) : false, token:p.tokens.has(q.id)}; };
-    function drawBoard(p, ice, top, dt) {
+    function drawBoard(p, ice, top, dt, aside = 0) {
       const b = p.board, L = p.level, engine = p.engine, pieces = engine.snapshot(), t = now(), sq = (c, r) => [b.x+c*b.s, b.y+r*b.s];
-      const bed = (to, cold) => { D.frame(to, b, cold); const tile = D.tile(b.s, cold); for (let y = 0; y < b.rows; y++) for (let x = 0; x < b.columns; x++) to.drawImage(tile, ...sq(x, y)); }; if (ice < 1) bed(g, false); if (ice >= 1) bed(g, true); else if (ice > 0) frost.icy('board', [b.x-90, b.y-78, b.w+184, b.h+160], top, q => bed(q, true));
+      const bed = (to, cold) => { D.frame(to, b, cold); const tile = D.tile(b.s, cold); for (let y = 0; y < b.rows; y++) for (let x = 0; x < b.columns; x++) to.drawImage(tile, ...sq(x, y)); }; if (ice < 1) bed(g, false); if (ice >= 1) bed(g, true); else if (ice > 0) frost.icy('board', [b.x-90, b.y-78, b.w+184, b.h+160], top, q => bed(q, true), 1, 1, aside);
       // built into the bench
       const sunk = p.sunk ? ease(prog(p.sunk)) : 0; for (const q of L.pots ?? []) { const fx = [...p.splashes].find(f => f.pot === q); X.pot(g, b.s, ...sq(q.column, q.row), q.color, t, fx ? prog(fx.a) : 1); } for (const q of L.ratchets ?? []) X.ratchet(g, b.s, ...sq(q.column, q.row), q.way, t); if (L.button) X.button(g, b.s, ...sq(L.button.column, L.button.row), Math.min(1, sunk*2)); for (const q of L.barriers ?? []) X.barrier(g, b.s, ...sq(...q), sunk, ''); for (const q of L.posts ?? []) X.post(g, b.s, ...sq(...q));
       const gates = L.gates.map(gt => gt.swap ? {...gt, color:engine.gateColor(gt.id)} : gt), used = new Set([...pieces, ...[...p.ghosts].map(f => f.piece)].flatMap(q => q.raw ? L.pots.map(o => o.color) : [q.color, q.inner, q.core])), any = used.has('rainbow'), held = p.held && p.offsets.get(p.held);
@@ -4660,27 +4672,28 @@ const workshopGame = (() => {
       for (const f of p.shards) { const u = prog(f.a), [x, y] = sq(f.piece.column, f.piece.row); g.save(); g.globalAlpha = 1-u; g.fillStyle = D.PAINT[f.piece.color]; chips(f.cells, x, y, 6, (a, k) => { const r = u*b.s*(1+k%3*.5); g.translate(Math.cos(a)*r, Math.sin(a)*r+u*u*b.s); g.rotate(a+u*6); g.fillRect(-b.s*.12, -b.s*.1, b.s*.24, b.s*.2); }); g.restore();
         const swing = Math.min(1, u*3), hs = b.s*1.7, c = f.cells[0]; g.save(); g.globalAlpha = Math.min(1, (1-u)*2); g.translate(x+(c[0]+1.1)*b.s, y+(c[1]+.6)*b.s); g.rotate(.9-1.6*swing); g.drawImage(D.images.hammer, -hs*.8, -hs*.7, hs, hs); g.restore(); }
     }
+    const PAIR = [[402-199, 0], [622-409, 0], [402-612.5, 210], [622-820, 210]];                                    // in two rows: how far each tool moves
     const TX = [112, 322, 526, 735], TW = [174, 174, 173, 170], ICONS = ['freezeIcon', 'hammer', 'sand', 'restartIcon'];
-    function drawTools(p, ice, top, frozen) {
-      const inv = save().peek().inventory, trays = (to, art) => TX.forEach((x, i) => to.drawImage(D.images[art], x+TW[i]/2-100, 1297)); if (ice > 0 && ice < 1) { trays(g, 'tile'); frost.icy('tools', [0, 1280, 1024, 240], top, q => trays(q, 'tile_ice'), 1, .6); }
+    function drawTools(p, ice, top, frozen, pair) {
+      const inv = save().peek().inventory, trays = (to, art) => TX.forEach((x, i) => to.drawImage(D.images[art], x+TW[i]/2-100, 1297)); if (ice > 0 && ice < 1 && !pair) { trays(g, 'tile'); frost.icy('tools', [0, 1280, 1024, 240], top, q => trays(q, 'tile_ice'), 1, .6); }
       TX.forEach((x, i) => {
-        const active = (i === 0 && frozen) || (i === 1 && p.armed), mid = x+TW[i]/2, size = [132, 136, 134, 126][i]; if (active) { g.save(); g.shadowColor = i ? '#ffd65c' : '#46c8ff'; g.shadowBlur = 40; } if (ice <= 0 || ice >= 1 || active) g.drawImage(D.images[ice > .5 ? 'tile_ice' : 'tile'], mid-100, 1297);
+        g.save(); if (pair) g.translate(...PAIR[i]); const active = (i === 0 && frozen) || (i === 1 && p.armed), mid = x+TW[i]/2, size = [132, 136, 134, 126][i]; if (active) { g.save(); g.shadowColor = i ? '#ffd65c' : '#46c8ff'; g.shadowBlur = 40; } if (ice <= 0 || ice >= 1 || active || pair) g.drawImage(D.images[ice > .5 ? 'tile_ice' : 'tile'], mid-100, 1297);
         if (active) { g.strokeStyle = i ? '#ffd65c' : '#7fdcff'; g.lineWidth = 5; D.round(g, mid-89, 1308, 178, 176, 36); g.stroke(); g.restore(); } g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.shadowOffsetY = 6; g.translate(mid, 1397); if (i === 1 && active && !calm()) g.rotate(Math.sin(now()/160)*.12); g.drawImage(D.images[ICONS[i]], -size/2, -size/2, size, size); g.restore();
-        if (i < 3) D.badge(g, [264, 470, 677][i], 1322, [inv.freeze, inv.hammer, inv.sand][i]);
+        if (i < 3) D.badge(g, [264, 470, 677][i], 1322, [inv.freeze, inv.hammer, inv.sand][i]); g.restore();
       });
     }
 
     // ----- buttons -----
     function place() {
-      const s = shift(); button('Back to world map', 70, 22+s.head, 96, 96, () => { sfx('close'); env.home(); }); button('Settings', 868, 20+s.head, 96, 96, () => { sfx('open'); env.go('settings', 'game'); }); button('Pause', 246, 236+s.head, 530, 176, pause); button('The robot', 652, 116+s.head, 200, 118, poke);
-      [['Freeze timer', useFreeze], ['Hammer: break one block', useHammer], ['Hourglass: add time', useSand], ['Restart level', again]].forEach(([label, fn], i) => button(label, TX[i], 1300+s.tools, 176, 182, fn));
+      const s = shift(), seat = seats(), at = ([x0, y0, k], dy, label, x, y, w, h, fn) => button(label, x0+x*k, y0+dy+y*k, w*k, h*k, fn), top = (...a) => at(seat.head, s.head, ...a); top('Back to world map', 70, 22, 96, 96, () => { sfx('close'); env.home(); }); top('Settings', 868, 20, 96, 96, () => { sfx('open'); env.go('settings', 'game'); }); top('Pause', 246, 236, 530, 176, pause); top('The robot', 652, 116, 200, 118, poke);
+      [['Freeze timer', useFreeze], ['Hammer: break one block', useHammer], ['Hourglass: add time', useSand], ['Restart level', again]].forEach(([label, fn], i) => { const [dx, dy] = seat.pair ? PAIR[i] : [0, 0]; at(seat.tools, s.tools, label, TX[i]+dx, 1300+dy, 176, 182, fn); });
     }
     function pause() { const p = play; if (p && !p.result) { sfx('tap'); env.info('Paused', p.daily ? 'The daily puzzle never costs a heart.\nTry as often as you like.' : 'Each item you use costs a star.\nRunning out of time or leaving costs a heart.', [['Resume', () => {}, 'go'], ['Start over', again], ['World map', () => env.home()]]); } }
     return {start, startDaily, leave, restart, again, hold, draw, place, down, move, up, cancel, disarm:() => { if (play?.armed) play.armed = false; }, cogs, SAND, FLIP, get play() { return play; },
       // something is moving, or time is short: worth drawing at full speed
       get lively() { const p = play; return Boolean(p) && (p.lost || p.thawing || anims.length > 0 || p.loot.length > 0 || Boolean(p.word) || p.second !== null); },
       // the clock has started and nobody has won or lost yet
-      get running() { return Boolean(play) && !play.result && play.session.tick().state !== 'ready'; }, toStage:(col, row) => [play.board.x+col*play.board.s, play.board.y+shift().board+row*play.board.s]};
+      get running() { return Boolean(play) && !play.result && play.session.tick().state !== 'ready'; }, toStage:(col, row) => [seats().board+play.board.x+col*play.board.s, play.board.y+shift().board+row*play.board.s]};
   }
   return {create, SAND, FREEZE, FLIP};
 })();
@@ -4701,7 +4714,11 @@ const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), calm 
 
 // ---------- layout ----------
 let H = 1536, scale = 1, offX = 0, dpr = 1, screen = 'map', strips = [];
-function layout() { const w = innerWidth, h = innerHeight; dpr = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); scale = Math.min(w/1024, h/1536); H = Math.max(1536, h/scale); offX = (w-1024*scale)/2; refresh(); }
+// Every screen is a column of 1024 by at least 1536. A level on a screen held sideways is the exception: there it is lower and wider, so that the
+// board can be as tall as the screen, with the clock and the tools beside it (game.js, `seats`).
+const sideways = () => screen === 'game' && innerWidth > innerHeight*1.15;
+function measure() { const w = innerWidth, h = innerHeight; if (sideways()) { scale = Math.min(h/980, w/1400); H = h/scale; } else { scale = Math.min(w/1024, h/1536); H = Math.max(1536, h/scale); } offX = (w-1024*scale)/2; }
+function layout() { dpr = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(innerWidth*dpr); canvas.height = Math.round(innerHeight*dpr); refresh(); }
 const toStage = e => [(e.clientX-offX)/scale, e.clientY/scale];
 // Every thing on the canvas that can be tapped is also a real button, so keyboards and screen readers work too.
 function box(tag, label, x, y, w, h) { const b = document.createElement(tag); b.setAttribute('aria-label', label); Object.assign(b.style, {left:(offX+x*scale)+'px', top:y*scale+'px', width:w*scale+'px', height:h*scale+'px'}); hits.append(b); return b; }
@@ -4709,14 +4726,14 @@ function button(label, x, y, w, h, act) { const b = box('button', label, x, y, w
 function range(label, value, min, max, x, y, w, h) { const r = box('input', label, x, y, w, h); Object.assign(r, {type:'range', min, max, step:1}); r.value = value; return r; }
 // A window from height y0 down, whose buttons move with the current screen's scrolling.
 function strip(y0) { const clip = document.createElement('div'), inner = document.createElement('div'); clip.className = 'clip'; clip.style.top = y0*scale+'px'; inner.style.top = -y0*scale+'px'; clip.append(inner); clip.addEventListener('scroll', () => { clip.scrollTop = 0; }); hits.append(clip); strips.push(inner); return inner; }
-function refresh() { const at = document.activeElement?.getAttribute?.('aria-label'), had = hits.contains(document.activeElement); hits.replaceChildren(); strips = []; road = null; if (F.prize) F.placePrize(); else screens[screen].place(); if (had && at) [...hits.querySelectorAll('button,input')].find(b => b.getAttribute('aria-label') === at)?.focus({preventScroll:true}); follow(); }
+function refresh() { measure(); const at = document.activeElement?.getAttribute?.('aria-label'), had = hits.contains(document.activeElement); hits.replaceChildren(); strips = []; road = null; if (F.prize) F.placePrize(); else screens[screen].place(); if (had && at) [...hits.querySelectorAll('button,input')].find(b => b.getAttribute('aria-label') === at)?.focus({preventScroll:true}); follow(); }
 
 // ---------- what every screen shares ----------
-const env = {g, D, C, now, calm, sfx, say, button, range, strip, refresh, info, save:() => { stock(); return save; }, H:() => H, view:() => ({scale, dpr, offX}), side:() => offX/scale, go, home, daily:() => playDaily(), anew:() => { owed = null; openMap(); }, write:writeToHim, tune:applySound, music:sound.music, status, pep:() => pep(), won, lost, warm:() => map.warm(),
+const env = {g, D, C, now, calm, sfx, say, button, range, strip, refresh, info, save:() => { stock(); return save; }, H:() => H, view:() => ({scale, dpr, offX}), side:() => offX/scale, wide:sideways, apart:() => offX/scale > 180 ? Math.min(300, offX/scale*.5) : 0, go, home, daily:() => playDaily(), anew:() => { owed = null; openMap(); }, write:writeToHim, tune:applySound, music:sound.music, status, pep:() => pep(), won, lost, warm:() => map.warm(),
   frames:workshopFrames, hearts:() => stock().hearts, current:() => save.current(), selected:() => selected, coins:() => stock().coins, through:() => stock().completedThrough, marks:() => stock().marks, stars:starTable};
 const F = env.F = workshopStage.create(env); workshopStickers.use(F, () => save.look()); let selected = 1, road = null, laid = null;
 let counted = {}; function starTable() { const all = stock().stars; if (counted.of !== all) { counted = {of:all, by:{}}; for (const id in all) counted.by[+id.slice(6)] = all[id]; } return counted.by; }
-const map = env.map = workshopMap.create(env), game = workshopGame.create(env), party = workshopParty.create(env), arcade = workshopArcade.create(env), bookcase = workshopBookcase.create(env), love = workshopLove.create(env), calendar = workshopCalendar.create(env), portrait = workshopPortrait.create(env), shop = workshopShop.create(env), letters = env.letters = workshopLetters.create(env), settings = workshopSettings.create(env), guide = workshopGuide.create(env), atlas = workshopAtlas.create(env);
+const map = env.map = workshopMap.create(env), game = workshopGame.create(env), party = workshopParty.create(env), arcade = workshopArcade.create(env), bookcase = workshopBookcase.create(env), love = workshopLove.create(env), calendar = workshopCalendar.create(env), portrait = env.portrait = workshopPortrait.create(env), shop = workshopShop.create(env), letters = env.letters = workshopLetters.create(env), settings = workshopSettings.create(env), guide = workshopGuide.create(env), atlas = workshopAtlas.create(env);
 const roads = {place:placeMap, draw:drawMap, down:(x, y, e) => party.busy || map.down(e.pointerId, y), move:(x, y, e) => map.drag(e.pointerId, y), up:e => map.release(e.pointerId), wheel:d => party.busy || map.nudge(-d), scroll:{justScrolled:map.justScrolled}};
 const screens = {map:roads, game, gift:arcade, wheel:arcade, hunt:arcade, shelf:bookcase, love, letters, event:calendar, shop, portrait, settings, guide, atlas};
 const NAMES = {game:'Puzzle', gift:'Daily gift', wheel:'Prize wheel', hunt:'Toy hunt', shelf:'Bookcase', shop:'Outfit shop', love:'Love notes: what you did for him, and what he did for you', letters:'Notes and photos from him', event:'Events', portrait:'Dress up your portrait', settings:'Settings', guide:'How to play', atlas:'Every world'};
@@ -4731,14 +4748,14 @@ function score() { if (!party.busy) sound.music(W.track(save.current())); }
 // ---------- getting about ----------
 function go(to, arg) {
   if (to === 'map') { if (game.play) return openMap(); show('map'); return say('World map'); } if (screen === 'map' && (map.moving || party.busy)) return; const from = screen;
-  if (from === 'game') game.hold(true); screen = to; if (to === 'game') game.hold(false); else screens[to].enter(to, arg); if (screen !== to) return; show(to); say(NAMES[to]);
+  if (from === 'game') game.hold(true); screen = to; measure(); if (to === 'game') game.hold(false); else screens[to].enter(to, arg); if (screen !== to) return; show(to); say(NAMES[to]);
 }
 function show(to) { screen = to; refresh(); score(); }
 // Back to the map. A level just won for the first time is ridden up from: first its prizes fly to where they belong, then he sets off.
 // What an event paid is held up on its own before that, whichever level won it.
 let owed = null, begun = false, festive = [], letter = false;
 function openMap() {
-  const played = game.play?.n, here = save.current(), first = !begun, due = owed, at = workshopMap.height, treats = festive; owed = null; festive = []; begun = true; game.leave(); F.clear(); party.stop(); map.stop(); screen = 'map'; selected = here;
+  const played = game.play?.n, here = save.current(), first = !begun, due = owed, at = workshopMap.height, treats = festive; owed = null; festive = []; begun = true; game.leave(); F.clear(); party.stop(); map.stop(); screen = 'map'; measure(); selected = here;
   // A finished event gets a party of its own, one after another; then its card leaves the map and the next one moves up.
   let gone = null; const fete = () => { const e = save.unfeted()[0]; if (!e) { const today = save.holiday(); if (today) { save.greet(today.key); map.look(at(due?.from ?? here), 1); say(today.title + '. ' + today.hello + ' ' + today.line); return party.day(today, fete); } if (letters.due(() => { go('map'); fete(); })) return; if (gone && !save.running().some(q => q.key === gone.key)) { arcade.retire(gone); score(); } return onward(); } save.fete(e.key); gone = e; map.look(at(due?.from ?? here), 1); party.event(e, save.running().find(q => q.key !== e.key) ?? null, fete); say(e.name + ' complete! Every prize is yours.'); };
   const onward = () => {
@@ -4889,7 +4906,7 @@ globalThis.workshopDebug = {get play() { return game.play; }, get screen() { ret
         await Promise.all([0,1,2].map(async () => { while (todo.length) { const path = todo.shift(); try { const r = await fetch('./' + path); if (r.ok) { await r.arrayBuffer(); left--; tell(); } } catch { /* tried again below */ } } }));
         if (left) await new Promise(ok => setTimeout(ok, 4000));
       }
-      const have = await ask(); if (have && !have.missing.length) done(); else say('Not all of the game is on this phone yet. Reconnect to finish.');
+      const have = await ask(); if (have && !have.missing.length) done(); else say('Not all of the game is on this device yet. Reconnect to finish.');
     } finally { busy = false; }
   }
   navigator.storage?.persist?.().catch(() => {});
