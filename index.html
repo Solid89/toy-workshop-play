@@ -557,7 +557,7 @@ const workshopSaves = (() => {
     // `puzzle` today's daily puzzle: which one, where the next is looked for, how many she has solved, and whether today's is done.
     const goods=v=>{if(v===undefined)return {...none.shop,list:[]};if(!v||typeof v!=='object'||!Array.isArray(v.list)||v.list.length>8||!v.list.every(k=>typeof k==='string'&&/^[a-z][a-z0-9-]{0,40}$/.test(k))||!integer(v.his)||v.his>1)bad();return {day:day(v.day),his:v.his,list:[...v.list]};};
     const none=defaults(),hearts=s.hearts===undefined?HEARTS:integer(s.hearts)&&s.hearts<=HEARTS?s.hearts:bad();
-    const extras={hearts,daily:counts(s.daily,none.daily),wheel:counts(s.wheel===undefined?undefined:{last:0,...s.wheel},none.wheel,{last:6}),hunt:hunted(s.hunt),shelf:tally(s.shelf,1),love:deeds(s.love),
+    const extras={hearts,daily:counts(s.daily,none.daily),wheel:counts(s.wheel===undefined?undefined:{last:0,...s.wheel},none.wheel,{last:7}),hunt:hunted(s.hunt),shelf:tally(s.shelf,1),love:deeds(s.love),
       stamps:s.stamps===undefined?0:integer(s.stamps)&&s.stamps<3?s.stamps:bad(),marks:tally(s.marks,1),closet:tally(s.closet,1),fresh:tally(s.fresh,1),feted:tally(s.feted,1),pep:s.pep===undefined?0:integer(s.pep)?s.pep:bad(),look:words(s.look,/^[a-z0-9#-]{0,40}$/),events:tally(s.events,99999),days:special(s.days),
       stuck:counts(s.stuck,none.stuck),tokens:tally(s.tokens,999999),shop:goods(s.shop),puzzle:counts(s.puzzle,none.puzzle,{done:1})};
     const dial=(v,d)=>v===undefined?d:integer(v)&&v<=10?v:bad(),set=s.settings,flag=(v,d)=>v===undefined?d:typeof v==='boolean'?v:bad(),on=flag(set.music,true);
@@ -661,8 +661,13 @@ const workshopEvents = (() => {
     ['nov','Thankful Table',['pilgrimturkey','cornucopia','pumpkinpie','paradeballoon'],'hat-leaves',['#a1461c','#f6d9a6'],'So much to be grateful for.'],
     ['dec','Christmas Workshop',['santa','xmastree','nutcracker','santasleigh'],'hat-santahat',['#b3222c','#e9f5df'],'The busiest month in the workshop.']];
   // What the blocks carry while a month's event is on: one, many. LOT of them win a prize, again and again; GOLDEN win the golden one for the bookcase, once.
-  const TOKENS = {jan:['snowflake','snowflakes'], feb:['heart','paper hearts'], mar:['clover','clovers'], apr:['egg','eggs'], may:['blossom','blossoms'], jun:['seashell','seashells'], jul:['star','sparkler stars'], aug:['pineapple','pineapples'], sep:['acorn','acorns'], oct:['pumpkin','pumpkins'], nov:['leaf','leaves'], dec:['candy cane','candy canes']}, LOT = 30, GOLDEN = 200;
-  const STEPS = [8, 20, 36, 56, 80], SHORT = [12, 24], OURS = [6, 14, 24, 36];
+  const TOKENS = {jan:['snowflake','snowflakes'], feb:['heart','paper hearts'], mar:['clover','clovers'], apr:['egg','eggs'], may:['blossom','blossoms'], jun:['seashell','seashells'], jul:['star','sparkler stars'], aug:['pineapple','pineapples'], sep:['acorn','acorns'], oct:['pumpkin','pumpkins'], nov:['leaf','leaves'], dec:['candy cane','candy canes']}, LOT = 30, GOLDEN = 600;
+  // The stars each prize takes. Ten new levels bring about 28: a month's last prize is some two weeks of that, a big day's last one three to four days.
+  const STEPS = [40, 100, 180, 280, 400], SHORT = [45, 90], OURS = [30, 65, 105, 150];
+  // Until December 24, 2026 they were far easier. What was won under those goals keeps its place on the new ladder: the same prizes won, and as far toward the next.
+  const EASY = {STEPS:[8, 20, 36, 56, 80], SHORT:[12, 24], OURS:[6, 14, 24, 36], GOLDEN:200};
+  const climbed = (key, n) => { const id = key.slice(0, key.lastIndexOf('-')), kind = MONTHS.some(m => m[0] === id) ? 'STEPS' : DAYS.some(d => d[0] === id) ? 'SHORT' : 'OURS', was = [0, ...EASY[kind]], now = [0, ...{STEPS, SHORT, OURS}[kind]], k = was.findLastIndex(v => v <= n); return k === was.length-1 ? now[k]+n-was[k] : now[k]+Math.floor((n-was[k])/(was[k+1]-was[k])*(now[k+1]-now[k])); };
+  const carried = n => n*GOLDEN/EASY.GOLDEN;
   // The big days: from and to, the toy, something to wear.
   const DAYS = [
     ['newyear','New Year’s Eve',y => [at(y, 12, 29), at(y+1, 1, 3)],'midnightclock','face-stars',['#1d2f6f','#ffe08a'],'Three, two, one…'],
@@ -700,7 +705,7 @@ const workshopEvents = (() => {
   // How long is left, in the largest units that matter.
   function left(ms) { const s = Math.max(0, Math.floor(ms/1000)), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d > 1 ? d + ' days' : d === 1 ? '1 day ' + h + 'h' : h > 0 ? h + 'h ' + m + 'm' : m > 0 ? m + 'm ' + two(s%60) + 's' : s + 's'; }
   const short = ms => { const h = ms/36e5; return h >= 24 ? Math.floor(h/24) + 'd' : h >= 1 ? Math.floor(h) + 'h' : Math.max(1, Math.floor(h*60)) + 'm'; };
-  return {all, active, next, left, short, easter, MONTHS, DAYS, PRIVATE, HIS, STEPS, SHORT, OURS, TOKENS, LOT, GOLDEN};
+  return {all, active, next, left, short, easter, MONTHS, DAYS, PRIVATE, HIS, STEPS, SHORT, OURS, TOKENS, LOT, GOLDEN, EASY, climbed, carried};
 })();
 if (typeof module !== 'undefined') module.exports = workshopEvents;
 </script>
@@ -1232,18 +1237,20 @@ const workshopCampaign = (() => {
   // Every level starts with three stars. Each item used costs one; the last only falls when time runs out.
   const rate = (items = 0) => Math.max(1, 3 - items);
   const id = n => 'level-' + String(n).padStart(3,'0'), worldOf = n => Math.ceil(n/WORLD), sectionOf = n => Math.ceil(n/SECTION), two = n => String(n).padStart(2,'0');
-  // A week of gifts, then round again. The seventh is a toy.
-  const GIFTS = [['coins',100],['freeze',1],['coins',150],['sand',1],['coins',200],['hammer',1],['toy',1]];
+  // Ordinary toys are earned: three in every treasure chest, three for a whole world with every star, now and then one on the wheel. All the small
+  // rewards along the way are scratches for the toy hunt, which is what leads to the chest.
+  // A week of gifts, then round again.
+  const GIFTS = [['coins',100],['scratch',1],['freeze',1],['coins',200],['sand',1],['hammer',1],['scratch',2]];
   // The wheel's slices in order round the rim, with how likely each is. The kind of prize won last is only a third as likely on the next spin. A spin is only won by finishing a section, so every slice is worth it.
-  const SLICES = [['coins',300,17],['toy',1,18],['freeze',2,14],['coins',500,10],['item',1,13],['hammer',2,12],['toy',3,4],['sand',2,12]];
+  const SLICES = [['coins',300,16],['scratch',1,25],['freeze',2,13],['toy',1,6],['item',1,12],['hammer',2,11],['scratch',3,7],['sand',2,10]];
   // The toy hunt hides exactly one chest's worth of toys: three cars, three more, and two buttons. A play scratches one square, and STAMPS stars on
   // the hunt card win one: a new level with all three stars adds a star, a lost star or a lost level takes one off.
-  const SQUARES = 16, CARS = 6, BUTTONS = 2, STAMPS = 3, CHEST_TOYS = 4;
+  const SQUARES = 16, CARS = 6, BUTTONS = 2, STAMPS = 3, CHEST_TOYS = 3;
   // ----- toys -----
   const SHOP = SHELVES.filter(q => !q.kind), kindOf = k => SHELVES.filter(q => q.kind === k), SHELF_PRIZE = 3, SPARE = 200;   // SPARE: coins in place of a toy or a hat when she has them all
-  const LOTS = [['scratch', 1], ['coins', 200], ['tool', 1], ['toy', 1]];   // what every LOT of an event's tokens wins, in turn
+  const LOTS = [['scratch', 1], ['coins', 200], ['tool', 1], ['coins', 200]];   // what every LOT of an event's tokens wins, in turn
   // Four outfits a day in the shop, by what they are; the daily puzzle and what it pays.
-  const TAGS = {ears:600, face:800, neck:800, hat:1200, body:1800}, GOODS = 4, PUZZLE_FROM = 30, PUZZLE = 100, PUZZLE_TOY = 5;
+  const TAGS = {ears:600, face:800, neck:800, hat:1200, body:1800}, GOODS = 4, PUZZLE_FROM = 30, PUZZLE = 100, PUZZLE_BIG = 5, CLEAN = 1, WORLD_TOYS = 3, RULES = 'goals-2';   // CLEAN: squares for a section with every star. RULES marks a save that is on the harder event goals
   // Losing the same level over and over quietly adds time: ten seconds for every third loss, thirty at most.
   const HELP = 3, MORE = 10, MOST = 30;
   const ORDER = 750;                                           // once half of an ordinary shelf is hers, its other toys can be ordered from the toymaker for coins
@@ -1267,25 +1274,27 @@ const workshopCampaign = (() => {
   const LOVE = node ? require('./deeds.js') : workshopDeeds, row = (pays, amount, daily, tasks) => ({pays, amount, daily, tasks});
   const DEEDS = {hers:[row('heart', 1, 8, LOVE.hers[0]), row('coins', 100, 5, LOVE.hers[1]), row('tool', 1, 3, LOVE.hers[2])], his:[row('heart', 1, 6, LOVE.his[0]), row('heart', 1, 6, LOVE.his[1]), row('tool', 1, 3, LOVE.his[2])],
     mood:{id:'mood', pays:'hearts', text:'Tell him you’re in the mood tonight'}};
-  const LOVE_TOY = 7, FULL_COINS = 50;                          // every seventh deed wins a toy for the love shelf; a heart that has no room pays coins instead
+  const LOVE_TOY = 20, FULL_COINS = 50;                         // every twentieth deed wins a toy for the love shelf; a heart that has no room pays coins instead
   const dice = seed => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; };
   const shuffle = (list, roll) => { const a = [...list]; for (let i = a.length-1; i > 0; i--) { const j = Math.floor(roll()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const localDay = d => d.getFullYear() + '-' + two(d.getMonth()+1) + '-' + two(d.getDate());
   function open(storage, {clock = () => new Date(), today = () => localDay(clock()), random = Math.random, puzzles = typeof workshopCampaignData === 'undefined' ? [] : workshopCampaignData.daily.needs} = {}) {
-    const api = saves.open(storage), kit = s => { s.coins = GIFT.coins; s.inventory = {freeze:GIFT.freeze, hammer:GIFT.hammer, sand:GIFT.sand}; return s; };
+    const api = saves.open(storage), kit = s => { s.coins = GIFT.coins; s.inventory = {freeze:GIFT.freeze, hammer:GIFT.hammer, sand:GIFT.sand}; return raise(s); };
+    // Once for every save, also one brought in from an older code: event stars and tokens move to the harder goals without losing a prize.
+    const raise = s => { if (s.marks[RULES]) return s; const each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, n]) => [k, f(k, n)])); s.events = each(s.events, events.climbed); s.tokens = each(s.tokens, (_, n) => events.carried(n)); s.marks = {...s.marks, [RULES]:1}; return s; };
     let shown = null;                                           // the last state read or written: what the screen draws from, many times a second
     // For what is only looked at, today's puzzle and the shop: a phone without room to save can still show them.
     const keep = s => { try { return commit(s); } catch { return s; } };
     const commit = s => shown = api.commit(s), pick = list => list[Math.floor(random()*list.length)];
     // A brand-new save gets a starter kit, written once. Every new day brings all hearts back and a fresh list of deeds.
-    function state() { const s = api.load().state, day = today(), late = s.love.day !== day; if (s.revision === 0) kit(s); else if (!late) return s; if (late) { s.love = {...s.love, day, done:[], at:s.love.day ? s.love.at.map((n, i) => spent(s.love.done, i) ? n : turn(n)) : s.love.at}; s.hearts = HEARTS; } return structuredClone(commit(s)); }
+    function state() { const s = api.load().state, day = today(), late = s.love.day !== day; if (s.revision === 0) kit(s); else if (!s.marks[RULES]) raise(s); else if (!late) return s; if (late) { s.love = {...s.love, day, done:[], at:s.love.day ? s.love.at.map((n, i) => spent(s.love.done, i) ? n : turn(n)) : s.love.at}; s.hearts = HEARTS; } return structuredClone(commit(s)); }
     // For drawing only: never change what it returns. forget() after another tab may have written.
     const peek = () => shown?.love.day === today() ? shown : shown = state(), forget = () => { shown = null; };
     const current = () => Math.min(LAST, peek().completedThrough + 1);
     const unlocked = n => Number.isInteger(n) && n >= 1 && n <= LAST && n <= peek().completedThrough + 1;
     const pay = n => n % SECTION === 0 ? 150 : hard(n) ? 100 : 50;
     // ----- giving. Each returns what it gave as a list of prizes to show: {kind, ...} -----
-    const plain = (s, kind, amount) => { if (kind === 'coins') s.coins += amount; else if (kind === 'heart') s.hearts = Math.min(HEARTS, s.hearts+amount); else s.inventory[kind] += amount; return [{kind, amount}]; };
+    const plain = (s, kind, amount) => { if (kind === 'coins') s.coins += amount; else if (kind === 'heart') s.hearts = Math.min(HEARTS, s.hearts+amount); else if (kind === 'scratch') s.hunt.plays += amount; else s.inventory[kind] += amount; return [{kind, amount}]; };
     // A named toy. The one that fills its shelf also pays that shelf's tools.
     function giveToy(s, k) { if (s.shelf[k]) return plain(s, 'coins', SPARE); s.shelf = {...s.shelf, [k]:1}; s.fresh = {...s.fresh, [k]:1}; const t = toy(k), q = SHELVES[t.shelf], full = q.items.every(([i]) => s.shelf[i]); if (full) plain(s, reward(t.shelf), SHELF_PRIZE); return [{kind:'toy', id:k, name:t.name, shelf:t.shelf}, ...full ? [{kind:'shelf', shelf:t.shelf, name:q.name, reward:[reward(t.shelf), SHELF_PRIZE]}] : []]; }
     // A surprise toy comes from the first three shelves with gaps, so shelves fill up steadily. When there are none left it is coins.
@@ -1309,9 +1318,11 @@ const workshopCampaign = (() => {
     const double = () => live().some(e => !e.token);
     function gather(s, n) {
       const on = events.active(clock(), s.days, isMan(s)), e = on.find(q => q.token); if (!e || n < 1) return []; const amount = n*(on.length > 1 ? 2 : 1), was = s.tokens[e.key] ?? 0, now = was+amount, got = [{kind:'token', id:e.id, key:e.key, amount, points:now}]; s.tokens = {...s.tokens, [e.key]:now};
-      for (let k = Math.floor(was/events.LOT); k < Math.floor(now/events.LOT); k++) { const [kind, many] = LOTS[k%LOTS.length]; if (kind === 'toy') got.push(...anyToy(s)); else if (kind === 'scratch') { s.hunt.plays += many; got.push({kind, amount:many}); } else got.push(...plain(s, kind === 'tool' ? TOOLS[Math.floor(k/LOTS.length)%3] : kind, many)); }
+      for (let k = Math.floor(was/events.LOT); k < Math.floor(now/events.LOT); k++) { const [kind, many] = LOTS[k%LOTS.length]; got.push(...plain(s, kind === 'tool' ? TOOLS[Math.floor(k/LOTS.length)%3] : kind, many)); }
       if (was < events.GOLDEN && now >= events.GOLDEN) got.push(...giveToy(s, e.token.toy).map(p => ({...p, event:e.id}))); return got;
     }
+    // Squares won in different ways at once are shown as one prize.
+    const heap = list => { const all = list.filter(p => p.kind === 'scratch'), n = all.reduce((sum, p) => sum+p.amount, 0); return all.length < 2 ? list : list.filter(p => p.kind !== 'scratch' || p === all[0]).map(p => p === all[0] ? {...p, amount:n} : p); };
     const all3 = (s, from, to) => { for (let n = from; n <= to; n++) if (s.stars[id(n)] !== 3) return false; return true; };
     // Only the next unfinished level advances and pays, in one commit, so nothing is awarded twice.
     // The bonus for finishing without items is also paid once per level, on any play. `gold`: coins from golden blocks sent home.
@@ -1325,15 +1336,15 @@ const workshopCampaign = (() => {
       if (perfect) s.perfect = {...s.perfect, [key]:1};
       if (best === undefined || moves < best) s.practiceBestMoves = {...s.practiceBestMoves, [key]:moves};
       if (stars > had) s.stars = {...s.stars, [key]:stars};
-      // the toys that wait on the levels ending in 5 are hers once she has all three stars there
-      if (toyLevel(n) && stars === 3 && mark(s, 'toy-'+n)) for (let i = 0; i < toysAt(n); i++) prizes.push(...anyToy(s));
+      // the square that waits on a level ending in 5 is hers once she has all three stars there (the mark's name is from when they were toys)
+      if (squareLevel(n) && stars === 3 && mark(s, 'toy-'+n)) prizes.push(...plain(s, 'scratch', 1));
       if (first && n % SECTION === 0) { s.wheel.spins++; prizes.push({kind:'spin', amount:1}, ...anyItem(s)); }
       if (first && n % WORLD === 0) { const w = worldOf(n); prizes.push(...giveToy(s, 'tr'+two(w)), ...giveItem(s, 'scene-w'+two(w)), ...giveItem(s, 'frame-w'+two(w))); }
       // a section, or a whole world, with every star
-      const sec = sectionOf(n), w = worldOf(n); if (stars > had) { if (all3(s, sec*SECTION-SECTION+1, sec*SECTION) && mark(s, 'section-'+sec)) prizes.push({kind:'perfect', name:'section'}, ...anyToy(s)); if (all3(s, w*WORLD-WORLD+1, w*WORLD) && mark(s, 'world-'+w)) prizes.push({kind:'perfect', name:'world'}, ...[1,2,3,4,5].flatMap(() => anyToy(s))); }
-      let stamp = null; if (first || s.completedThrough === LAST) { s.stamps = stars === 3 ? s.stamps+1 : Math.max(0, s.stamps-1); stamp = s.stamps; if (s.stamps === STAMPS) { s.stamps = 0; s.hunt.plays++; prizes.push({kind:'scratch', amount:1}); } }
+      const sec = sectionOf(n), w = worldOf(n); if (stars > had) { if (all3(s, sec*SECTION-SECTION+1, sec*SECTION) && mark(s, 'section-'+sec)) prizes.push({kind:'perfect', name:'section'}, ...plain(s, 'scratch', CLEAN)); if (all3(s, w*WORLD-WORLD+1, w*WORLD) && mark(s, 'world-'+w)) prizes.push({kind:'perfect', name:'world'}, ...Array.from({length:WORLD_TOYS}, () => anyToy(s)).flat()); }
+      let stamp = null; if (first || s.completedThrough === LAST) { s.stamps = stars === 3 ? s.stamps+1 : Math.max(0, s.stamps-1); stamp = s.stamps; if (s.stamps === STAMPS) { s.stamps = 0; prizes.push(...plain(s, 'scratch', 1)); } }
       prizes.push(...cheer(s, first || stars > had ? stars : 1), ...gather(s, Math.min(first || s.completedThrough === LAST ? 5 : 1, found)));
-      commit(s); return {coins, bonus, first, stars, stamp, prizes, section:first && n % SECTION === 0, world:first && n % WORLD === 0};
+      commit(s); return {coins, bonus, first, stars, stamp, prizes:heap(prizes), section:first && n % SECTION === 0, world:first && n % WORLD === 0};
     }
     // Running out of time costs a heart, and one star off the hunt card. `n`: the level it happened on, when it was the clock.
     function lose(n = 0) { const s = state(), stamps = s.stamps; s.hearts = Math.max(0, s.hearts-1); s.stamps = Math.max(0, stamps-1); if (n && n === s.completedThrough+1) s.stuck = {n, count:s.stuck.n === n ? s.stuck.count+1 : 1}; commit(s); return {hearts:s.hearts, stamps}; }
@@ -1347,7 +1358,7 @@ const workshopCampaign = (() => {
     }
     function winPuzzle(moves, items = 0, found = 0) {
       const q = puzzle(); if (!q || !Number.isSafeInteger(moves) || moves < 1) throw Error('No puzzle today'); const stars = rate(items); if (q.done) return {coins:0, bonus:0, first:false, stars, stamp:null, prizes:[], total:q.total};
-      const s = state(), prizes = []; s.puzzle = {...s.puzzle, done:1, total:s.puzzle.total+1}; s.coins += PUZZLE; if (s.puzzle.total%PUZZLE_TOY === 0) prizes.push(...anyToy(s)); prizes.push(...cheer(s, stars), ...gather(s, Math.min(5, found))); commit(s); return {coins:PUZZLE, bonus:0, first:true, stars, stamp:null, prizes, total:s.puzzle.total};
+      const s = state(), prizes = []; s.puzzle = {...s.puzzle, done:1, total:s.puzzle.total+1}; s.coins += PUZZLE; prizes.push(...plain(s, 'scratch', s.puzzle.total%PUZZLE_BIG ? 1 : 2)); prizes.push(...cheer(s, stars), ...gather(s, Math.min(5, found))); commit(s); return {coins:PUZZLE, bonus:0, first:true, stars, stamp:null, prizes:heap(prizes), total:s.puzzle.total};
     }
 
     // ----- the shop: a few outfits a day, never the ones only an event brings -----
@@ -1387,9 +1398,9 @@ const workshopCampaign = (() => {
       const toys = some(ids(SHOP)), limited = some(ids(kindOf('event'))), fresh = [...limited.slice(-1), ...toys.slice(-2), ...some(PRIZES.filter(k => fits(k, isMan(s)))).slice(-1)];   // a few still to put away
       return JSON.stringify({...s, fresh:set(fresh), completedThrough:n-1, stars:row(3), perfect:row(1), practiceBestMoves:row(20), hearts:HEARTS, coins:5000, stamps:0, wheel:{...s.wheel, spins:3}, hunt:{...s.hunt, open:0, plays:SQUARES},
         shelf:set([...some(ids(SHOP)), ...some(ids(SHELVES.filter(q => q.kind && q.kind !== 'trophy'))), ...upTo(WORLD, w => 'tr'+two(w))]), closet:set([...some(PRIZES.filter(k => fits(k, false))), ...some(PRIZES.filter(k => fits(k, true))), ...upTo(WORLD, w => ['scene-w'+two(w), 'frame-w'+two(w)])]),
-        marks:set([...upTo(SECTION, i => 'section-'+i), ...upTo(WORLD, w => 'world-'+w), ...upTo(1, i => toyLevel(i) ? ['toy-'+i] : [])])});
+        marks:set([RULES, ...upTo(SECTION, i => 'section-'+i), ...upTo(WORLD, w => 'world-'+w), ...upTo(1, i => squareLevel(i) ? ['toy-'+i] : [])])});
     }
-    function paste(raw) { const s = read(raw), here = state(); commit({...s, revision:here.revision, settings:here.settings}); }
+    function paste(raw) { const s = read(raw), here = state(); commit(raise({...structuredClone(s), revision:here.revision, settings:here.settings})); }
 
     // ----- daily gift -----
     const giftReady = () => peek().daily.day !== today();
@@ -1405,7 +1416,7 @@ const workshopCampaign = (() => {
       const wearable = PRIZES.filter(k => !s.closet[k] && fits(k, isMan(s)));
       return SLICES.map(([kind, amount]) => kind === 'toy' ? Array.from({length:amount}, nextToy) : kind === 'item' ? [wearable.length ? {kind, id:any(wearable)} : spare] : [{kind, amount}]);
     }
-    const WON = ['coins', 'toy', 'item', 'freeze', 'hammer', 'sand'];
+    const WON = ['coins', 'toy', 'item', 'freeze', 'hammer', 'sand', 'scratch'];
     function odds(s = peek(), faces = slices(s)) { const last = WON[s.wheel.last-1]; return SLICES.map((q, i) => faces[i][0].kind === last ? q[2]/3 : q[2]); }
     function spin() {
       const s = state(); if (s.wheel.spins < 1) return null;
@@ -1422,7 +1433,7 @@ const workshopCampaign = (() => {
       const s = state(); s.hunt.plays--; s.hunt.open |= 1 << i; commit(s); return {toy:h.cells[i], ...hunt()};
     }
     const chestReady = () => { const h = peek().hunt, n = h.seed ? found(h) : {}; return n.car === CARS && n.button === BUTTONS; };
-    // Four toys and something to wear.
+    // Three toys and something to wear.
     function openChest() { if (!hunt().ready) return null; const s = state(), got = [...Array.from({length:CHEST_TOYS}, () => anyToy(s)).flat(), ...anyItem(s)]; s.hunt.chests++; deal(s); commit(s); return got; }
 
     // Ordering a missing toy: half of its shelf has to be won first, so a shelf is started with prizes and finished with coins.
@@ -1438,10 +1449,10 @@ const workshopCampaign = (() => {
   }
   // The seventh level of every section is a hard one, from the second world's second section on: marked on the map, and it pays double.
   const hard = n => n > 60 && n % SECTION === 7;
-  // Every fifth level hides toys, and the farther up the road, the more of them.
-  const toyLevel = n => n % 5 === 0 && n % SECTION !== 0, toysAt = n => worldOf(n) <= 5 ? 1 : worldOf(n) <= 12 ? 2 : 3;
-  const lot = k => { const [kind] = LOTS[(k-1)%LOTS.length]; return {scratch:'a scratch', coins:LOTS[(k-1)%LOTS.length][1] + ' coins', tool:'a tool', toy:'a toy'}[kind]; };   // the k-th prize of a month's tokens, in words
-  return {open, lot, LAST, SECTION, WORLD, WORLDS, PRICE, GIFT, BONUS, HEARTS, GIFTS, SLICES, SHELVES, SHOP, SHELF_PRIZE, SPARE, ORDER, CARS, BUTTONS, STAMPS, CHEST_TOYS, DEEDS, LOVE_TOY, FULL_COINS, FREE, PRIZES, FESTIVE, NAMES, PORTRAIT, MAN, fits, id, rate, layout, toy, reward, toyLevel, toysAt, hard, worldOf, sectionOf, LOTS, TAGS, GOODS, PUZZLE_FROM, PUZZLE, PUZZLE_TOY};
+  // Every fifth level hides a square for the toy hunt.
+  const squareLevel = n => n % 5 === 0 && n % SECTION !== 0;
+  const lot = k => { const [kind] = LOTS[(k-1)%LOTS.length]; return {scratch:'a scratch', coins:LOTS[(k-1)%LOTS.length][1] + ' coins', tool:'a tool'}[kind]; };   // the k-th prize of a month's tokens, in words
+  return {open, lot, LAST, SECTION, WORLD, WORLDS, PRICE, GIFT, BONUS, HEARTS, GIFTS, SLICES, SHELVES, SHOP, SHELF_PRIZE, SPARE, ORDER, CARS, BUTTONS, STAMPS, CHEST_TOYS, DEEDS, LOVE_TOY, FULL_COINS, FREE, PRIZES, FESTIVE, NAMES, PORTRAIT, MAN, fits, id, rate, layout, toy, reward, squareLevel, hard, worldOf, sectionOf, LOTS, TAGS, GOODS, PUZZLE_FROM, PUZZLE, PUZZLE_BIG, CLEAN, WORLD_TOYS, RULES};
 })();
 if (typeof module !== 'undefined') module.exports = workshopCampaign;
 </script>
@@ -2606,7 +2617,7 @@ const workshopStage = (() => {
   const spring = t => t <= 0 ? 0 : t >= 1 ? 1 : 1-Math.exp(-6*t)*Math.cos(t*13), PARTY = ['#e8474d','#fbb414','#22a955','#0f63d8','#94339a','#fff3c4'];
   const TOOL = {freeze:['freezeIcon','Freeze'], hammer:['hammer','Hammer'], sand:['sand','Hourglass'], heart:['heart','heart']};
   const plural = (n, one) => n + ' ' + one + (n === 1 ? '' : one.endsWith('s') ? 'es' : 's');
-  const label = p => p.kind === 'toy' || p.kind === 'item' ? p.name : p.kind === 'coins' ? '+' + p.amount + ' coins' : p.kind === 'shelf' ? '+' + plural(p.reward[1], TOOL[p.reward[0]][1]) : p.kind === 'spin' ? 'A wheel spin' : p.kind === 'scratch' ? 'A toy hunt square' : p.kind === 'token' ? '+' + p.amount : p.kind === 'event' ? plural(p.amount, 'event star') : p.kind === 'perfect' ? 'Every star in this ' + p.name : '+' + plural(p.amount, TOOL[p.kind][1]);
+  const label = p => p.kind === 'toy' || p.kind === 'item' ? p.name : p.kind === 'coins' ? '+' + p.amount + ' coins' : p.kind === 'shelf' ? '+' + plural(p.reward[1], TOOL[p.reward[0]][1]) : p.kind === 'spin' ? 'A wheel spin' : p.kind === 'scratch' ? p.amount > 1 ? p.amount + ' toy hunt scratches' : 'A toy hunt scratch' : p.kind === 'token' ? '+' + p.amount : p.kind === 'event' ? plural(p.amount, 'event star') : p.kind === 'perfect' ? 'Every star in this ' + p.name : '+' + plural(p.amount, TOOL[p.kind][1]);
   function foil(q, x, y, s, r, seed) { q.save(); workshopDraw.round(q, x, y, s, s, r); q.clip(); const v = q.createLinearGradient(x, y, x+s, y+s); v.addColorStop(0, '#ffe7a6'); v.addColorStop(.3, '#d9a144'); v.addColorStop(.52, '#f6d083'); v.addColorStop(.75, '#b87a28'); v.addColorStop(1, '#8a5616'); q.fillStyle = v; q.fillRect(x, y, s, s);
     q.strokeStyle = 'rgba(120,70,16,.35)'; q.lineWidth = Math.max(1, s*.018); for (let k = -6; k < 12; k++) { q.beginPath(); q.moveTo(x+k*s*.14, y); q.lineTo(x+k*s*.14+s, y+s); q.stroke(); q.beginPath(); q.moveTo(x+k*s*.14+s, y); q.lineTo(x+k*s*.14, y+s); q.stroke(); }
     q.fillStyle = 'rgba(255,255,255,.35)'; q.fillRect(x, y, s, s*.04); if (s > 90) { q.translate(x+s/2, y+s/2); q.rotate((seed*37%9-4)*.02); q.fillStyle = 'rgba(92,52,10,.5)'; q.beginPath(); q.arc(0, 0, s*.27, 0, 7); q.fill(); workshopDraw.text(q, '?', 0, 3, s*.42, '#fff0c4'); } q.restore(); }
@@ -2994,8 +3005,8 @@ const workshopMap = (() => {
       // a hard one wears a red ribbon with a flame, and says what it pays
       if (workshopCampaign.hard(n) && !done) D.baked(g, 'hardone', [-96,38,192,64], q => { q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 10; q.shadowOffsetY = 5; q.fillStyle = '#ffd88a'; D.round(q, -74, 46, 148, 44, 22); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(0, 48, 0, 88); v.addColorStop(0, '#e8492f'); v.addColorStop(1, '#a3170f'); q.fillStyle = v; D.round(q, -70, 50, 140, 36, 18); q.fill(); D.text(q, 'HARD', 0, 69, 27, '#fff3d4'); });
       // what waits here: a toy for all three stars, a wheel spin at the end of a neighbourhood, a trophy at the end of a world
-      const toy = workshopCampaign.toyLevel(n) && !env.marks()['toy-'+n], spin = !done && n%10 === 0; if (toy || spin) { const bob = calm() ? 0 : Math.sin(now()/520+n)*4; g.save(); g.translate(86, -70+bob); g.rotate(.1); g.globalAlpha = done || current ? 1 : .9;
-        if (n%WORLD === 0) S.toy(g, 'tr'+String(worldOf(n)).padStart(2, '0'), 4, -22, 128); else if (spin) env.F.fit('wheel', 0, 0, 78); else { env.F.fit('gift', 0, 0, 70); const many = workshopCampaign.toysAt(n); if (many > 1) D.baked(g, 'many'+many, [8,6,50,50], q => { q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 8; q.shadowOffsetY = 4; q.fillStyle = '#ffe9b0'; q.beginPath(); q.arc(32, 30, 18, 0, 7); q.fill(); q.shadowColor = 'transparent'; q.fillStyle = '#a8231c'; q.beginPath(); q.arc(32, 30, 15, 0, 7); q.fill(); D.text(q, many, 32, 31, 23, '#fff3d4', 900); }); } g.restore(); }
+      const toy = workshopCampaign.squareLevel(n) && !env.marks()['toy-'+n], spin = !done && n%10 === 0; if (toy || spin) { const bob = calm() ? 0 : Math.sin(now()/520+n)*4; g.save(); g.translate(86, -70+bob); g.rotate(.1); g.globalAlpha = done || current ? 1 : .9;
+        if (n%WORLD === 0) S.toy(g, 'tr'+String(worldOf(n)).padStart(2, '0'), 4, -22, 128); else if (spin) env.F.fit('wheel', 0, 0, 78); else { workshopStage.card(g, D.images, 66); } g.restore(); }
       g.restore();
     }
     // The robot and his cart are rendered from one 3D model in every pose they need (tools/render3d). A frame knows where the
@@ -3179,7 +3190,7 @@ const workshopArcade = (() => {
     // ----- daily gift: the map stays behind it -----
     let gift = {};
     function drawGift() {
-      const t = age(), cy = H()*.47, land = spring(t/520), wait = clamp((t-560)/640), shake = wait < 1 ? Math.sin(t/28)*.05*wait : 0, open = clamp((t-1200)/520); if (F.prize) return; dim(.72*soft(t/240)); if (t > 1240 && gift.got) { const got = gift.got; gift.got = null; sprinkle(512, cy-90, 46, 900, ['#ffa13d','#27a5a0','#fbefd2','#ffd65c']); const day = (save().peek().daily.count-1)%7+1; F.award(got, 'Today’s gift', () => { go('map'); fly(got); }, {note:day < 7 ? 'Day ' + day + ' of 7. A new toy waits on day 7.' : 'Day 7 of 7. See you tomorrow!'}); return; }
+      const t = age(), cy = H()*.47, land = spring(t/520), wait = clamp((t-560)/640), shake = wait < 1 ? Math.sin(t/28)*.05*wait : 0, open = clamp((t-1200)/520); if (F.prize) return; dim(.72*soft(t/240)); if (t > 1240 && gift.got) { const got = gift.got; gift.got = null; sprinkle(512, cy-90, 46, 900, ['#ffa13d','#27a5a0','#fbefd2','#ffd65c']); const day = (save().peek().daily.count-1)%7+1; F.award(got, 'Today’s gift', () => { go('map'); fly(got); }, {note:day < 7 ? 'Day ' + day + ' of 7. Two scratches wait on day 7.' : 'Day 7 of 7. See you tomorrow!'}); return; }
       if (!gift.popped && t > 1200) { gift.popped = true; sfx('gift'); } g.save(); g.translate(512, cy-(1-land)*560); g.rotate(shake); g.scale(1.25, 1.25);
       if (open <= 0) fit('gift', 0, 0, 380); else { g.globalAlpha = 1-soft((t-1500)/300); g.drawImage(img.gift_box, -146, -46, 292, 292*img.gift_box.height/img.gift_box.width); g.save(); g.translate(open*190, -90-420*open+260*open*open); g.rotate(open*1.5); fit('gift_lid', 0, 0, 340); g.restore(); } g.restore();
     }
@@ -3402,9 +3413,9 @@ const workshopBookcase = (() => {
     }
     // ----- one toy up close -----
     function hint(q, id) {
-      if (q.kind === 'love') return 'Every seventh love note wins one of these.'; if (q.kind === 'trophy') { const w = +id.slice(2); return 'Finish every level of ' + C.WORLDS[w-1] + ' to win this trophy.'; }
+      if (q.kind === 'love') return 'Every twentieth love note wins one of these.'; if (q.kind === 'trophy') { const w = +id.slice(2); return 'Finish every level of ' + C.WORLDS[w-1] + ' to win this trophy.'; }
       if (q.kind === 'event') { const at = new Date(), e = workshopEvents.all(at, save().peek().days).filter(e => e.end > at && e.prizes.some(p => p[2] === id)).sort((a, b) => a.start-b.start)[0]; const months = 'January February March April May June July August September October November December'.split(' '), private_ = {'ev-birthday':'your birthday', 'ev-anniversary':'your anniversary'}[q.id]; if (e && e.start <= at) return 'Limited edition! Win it now in ' + e.name + '.'; if (q.id === 'ev-gold') { const i = q.items.findIndex(([k]) => k === id), [one, many] = workshopEvents.TOKENS[i]; return 'Made of gold! Collect ' + workshopEvents.GOLDEN + ' ' + many + ' from the blocks in ' + months[i] + '.'; } if (private_) return 'Limited edition. It comes around ' + private_ + '. Set the date in the settings.'; const i = workshopEvents.MONTHS.findIndex(m => m[2].includes(id)), d = workshopEvents.DAYS.find(m => m[3] === id); return 'Limited edition. It comes back ' + (i >= 0 ? 'in ' + months[i] : 'for ' + d?.[1]) + '.'; }
-      return 'Win toys from treasure chests, the wheel, and the levels on the map that have a toy waiting.';
+      return 'Win toys from treasure chests, from a whole world with every star, and now and then on the wheel.';
     }
     function tap(q, id, word) { const own = have()[id]; if (save().peek().fresh[id]) return unpack.start(id); look = {q, id, word, own, t0:now()}; sfx(own ? 'hop' : 'open'); refresh(); }
     const LY = () => H()*.42;
@@ -3458,7 +3469,7 @@ const workshopLove = (() => {
       const y = MOOD(), ready = save().moodReady(), done = s.love.done.includes('mood'); g.save(); g.translate(0, y); F.shadowed('rosecard', [52,0,920,MH], q => { q.fillStyle = '#4d0c22'; D.round(q, 52, 0, 920, MH, 30); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(52, 0, 972, MH); v.addColorStop(0, '#b01c46'); v.addColorStop(.55, '#8a1238'); v.addColorStop(1, '#5e0b2a'); q.fillStyle = v; D.round(q, 55, 2, 914, MH-8, 28); q.fill(); q.strokeStyle = 'rgba(255,205,140,.75)'; q.lineWidth = 3; D.round(q, 66, 13, 892, MH-30, 20); q.stroke(); }, 18, 9);
       workshopSheets.toy(g, 'rosejar', 146, MH/2-8, 158); F.fitText(C.DEEDS.mood.text, 590, 46, 38, 700, '#fff0dc'); if (ready) { for (let i = 0; i < C.HEARTS; i++) workshopHearts.heart(g, img, 268+i*48, 116, 42, false); F.plate('I told him', 756, 114, 330, true, F.pulse()); } else F.fitText(done ? 'Told him today. Enjoy your evening.' : 'Fills every heart at once. You have them all now.', 590, 112, 31, 700, '#ffd9b0'); g.restore();
       // every seventh note wins a keepsake for the bookcase
-      const Y = y+MH+44+e()*.03, step = s.love.total%C.LOVE_TOY, left = C.SHELVES.find(q => q.kind === 'love').items.some(([k]) => !s.shelf[k]); if (left) { for (let i = 0; i < C.LOVE_TOY; i++) i === C.LOVE_TOY-1 ? workshopSheets.toy(g, 'heartbox', 274+i*76, Y-6, 84) : workshopHearts.heart(g, img, 274+i*76, Y, 46, i >= step); F.fitText('Every seventh love note wins a keepsake', 512, Y+54, 28, 900, '#ffd9d9'); }
+      const Y = y+MH+44+e()*.03, step = s.love.total%C.LOVE_TOY, left = C.SHELVES.find(q => q.kind === 'love').items.some(([k]) => !s.shelf[k]); if (left) { for (let i = 0; i < C.LOVE_TOY; i++) i === C.LOVE_TOY-1 ? workshopSheets.toy(g, 'heartbox', 846, Y-6, 84) : workshopHearts.heart(g, img, 152+i*35, Y, 31, i >= step); F.fitText('Every twentieth love note wins a keepsake', 512, Y+54, 28, 900, '#ffd9d9'); }
       const key = [side, n, done, ...list.map(d => d?.id)].join(); if (key !== drawn) { drawn = key; if (!F.prize) refresh(); }
     }
     function place() {
@@ -3701,7 +3712,7 @@ const workshopStickers = (() => {
     z.shadowColor = 'rgba(0,0,0,.5)'; z.shadowBlur = 9; z.shadowOffsetY = 6; z.drawImage(b, 0, 0); z.shadowColor = 'transparent'; z.drawImage(a, 0, 0); z.globalCompositeOperation = 'source-atop'; const v = z.createLinearGradient(0, 0, SIZE*.8, SIZE); v.addColorStop(0, 'rgba(255,255,255,.34)'); v.addColorStop(.36, 'rgba(255,255,255,.08)'); v.addColorStop(.38, 'rgba(255,255,255,0)'); z.fillStyle = v; z.fillRect(0, 0, SIZE, SIZE); return c;
   }
   function art(q, p) { const m = SIZE/2; if (p.kind === 'coins') { F.fit('coins', m, m-22, 150, q); D.text(q, '+'+p.amount, m, m+66, 58, '#ffe27a', 800, 'center', 6); return; } if (p.kind === 'event') { workshopStars.star(q, m, m, 84); D.text(q, '+'+p.amount, m, m+10, 62, '#fffdf2', 800, 'center', 6); return; }
-    F.picture(p, m, m, p.kind === 'item' ? 214 : p.kind === 'spin' ? 196 : 212, q); if (p.amount > 1 && p.kind !== 'heart') D.text(q, '×'+p.amount, m+64, m+76, 56, '#fffdf2', 800, 'center', 6); }
+    F.picture(p, m, m, p.kind === 'item' ? 214 : p.kind === 'spin' ? 196 : 212, q); if (p.kind === 'scratch' && p.amount > 1) { q.fillStyle = '#a8231c'; q.beginPath(); q.arc(m+66, m+62, 38, 0, 7); q.fill(); D.text(q, '×'+p.amount, m+66, m+64, 46, '#fff3d4', 900); } else if (p.amount > 1 && p.kind !== 'heart') D.text(q, '×'+p.amount, m+64, m+76, 56, '#fffdf2', 800, 'center', 6); }
   function make(p) { if (!F || !ready(p)) return BLANK; return S.shape(['st', p.kind, p.id, p.amount, p.reward, p.name].join(), () => cut(q => art(q, p))) ?? BLANK; }
   // The sticker row of the winner screen: slapped on one after another. The name of each can be read out, or seen by touching it.
   let run = 0;
@@ -3721,7 +3732,7 @@ const workshopStickers = (() => {
   function eventBar(canvas, e, points, amount, {calm = false, wait = 0} = {}) {
     const mine = run, q = canvas.getContext('2d'), t0 = performance.now(), was = points-amount, [need, kind, id] = e.prizes.find(p => p[0] > was) ?? e.prizes.at(-1), from = e.prizes.findLast(p => p[0] <= was)?.[0] ?? 0, [dark, light] = e.colors; canvas.width = 660; canvas.height = 112; const part = v => Math.max(0, Math.min(1, (v-from)/(need-from)));
     const step = () => { if (mine !== run || !canvas.isConnected) return; const u = Math.max(0, Math.min(1, (performance.now()-t0-wait)/700)), k = calm ? 1 : 1-(1-u)**3, at = part(was+amount*k); q.clearRect(0, 0, 660, 112); q.fillStyle = D.mix(dark, '#000000', .35); D.round(q, 12, 10, 636, 92, 46); q.fill(); q.lineWidth = 3; q.strokeStyle = D.mix(dark, '#ffffff', .35); q.stroke();
-      F.picture({kind, id}, 74, 56, 98, q); q.fillStyle = 'rgba(0,0,0,.45)'; D.round(q, 138, 62, 330, 24, 12); q.fill(); q.fillStyle = '#ffc93d'; D.round(q, 140, 64, Math.max(20, 326*at), 20, 10); q.fill(); F.fitText(e.name, 140, 40, 31, 330, light, 'left', q); workshopStars.star(q, 512, 56, 25); D.text(q, Math.min(need, Math.round(was+amount*k)) + '/' + need, 548, 59, 31, '#fffdf2', 800, 'left');
+      F.picture({kind, id}, 74, 56, 98, q); q.fillStyle = 'rgba(0,0,0,.45)'; D.round(q, 138, 62, 330, 24, 12); q.fill(); q.fillStyle = '#ffc93d'; D.round(q, 140, 64, Math.max(20, 326*at), 20, 10); q.fill(); F.fitText(e.name, 140, 40, 31, 330, light, 'left', q); workshopStars.star(q, 512, 56, 25); F.fitText(Math.min(need, Math.round(was+amount*k)) + '/' + need, 544, 59, 31, 92, '#fffdf2', 'left', q);
       if (u < 1 || performance.now()-t0 < wait+4000) requestAnimationFrame(step); }; step();
   }
   // What came off the blocks: this month's tokens, on their way to the next prize.
@@ -3897,7 +3908,7 @@ const workshopGuide = (() => {
   // ----- the guide: every kind she has met, and a few words about hearts, stars and prizes -----
   function create(env) {
     const {save, button, H, F, sfx, now, calm, go, C} = env, g = env.g, scroll = T.scroller(now, calm), HIGH = 356, Y0 = () => F.extra()*.2+196; let back = 'map';
-    const RH = 186, RULES = () => [['Stars', 'Every level starts with three. Each item you use costs one, and running out of time costs the last.'], ['Hearts', 'Losing a level, or leaving it half played, costs a heart. All five come back every morning, or sooner with love.'], ['Starting over', 'Restart puts every block back, but the clock keeps running.'], ['Wheel spins', 'One for every ten levels you finish.'], ['Toy hunt', 'Win a new level with every star and the card gets one; a lost star or level takes one off. Three scratch a square. Six cars and two buttons open the chest.'], ['Toys', 'Chests, the wheel, events, and the gifts beside the track. Win their level with all three stars.'], ['Hard levels', 'From level 61 on, one in every ten is a hard one. It says so on the map and pays double coins.'], ['On the blocks', 'Every month something hides on the blocks. Send them home for prizes, and for a golden toy at 200. The shining one counts three while half the time is left.'], ['Daily puzzle', 'A new one every day from level 31 on. It never costs a heart, pays 100 coins, and every fifth one brings a toy.'], ['Outfit shop', 'Four things to wear, others every day. Tap your coins on the map.']];
+    const RH = 186, RULES = () => [['Stars', 'Every level starts with three. Each item you use costs one, and running out of time costs the last.'], ['Hearts', 'Losing a level, or leaving it half played, costs a heart. All five come back every morning, or sooner with love.'], ['Starting over', 'Restart puts every block back, but the clock keeps running.'], ['Wheel spins', 'One for every ten levels you finish.'], ['Toy hunt', 'Win a new level with every star and the card gets one; a lost star or level takes one off. Three scratch a square. Scratch cards beside the track give more. Six cars and two buttons open the chest.'], ['Toys', 'Three in every treasure chest, three for a whole world with every star, and limited ones from events.'], ['Hard levels', 'From level 61 on, one in every ten is a hard one. It says so on the map and pays double coins.'], ['On the blocks', 'Every month something hides on the blocks. Send them home for prizes, and for a golden toy at 600. The shining one counts three while half the time is left.'], ['Daily puzzle', 'A new one every day from level 31 on. It never costs a heart, pays 100 coins and a scratch, and two for every fifth one.'], ['Outfit shop', 'Four things to wear, others every day. Tap your coins on the map.']];
     const list = () => known(save().current());
     function enter(_, from) { back = from ?? 'map'; scroll.pos = 0; F.clear(); }
     function card(y, h) { F.shadowed('guide'+Math.round(h), [40,0,944,h], q => { q.fillStyle = '#8c5a34'; D.round(q, 40, 0, 944, h, 32); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(0, 0, 0, h); v.addColorStop(0, '#fff6e2'); v.addColorStop(1, '#efd9b0'); q.fillStyle = v; D.round(q, 43, 2, 938, h-8, 30); q.fill(); }, 18, 9, 0, y); }
@@ -4546,7 +4557,7 @@ dialog.addEventListener('cancel', e => { if (dialog.dataset.sticky === 'true') e
 dialog.addEventListener('close', () => { draft = null; workshopStars.stop(); workshopHearts.stop(); workshopGuide.stop(); workshopStickers.stop(); rest(); refresh(); });
 // The winner's screen: stars, coins, then every prize slapped on as a sticker. The words only say how it went.
 function won(p, got, round, saved) {
-  let text2 = ''; const last = p.n >= C.LAST && !p.daily, left = Math.ceil(round.remainingMs/1000), went = Math.floor(left/60) + ':' + String(left%60).padStart(2, '0') + ' left on the clock' + (p.uses ? '\n' + workshopStage.plural(p.uses, 'item') + ' used' : ''), prizes = got.prizes.filter(q => q.kind !== 'event' && q.kind !== 'token'), loot = got.prizes.find(q => q.kind === 'token'), events = got.prizes.filter(q => q.kind === 'event'), parts = []; festive.push(...prizes.filter(q => q.event).map(q => ({...q, from:events.find(e => e.id === q.event)?.name ?? 'Event'}))); if (got.total && got.first) text2 = got.total%C.PUZZLE_TOY ? workshopStage.plural(C.PUZZLE_TOY-got.total%C.PUZZLE_TOY, 'more puzzle') + ' for a toy' : 'Five solved: here is a toy!'; if (p.daily && got.first && got.total%C.PUZZLE_TOY === 0) letter = true; if (got.first && !p.daily) owed = {from:p.n, prizes:got.prizes};
+  let text2 = ''; const last = p.n >= C.LAST && !p.daily, left = Math.ceil(round.remainingMs/1000), went = Math.floor(left/60) + ':' + String(left%60).padStart(2, '0') + ' left on the clock' + (p.uses ? '\n' + workshopStage.plural(p.uses, 'item') + ' used' : ''), prizes = got.prizes.filter(q => q.kind !== 'event' && q.kind !== 'token'), loot = got.prizes.find(q => q.kind === 'token'), events = got.prizes.filter(q => q.kind === 'event'), parts = []; festive.push(...prizes.filter(q => q.event).map(q => ({...q, from:events.find(e => e.id === q.event)?.name ?? 'Event'}))); if (got.total && got.first) text2 = got.total%C.PUZZLE_BIG ? workshopStage.plural(C.PUZZLE_BIG-got.total%C.PUZZLE_BIG, 'more puzzle') + ' for a double scratch' : 'Five solved: two scratches!'; if (p.daily && got.first && got.total%C.PUZZLE_BIG === 0) letter = true; if (got.first && !p.daily) owed = {from:p.n, prizes:got.prizes};
   const lag = calm() ? 0 : [0, 1500, 1500, 2100][got.stars], opts = {calm:calm(), sfx}; let stickers = null, card = null;
   if (got.coins || got.bonus) { const c = put('canvas', {width:120, height:120}); F.fit('coins', 60, 60, 112, c.getContext('2d')); parts.push(put('p', {className:'purse'}, c, put('b', {}, '+' + (got.coins+got.bonus)), p.hard && got.first || got.bonus ? put('small', {}, [p.hard && got.first && 'double for a hard one', got.bonus && got.bonus + ' for no items'].filter(Boolean).join(', ')) : '')); }
   if (prizes.length) parts.push(stickers = put('div', {id:'stickers'})); if (got.stamp) { parts.push(card = put('canvas', {id:'stamps'})); card.setAttribute('role', 'img'); card.setAttribute('aria-label', got.stamp + ' of ' + C.STAMPS + ' stars on the toy hunt card'); }
