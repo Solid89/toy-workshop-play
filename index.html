@@ -1402,7 +1402,7 @@ const workshopCampaign = (() => {
     const holiday = () => events.greetings(clock(), peek().days, isMan(peek())).find(e => !peek().feted['day-'+e.key]) ?? null, greet = key => fete('day-'+key);
     // The month's tokens carried home on the blocks, one for one.
     function gather(s, n) {
-      const on = events.active(clock(), s.days, isMan(s)), e = on.find(q => q.token); if (!e || n < 1) return []; const was = s.tokens[e.key] ?? 0, now = was+n, got = [{kind:'token', id:e.id, key:e.key, amount:n, points:now}]; s.tokens = {...s.tokens, [e.key]:now};
+      const on = events.active(clock(), s.days, isMan(s)), e = on.find(q => q.token); if (!e || n < 1) return []; const was = s.tokens[e.key] ?? 0, now = was+n, got = [{kind:'token', i:e.token.i, id:e.id, key:e.key, amount:n, points:now}]; s.tokens = {...s.tokens, [e.key]:now};
       for (let k = Math.floor(was/events.LOT); k < Math.floor(now/events.LOT); k++) { const [kind, many] = LOTS[k%LOTS.length]; got.push(...plain(s, kind === 'tool' ? TOOLS[Math.floor(k/LOTS.length)%3] : kind, many)); }
       if (now >= events.GOLDEN && !s.shelf[e.token.toy]) got.push(...giveToy(s, e.token.toy).map(p => ({...p, event:e.id}))); return got;
     }
@@ -3944,6 +3944,7 @@ const workshopStickers = (() => {
     z.shadowColor = 'rgba(0,0,0,.5)'; z.shadowBlur = 9; z.shadowOffsetY = 6; z.drawImage(b, 0, 0); z.shadowColor = 'transparent'; z.drawImage(a, 0, 0); z.globalCompositeOperation = 'source-atop'; const v = z.createLinearGradient(0, 0, SIZE*.8, SIZE); v.addColorStop(0, 'rgba(255,255,255,.34)'); v.addColorStop(.36, 'rgba(255,255,255,.08)'); v.addColorStop(.38, 'rgba(255,255,255,0)'); z.fillStyle = v; z.fillRect(0, 0, SIZE, SIZE); return c;
   }
   function art(q, p) { const m = SIZE/2; if (p.kind === 'coins') { F.fit('coins', m, m-22, 150, q); D.text(q, '+'+p.amount, m, m+66, 58, '#ffe27a', 800, 'center', 6); return; } if (p.kind === 'event') { workshopStars.star(q, m, m, 84); D.text(q, '+'+p.amount, m, m+10, 62, '#fffdf2', 800, 'center', 6); return; }
+    if (p.kind === 'token') { F.token(p.i, m, m-22, 160, q); D.text(q, '+'+p.amount, m, m+76, 58, '#ffe27a', 800, 'center', 6); return; }
     F.picture(p, m, m, p.kind === 'item' ? 214 : p.kind === 'spin' ? 196 : 212, q); if (p.kind === 'scratch' && p.amount > 1) { q.fillStyle = '#a8231c'; q.beginPath(); q.arc(m+66, m+62, 38, 0, 7); q.fill(); D.text(q, '×'+p.amount, m+66, m+64, 46, '#fff3d4', 900); } else if (p.amount > 1 && p.kind !== 'heart') D.text(q, '×'+p.amount, m+64, m+76, 56, '#fffdf2', 800, 'center', 6); }
   function make(p) { if (!F || !ready(p)) return BLANK; return S.shape(['st', p.kind, p.id, p.amount, p.reward, p.name].join(), () => cut(q => art(q, p))) ?? BLANK; }
   // The sticker row of the winner screen: slapped on one after another. The name of each can be read out, or seen by touching it.
