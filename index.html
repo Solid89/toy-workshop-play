@@ -91,8 +91,12 @@ dialog h2{margin:0 0 6px;font-size:30px;line-height:1.1;text-shadow:0 2px 0 #000
 #stars[aria-label*=star]::after{content:'';position:absolute;inset:7px;border-radius:50px;border:2px dashed #e8d6ad99}
 #dialog-actions .gates{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:2px 8px}
 #dialog-actions .gates canvas{grid-column:1/-1;width:min(100%,calc(var(--cells)*40px));height:auto;touch-action:none;cursor:grab}
-#dialog-actions .gates button{min-height:44px;width:100%;border:0;background:none;box-shadow:none;text-shadow:0 2px 0 #0008;color:#bfe0ff;font-size:21px}
-#dialog-actions .gates button.go{color:#ffd65c}
+#dialog-actions .gates p{margin:0;font-size:23px;font-weight:700;text-shadow:0 2px 0 #000c}
+#dialog-actions .gates small{grid-column:1/-1;font-size:14px;visibility:hidden}
+#dialog-actions .gates small.show{visibility:visible;animation:sideways .6s ease-in-out}
+@keyframes sideways{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){#dialog-actions .gates small.show{animation:none}}
+#dialog-actions .gates button.unseen{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 @media (max-height:720px){#dialog-actions .gates canvas{width:min(100%,calc(var(--cells)*29px))}}
 </style>
 <meta name="robots" content="noindex"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"></head>
@@ -2220,10 +2224,14 @@ const workshopRobot = (() => {
       // Ease between moods so nothing snaps.
       const k = !shown || calm || goal.leaving ? 1 : 1 - Math.exp(-Math.max(0, now-last)/90); last = now;
       shown = shown && k < 1 ? Object.fromEntries(Object.entries(goal).map(([n, v]) => [n, typeof v === 'number' && !['sweat','lid','tear'].includes(n) ? lerp(shown[n] ?? v, v, k) : v])) : {...goal};
-      return drawn = bend(shown, now, calm);
+      return drawn = together(bend(shown, now, calm));
     }
     return {update, poke, get state() { return state; }, get pose() { return drawn; }};
   }
+  // His picture only holds what showed from behind the placard, so a hand moved far from where it was painted comes away from its arm,
+  // and a big lift shows paint that was never finished. Every movement is kept inside what the art can carry.
+  const within = (v, a, b) => v < a ? a : v > b ? b : v;
+  const together = p => p.leaving ? p : ({...p, x:within(p.x, -10, 10), y:within(p.y, -6, 13), topY:within(p.topY, -5, 5), sideX:within(p.sideX, -3, 4), sideY:within(p.sideY, -5, 5), topA:within(p.topA, -.07, .07), sideA:within(p.sideA, -.07, .07)});
   const hands = (g, art, p) => { part(g, art.robot_top, 698, 217, 0, p.topY, p.topA); part(g, art.robot_side, 790, 316, p.sideX, p.sideY, p.sideA); };
   // While he falls nothing of him shows outside the placard's lower half, whose right corner curves in.
   const cover = g => { g.beginPath(); g.moveTo(-600, -400); g.lineTo(1624, -400); g.lineTo(1624, 318); g.lineTo(768, 318); g.lineTo(738, 372); g.lineTo(716, 412); g.lineTo(-600, 412); g.closePath(); g.clip(); };
@@ -3360,22 +3368,36 @@ const workshopArcade = (() => {
       for (const [i, c] of list.entries()) {
         const live = c.hot || c.ready || c.n > 0, beat = calm() || !live ? 0 : Math.max(0, Math.sin(((t+i*900)%3600)/3600*TAU*3))*((t+i*900)%3600 < 1200 ? 1 : 0); g.save(); g.translate(c.x, c.y); const up = c.k*(1+.22*(bump[c.id] ?? 0)); g.scale(up, up);
         if (c.hot && !calm()) rays(0, 0, 150, .5); shadowed('tray', [-82,-82,164,164], q => q.drawImage(img.tile, -82, -82, 164, 164), 12, 7);
+        if (c.id === 'event') groove(c.events);
         g.save(); g.translate(0, -4-beat*7); g.rotate(beat*.07*Math.sin(t/45));
-        if (c.id === 'gift') fit('gift', 0, 0, 122); else if (c.id === 'wheel') { g.save(); g.rotate(calm() ? 0 : t/2600); fit('wheel', 0, 0, 122); g.restore(); fit('pointer', 0, -58, 40); } else if (c.id === 'shelf') shelfIcon(); else if (c.id === 'love') { fit('heart', -16, 8, 88); g.save(); g.rotate(.2); fit('heart', 24, -22, 58); g.restore(); } else if (c.id === 'event') eventIcon(c.events); else if (c.id === 'daily') dailyIcon(c.done); else card(g, img, 118);
+        if (c.id === 'gift') fit('gift', 0, 0, 122); else if (c.id === 'wheel') { g.save(); g.rotate(calm() ? 0 : t/2600); fit('wheel', 0, 0, 122); g.restore(); fit('pointer', 0, -58, 40); } else if (c.id === 'shelf') shelfIcon(); else if (c.id === 'love') { fit('heart', -16, 8, 88); g.save(); g.rotate(.2); fit('heart', 24, -22, 58); g.restore(); } else if (c.id === 'event') { g.scale(.84, .84); eventIcon(c.events); } else if (c.id === 'daily') dailyIcon(c.done); else card(g, img, 118);
         g.restore(); if (c.id === 'hunt') for (let k = 0; k < C.STAMPS; k++) stamp((k-1)*34, 52, 13, k < c.stamps);
         if (c.id === 'event') countdown(c.events);
         const bx = c.x < 512 ? 68 : -68; if (c.ready) D.badge(g, bx, -66, '!'); else if (c.n) D.badge(g, bx, -66, Math.min(99, c.n)); g.restore();
       }
       guests = guests.filter(q => { const k = (t-q.t0)/820; if (k < 0) return true; if (k >= 1) { if (!q.home) { q.home = true; sfx('sticker'); } return k < 1.5; } const to = HOME[q.p.kind], icon = list.find(c => c.id === to), [x1, y1] = icon ? [icon.x, icon.y] : to === 'purse' ? [820, 64+extra()*.2] : env.portrait.spot(), e = soft(k), x = q.from[0]+(x1-q.from[0])*e, y = q.from[1]+(y1-q.from[1])*e-190*Math.sin(Math.PI*k); g.save(); g.translate(x, y); g.rotate(Math.sin(k*Math.PI)*.4); g.scale(1-.45*e, 1-.45*e); g.drawImage(workshopStickers.make(q.p, save()), -85, -85, 170, 170); g.restore(); return true; });
     }
-    // The time an event has left, as part of its icon: a bright rim round the square that runs down, with the figure on it.
-    const RIM = 87, TURN = 36, ROUND = 8*(RIM-TURN)+TAU*TURN;
+    // The time an event has left, pressed into its square: a groove cut in the leather, with a bright bar lying in it that runs down.
+    // The empty part of the groove is the same leather, only deeper. The groove goes under the cards, the figure over them.
+    const RIM = 65, TURN = 28, ROUND = 8*(RIM-TURN)+TAU*TURN;
+    const timeOf = e => { const left = Math.max(0, e.end-Date.now()); return {word:workshopEvents.short(left), soon:left < 864e5, step:Math.round(clamp(left/(e.end-e.start))*200)/200}; };
+    function groove(events) {
+      const e = events[0]; if (retired || !e) return; const {step, soon} = timeOf(e);
+      // drawn once for each step it runs down, not on every frame
+      D.baked(g, ['rim', step, soon].join(), [-82, -82, 164, 164], q => {
+        const rim = () => { q.beginPath(); q.moveTo(0, -RIM); q.arcTo(RIM, -RIM, RIM, RIM, TURN); q.arcTo(RIM, RIM, -RIM, RIM, TURN); q.arcTo(-RIM, RIM, -RIM, -RIM, TURN); q.arcTo(-RIM, -RIM, RIM, -RIM, TURN); q.closePath(); };
+        q.save(); q.lineCap = 'round'; const lay = (w, c, dy=0) => { q.save(); q.translate(0, dy); rim(); q.lineWidth = w; q.strokeStyle = c; q.stroke(); q.restore(); };
+        lay(14, 'rgba(120,205,205,.3)', 1.8); lay(14, 'rgba(0,0,0,.55)', -1.4); lay(12, '#062428'); lay(8, 'rgba(40,110,112,.35)', 1.4);
+        const glow = soon ? '#f03a30' : '#ffbc2b'; q.setLineDash([Math.max(1, step*ROUND), ROUND]); q.shadowColor = glow; q.shadowBlur = 7; lay(9, glow); q.shadowBlur = 0; lay(2.5, 'rgba(255,255,255,.5)'); q.restore();
+      });
+    }
     function countdown(events) {
       const e = events[0]; if (retired || !e) { if (!e) F.tick(0, 80, 26); return; }
-      const left = Math.max(0, e.end-Date.now()), part = clamp(left/(e.end-e.start)), soon = left < 864e5, rim = () => { g.beginPath(); g.moveTo(0, -RIM); g.arcTo(RIM, -RIM, RIM, RIM, TURN); g.arcTo(RIM, RIM, -RIM, RIM, TURN); g.arcTo(-RIM, RIM, -RIM, -RIM, TURN); g.arcTo(-RIM, -RIM, RIM, -RIM, TURN); g.closePath(); };
-      g.save(); g.lineCap = 'round'; rim(); g.lineWidth = 15; g.strokeStyle = '#2b1605'; g.stroke(); g.setLineDash([Math.max(1, part*ROUND), ROUND]); g.lineWidth = 9; g.strokeStyle = soon ? '#ff6a4d' : '#b9f25a'; g.stroke(); g.restore();
-      const word = workshopEvents.short(left); g.font = `800 29px ${D.FONT}`; const w = Math.max(82, g.measureText(word).width+34);
-      g.fillStyle = '#8a4f1d'; D.round(g, -w/2, RIM-19, w, 40, 20); g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffd88a'; g.stroke(); D.text(g, word, 0, RIM+2, 29);
+      const {word, soon} = timeOf(e);
+      D.baked(g, ['timeleft', word, soon].join(), [-70, 50, 140, 52], q => {
+        q.font = `800 29px ${D.FONT}`; const w = Math.max(82, q.measureText(word).width+34);
+        q.fillStyle = '#8a4f1d'; D.round(q, -w/2, 54, w, 40, 20); q.fill(); q.lineWidth = 3; q.strokeStyle = soon ? '#ff8a70' : '#ffd88a'; q.stroke(); D.text(q, word, 0, 75, 29);
+      });
     }
     // A page of the calendar with a block on it.
     function dailyIcon(done) { D.baked(g, 'dailyicon', [-62,-64,124,130], q => { q.shadowColor = 'rgba(0,0,0,.5)'; q.shadowBlur = 10; q.shadowOffsetY = 5; q.fillStyle = '#fffaf0'; D.round(q, -50, -52, 100, 104, 14); q.fill(); q.shadowColor = 'transparent'; q.save(); D.round(q, -50, -52, 100, 104, 14); q.clip(); q.fillStyle = '#d8342b'; q.fillRect(-50, -52, 100, 26); q.restore(); q.strokeStyle = '#d9e2e6'; q.lineWidth = 6; q.lineCap = 'round'; for (const x of [-26, 26]) { q.beginPath(); q.moveTo(x, -60); q.lineTo(x, -44); q.stroke(); } const b = D.block([[0,0],[0,1],[1,1]], 'purple', 34); q.drawImage(b.c, -34-b.M, -20-b.M); }); if (done) F.tick(34, 36, 20); }
@@ -3885,12 +3907,13 @@ const workshopPortrait = (() => {
       // tabs in two rows: what she wears, and everything round it
       TABS.forEach(([k, word], i) => { const [x, ty, w] = tabAt(i), on = i === tab; F.shadowed('ptab'+Math.round(w)+on, [-w/2,-34,w,68], q => { q.fillStyle = on ? '#ffd88a' : '#7a4c14'; D.round(q, -w/2, -34, w, 68, 24); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(0, -34, 0, 34); v.addColorStop(0, on ? '#f39a1d' : '#0f5557'); v.addColorStop(1, on ? '#c25d00' : '#062e32'); q.fillStyle = v; D.round(q, -w/2+5, -30, w-10, 59, 20); q.fill(); }, 8, 5, x, ty); F.fitText(word, x, ty, 33, w-30, on ? '#fff8e6' : '#cfe3dc'); });
       const Y = top(); if (slot === 'me') drawMe(l, Y); else {
-        g.save(); g.beginPath(); g.rect(0, Y-12, 1024, view()+14); g.clip(); const first = Math.max(0, Math.floor(scroll.pos/(CELL+16))*COLS), last = Math.min(list.length, first+Math.ceil(view()/(CELL+16)+2)*COLS), worn = l[slot] || null;
+        g.save(); g.beginPath(); g.rect(0, Y-12, 1024, view()+14); g.clip(); const first = Math.max(0, Math.floor(scroll.pos/(CELL+16))*COLS), last = Math.min(list.length, first+Math.ceil(view()/(CELL+16)+2)*COLS), worn = l[slot] || null; let tell = null;
         for (let i = first; i < last; i++) { const [x, cy] = cellAt(i), k = list[i], own = !k || slot === 'pal' || save().owns(k), on = k === worn, yy = Y+cy-scroll.pos;
           F.shadowed('cell'+on+own, [-CELL/2,-CELL/2,CELL,CELL], q => { q.fillStyle = on ? '#ffd65c' : '#8d5c1c'; D.round(q, -CELL/2, -CELL/2, CELL, CELL, 34); q.fill(); q.shadowColor = 'transparent'; const v = q.createRadialGradient(0, -20, 10, 0, 0, CELL*.7); v.addColorStop(0, own ? '#2b6f70' : '#143a3d'); v.addColorStop(1, own ? '#0a3539' : '#08262a'); q.fillStyle = v; const b = on ? 10 : 6; D.round(q, -CELL/2+b, -CELL/2+b, CELL-2*b, CELL-2*b, 28); q.fill(); }, 10, 6, x, yy);
           if (!k) { g.save(); g.strokeStyle = 'rgba(255,240,210,.6)'; g.lineWidth = 9; g.beginPath(); g.arc(x, yy, 44, 0, 7); g.moveTo(x-31, yy+31); g.lineTo(x+31, yy-31); g.stroke(); g.restore(); } else if (slot === 'pal') S.toy(g, k, x, yy, 190); else A.item(g, k, x, yy, slot === 'body' ? 196 : slot === 'ears' ? 130 : slot === 'beard' ? 150 : 172, own ? null : 'rgba(255,236,200,.22)', l);
-          if (!own) lock(x+CELL*.33, yy+CELL*.31); if (on) F.tick(x+CELL*.35, yy-CELL*.35, 23); if (hint?.k === k && k && now()-hint.t0 < 2600) F.bubble(how(k), x, yy-CELL*.2, calm() ? 1 : spring((now()-hint.t0)/420), {size:31, wide:360}); }
-        g.restore(); if (slot === 'pal' && list.length < 2) F.fitText('Any toy you win can come along', 512, Y+CELL+90, 36, 860); const row = Math.floor(scroll.pos/(CELL+16)); if (scroll.still && row !== placed && !F.prize) { placed = row; refresh(); }
+          if (!own) lock(x+CELL*.33, yy+CELL*.31); if (on) F.tick(x+CELL*.35, yy-CELL*.35, 23); if (hint?.k === k && k && now()-hint.t0 < 2600) tell = [how(k), x, yy-CELL*.2]; }
+        g.restore(); if (tell) F.bubble(...tell, calm() ? 1 : spring((now()-hint.t0)/420), {size:31, wide:360});   // outside the grid's clip, so the top row's is whole
+        if (slot === 'pal' && list.length < 2) F.fitText('Any toy you win can come along', 512, Y+CELL+90, 36, 860); const row = Math.floor(scroll.pos/(CELL+16)); if (scroll.still && row !== placed && !F.prize) { placed = row; refresh(); }
       }
       F.header('Dress Up', false); if (!unpack.on) F.teal('Shop', 906, 70+extra()*.2, 196); unpack.draw();
     }
@@ -4101,15 +4124,16 @@ const workshopParty = (() => {
   return {create};
 })();
 </script>
-<script>/* The way on from a won level: a small stitched tray with an exit at each end and one block of one of the game's shapes, in one colour.
-   Drag it out through an exit, or tap the exit's name and it slides out by itself. */
+<script>/* The way on from a won level: a small stitched tray with an exit at each end and one block of one of the game's shapes, in one colour,
+   wearing the sideways arrow that such blocks wear in the levels.
+   Dragging it out through an exit is the only way on. Tapping an exit's name goes nowhere: the block wiggles and a hint shows. Each exit's name is written in the exit's colour. */
 const workshopGates = (() => {
-  const COLORS = ['red', 'blue', 'green', 'yellow', 'purple'], S = 90, PAD = 70, EDGE = 44, MS = 320;
+  const COLORS = ['red', 'yellow', 'purple'], EXITS = ['blue', 'green'], S = 90, PAD = 70, EDGE = 44, MS = 320;
   const pick = list => list[Math.floor(Math.random()*list.length)];
   // `ways`: [left, right], each {button, go}. `go` runs once the block is through.
   function make(ways, {D, calm = false, sfx = () => {}}) {
     const shape = pick(Object.values(workshopCampaignData.shapes)), color = pick(COLORS), tall = shape.rows.length, wide = shape.rows[0].length;
-    const b = {s:S, columns:wide+4, rows:tall, w:(wide+4)*S, h:tall*S, x:PAD, y:EDGE}, gates = ['left', 'right'].map(side => ({id:side, side, start:0, span:tall, color}));
+    const b = {s:S, columns:wide+4, rows:tall, w:(wide+4)*S, h:tall*S, x:PAD, y:EDGE}, gates = ['left', 'right'].map((side, i) => ({id:side, side, start:0, span:tall, color:EXITS[i]}));
     const home = (b.columns-wide)/2*S, W = b.w+2*PAD, H = b.h+2*EDGE, far = home+wide*S+20;
     const box = document.createElement('div'), canvas = document.createElement('canvas'), g = canvas.getContext('2d'); box.className = 'gates'; canvas.width = W; canvas.height = H;
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'A ' + color + ' block between two exits'); canvas.style.setProperty('--cells', W/S);
@@ -4118,10 +4142,8 @@ const workshopGates = (() => {
       g.clearRect(0, 0, W, H); g.save(); g.translate(b.x, b.y); g.scale(.5, .5); D.frame(g, {x:0, y:0, w:b.w*2, h:b.h*2}, false); g.restore();
       for (let c = 0; c < b.columns; c++) for (let r = 0; r < b.rows; r++) g.drawImage(D.tile(S, false), b.x+c*S, b.y+r*S, S, S);
       for (const gt of gates) D.gateFloor(g, gt, b);
-      g.save(); D.openings(g, gates, b); g.clip(); D.piece(g, {id:'way', color}, shape.cells, S, b.x+home+dx, b.y, {}); g.restore();
+      g.save(); D.openings(g, gates, b); g.clip(); D.piece(g, {id:'way', color, movement:'horizontal'}, shape.cells, S, b.x+home+dx, b.y, {}); g.restore();
       for (const gt of gates) D.gateLip(g, gt, b);
-      if (!dx) { g.lineWidth = 8; g.lineCap = g.lineJoin = 'round'; const y = b.y+b.h/2; for (const d of [-1, 1]) for (let i = 0; i < 2; i++) { const x = b.x+b.w/2+d*(wide*S/2+32+i*30); if (x < b.x+10 || x > b.x+b.w-10) continue;
-        g.strokeStyle = `rgba(255,244,212,${.85-i*.4})`; g.beginPath(); g.moveTo(x-d*8, y-17); g.lineTo(x+d*9, y); g.lineTo(x-d*8, y+17); g.stroke(); } }
     }
     // Slides to `to`; past an end it leaves, and the way it left by is taken.
     function slide(to, way) {
@@ -4129,15 +4151,19 @@ const workshopGates = (() => {
       const step = () => { const u = calm ? 1 : Math.min(1, (performance.now()-t0)/(way ? MS : 180)); dx = from+(to-from)*(way ? u*u : 1-(1-u)**2); draw(); if (u < 1 && box.isConnected) requestAnimationFrame(step); else if (way) way.go(); }; step();
     }
     const out = side => { if (!gone) slide(side ? far : -far, ways[side]); };
-    ways.forEach((w, side) => { w.button.onclick = () => out(side); });
-    canvas.onpointerdown = e => { if (gone) return; held = {x:e.clientX-dx*canvas.clientWidth/W, start:e.clientX, id:e.pointerId}; canvas.setPointerCapture(e.pointerId); e.preventDefault(); };
+    // The names are words, not buttons. The buttons themselves are out of sight, for a screen reader or a keyboard.
+    const names = ways.map((w, side) => { w.button.onclick = () => out(side); w.button.className += ' unseen'; const word = document.createElement('p'); word.textContent = w.button.textContent; word.setAttribute('aria-hidden', 'true'); word.style.color = D.mix(D.PAINT[EXITS[side]], '#ffffff', .2); return word; });
+    const hint = document.createElement('small'); hint.textContent = 'Slide the block out';
+    let shaking = 0;
+    function wiggle() {
+      if (gone || held) return; hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show'); sfx('bump'); if (calm) return;
+      const mine = ++shaking, t0 = performance.now(), step = () => { if (mine !== shaking || gone || held || !box.isConnected) return; const u = Math.min(1, (performance.now()-t0)/520); dx = Math.sin(u*Math.PI*5)*S*.32*(1-u); draw(); if (u < 1) requestAnimationFrame(step); }; step();
+    }
+    names.forEach(word => { word.onpointerdown = wiggle; });
+    canvas.onpointerdown = e => { if (gone) return; shaking++; held = {x:e.clientX-dx*canvas.clientWidth/W, id:e.pointerId}; canvas.setPointerCapture(e.pointerId); e.preventDefault(); };
     canvas.onpointermove = e => { if (!held || e.pointerId !== held.id || gone) return; dx = Math.max(-home, Math.min(home, (e.clientX-held.x)*W/canvas.clientWidth)); draw(); if (Math.abs(dx) >= home-4) { held = null; out(dx > 0 ? 1 : 0); } };
-    canvas.onpointerup = canvas.onpointercancel = e => {
-      if (!held || gone) return; const tap = e.type === 'pointerup' && Math.abs(e.clientX-held.start) < 6; held = null;
-      if (tap) { const at = (e.clientX-canvas.getBoundingClientRect().left)*W/canvas.clientWidth; if (at < b.x+home) return out(0); if (at > b.x+home+wide*S) return out(1); return; }
-      if (Math.abs(dx) > home*.55) out(dx > 0 ? 1 : 0); else slide(0);
-    };
-    box.append(canvas, ...ways.map(w => w.button)); draw(); return box;
+    canvas.onpointerup = canvas.onpointercancel = () => { if (!held || gone) return; held = null; if (Math.abs(dx) > home*.4) out(dx > 0 ? 1 : 0); else slide(0); };
+    box.append(canvas, ...names, hint, ...ways.map(w => w.button)); draw(); return box;
   }
   return {make};
 })();
@@ -4433,7 +4459,7 @@ const workshopGame = (() => {
   const SAND = 15, FREEZE = 10;                               // seconds an hourglass adds, and seconds the clock stands still
   const FLIP = 8000, FLASH = 1700;                            // running time between two colours of an exit, and how long before the change it flashes
   const WAIT = 4000, YAWN = 24000, TAP = 380, COMBO = 4500;   // how long he lets you think before he fidgets, and before he yawns; how short a tap is; how close together exits count as a run
-  const STAR_X = [557, 599, 641], STAR_Y = 146, PAPER = {red:'#f7b9a8', blue:'#a9cbff', green:'#a8e6b8', yellow:'#ffe9a0', purple:'#e0b3ea', rainbow:'#ffffff', wood:'#f2d6ae'};
+  const STAR_X = [468, 510, 552], STAR_Y = 146, PAPER = {red:'#f7b9a8', blue:'#a9cbff', green:'#a8e6b8', yellow:'#ffe9a0', purple:'#e0b3ea', rainbow:'#ffffff', wood:'#f2d6ae'};
   const ease = t => t < .5 ? 2*t*t : 1-(-2*t+2)**2/2, cap = s => s[0].toUpperCase()+s.slice(1);
   // What he says when he is tapped: how he moves, the words, his voice.
   const LINES = {
@@ -4470,8 +4496,11 @@ const workshopGame = (() => {
     const setUp = p => { p.engine = GEO.create(p.level, shapes); p.glide = workshopGlide.create(p.engine, shapes, GEO.occupiedCells); p.knots = knots(p.engine); };
     function start(n) {
       const {level, intro} = workshopLevels.decode(workshopCampaignData.lines[n-1], n), s = save().peek(), first = n === s.completedThrough+1, hard = C.hard(n); begin_({n, level, title:'Level ' + n, sub:hard ? 'HARD · DOUBLE COINS' : workshopWorlds.world(n).name.toUpperCase(), hard}, first || s.completedThrough === C.LAST ? 3 : 1);
-      say((hard ? 'Hard level ' : 'Level ') + n + '. ' + play.world.name + '. Drag blocks to the exit of their color.'); if (hard && first) { play.robot.poke('jump', now()); play.word = {text:'A hard one! It pays double.', t0:now(), ms:3200}; sfx('bot_wow', {wait:.35}); } return n === 1 ? 'move' : intro;
+      say((hard ? 'Hard level ' : 'Level ') + n + '. ' + play.world.name + '. Drag blocks to the exit of their color.'); if (hard && first) { play.robot.poke('jump', now()); play.word = {text:'A hard one! It pays double.', t0:now(), ms:3200}; sfx('bot_wow', {wait:.35}); } if (n <= s.completedThrough) welcome(play); return n === 1 ? 'move' : intro;
     }
+    // A level she has already finished: he is glad to see it again.
+    const AGAIN = ['Welcome back!', 'You’ve got this!', 'I’m rooting for you.', 'Practice makes perfect.', 'This one again? I like your style.', 'Back for more stars? Yes!']; let back = 0;
+    function welcome(p) { const text = AGAIN[back++%AGAIN.length]; p.robot.poke('wave', now()); p.word = {text, t0:now(), ms:2600+text.length*28}; sfx('bot_go', {wait:.25}); say(text); }
     // Today's puzzle: a board that is in no world, costs no hearts and pays once.
     function startDaily() {
       const q = save().puzzle(), {level} = workshopLevels.decode(workshopCampaignData.daily.lines[q.id], q.id+1), d = new Date(); begin_({n:0, daily:true, level, title:'Daily Puzzle', sub:d.toLocaleDateString('en-US', {month:'long', day:'numeric'}).toUpperCase()}, q.done ? 0 : 3); say('Daily puzzle. Drag blocks to the exit of their color.');
@@ -4489,7 +4518,7 @@ const workshopGame = (() => {
     }
     function leave() { play = null; anims = []; }
     // A new attempt: every block, a full clock and three stars.
-    function restart() { const p = play; if (!p) return; const was = p.result; wind(p); putBack(p); if (was === 'won') hide(p, p.daily ? 0 : 1); say(p.title + ' restarted'); if (was) { p.robot.poke(was === 'won' ? 'wave' : 'cheer', now()); sfx('bot_go', {wait:.25}); } else pep(p); }
+    function restart() { const p = play; if (!p) return; const was = p.result; wind(p); putBack(p); if (was === 'won') hide(p, p.daily ? 0 : 1); say(p.title + ' restarted'); if (was === 'won') welcome(p); else if (was) { p.robot.poke('cheer', now()); sfx('bot_go', {wait:.25}); } else pep(p); }
     // Starting over, he has something kind to say. After a lost attempt he has said it already, and only cheers.
     function pep(p) { const [move, text, voice] = env.pep(); p.robot.poke(move, now()); p.word = {text, t0:now(), ms:2600+text.length*28}; sfx(voice, {wait:.25}); say(text); }
     // Starting over in the middle of an attempt brings back the blocks, not the time that has run off the clock or the stars that fell.
@@ -4693,10 +4722,10 @@ const workshopGame = (() => {
     }
     function drawHead(p, snap, ice, s, cog) {
       const solid = ice >= 1, bare = ice <= 0, t = now(), eager = snap.state === 'ready' && !snap.suspended ? Math.max(0, t-p.idleAt-WAIT) : 0, robot = p.robot.update(snap, p.level.countdownSeconds, {now:t, look:p.lost ? mourn(p) : gaze(p), calm:calm(), hold:p.grief, wait:eager}), early = p.lost && bare;
-      // the moves and stars sit on a plate of their own; the robot passes in front of it on his way out
+      // the stars sit on a plate of their own; the robot passes in front of it on his way out
       const tally = () => {
-        D.baked(g, 'tally', [330,110,364,74], q => { q.fillStyle = 'rgba(0,0,0,.4)'; D.round(q, 341, 121, 342, 52, 26); q.fill(); const v = q.createLinearGradient(0, 122, 0, 170); v.addColorStop(0, '#031417'); v.addColorStop(1, '#08282b'); q.fillStyle = v; D.round(q, 343, 122, 338, 48, 24); q.fill(); q.strokeStyle = '#4b7a78'; q.lineWidth = 2; q.stroke(); }); D.text(g, 'Moves ' + snap.moves, 437, 147, 27);
-        D.baked(g, 'sockets', [520,110,160,74], q => { for (const x of STAR_X) { workshopStars.socket(q, x, STAR_Y, 17.5); q.save(); q.translate(x, STAR_Y); workshopStars.path(q, 17.5); q.strokeStyle = 'rgba(255,214,130,.42)'; q.lineWidth = 2.2; q.stroke(); q.restore(); } });
+        D.baked(g, 'tally', [330,110,364,74], q => { q.fillStyle = 'rgba(0,0,0,.4)'; D.round(q, 343, 121, 333, 52, 26); q.fill(); const v = q.createLinearGradient(0, 122, 0, 170); v.addColorStop(0, '#031417'); v.addColorStop(1, '#08282b'); q.fillStyle = v; D.round(q, 345, 122, 329, 48, 24); q.fill(); q.strokeStyle = '#4b7a78'; q.lineWidth = 2; q.stroke(); });
+        D.baked(g, 'sockets', [432,110,160,74], q => { for (const x of STAR_X) { workshopStars.socket(q, x, STAR_Y, 17.5); q.save(); q.translate(x, STAR_Y); workshopStars.path(q, 17.5); q.strokeStyle = 'rgba(255,214,130,.42)'; q.lineWidth = 2.2; q.stroke(); q.restore(); } });
       };
       if (!solid) {
         g.drawImage(edged('head'), 0, 0); if (early) tally();
