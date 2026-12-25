@@ -1838,6 +1838,24 @@ const workshopDraw = (() => {
     if(k<=0)return;g.save();g.globalAlpha*=Math.min(1,k*1.6);gateFloor(g,gt,board,{dim:true});gateLip(g,gt,board,{dim:true});g.restore();shutter(g,{...gt,color:'#69767a'},board,0,1-k);
     if(k<1)warn(g,gt,board,k);
   }
+  // Smoke and sparks off a shutting exit. `u` runs 0-1 from the moment it starts to close; the door meets at about halfway.
+  function fume(g,gt,board,u){
+    if(u<=0||u>=1)return;const {s,x,y,w,h}=board,side=gt.side,up=side==='left'||side==='right',len=gt.span*s;
+    const n=side==='left'?[1,0]:side==='right'?[-1,0]:side==='top'?[0,1]:[0,-1];   // towards the board
+    const at=a=>[up?(side==='left'?x-14:x+w+14):x+gt.start*s+a,up?y+gt.start*s+a:(side==='top'?y-14:y+h+14)];
+    let seed=gt.start*97+gt.span*13+7;const R=()=>(seed=seed*16807%2147483647)/2147483647;g.save();
+    for(let i=0;i<24*gt.span;i++){const born=R()*.45,life=.4+R()*.35,t=(u-born)/life,a=R()*len,drift=R()-.5,go=8+R()*34;if(t<=0||t>=1)continue;
+      const [px,py]=at(a),cx=px+n[0]*go*t+drift*40*t,cy=py+n[1]*go*t-48*t*t-10*t,r=14+34*t,v=g.createRadialGradient(cx,cy,0,cx,cy,r),o=.55*Math.min(1,t*5)*(1-t);
+      v.addColorStop(0,`rgba(215,218,214,${o})`);v.addColorStop(1,'rgba(150,155,152,0)');g.fillStyle=v;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();}
+    g.globalCompositeOperation='lighter';g.lineCap='round';
+    // grinding off the two closing edges, then a burst where they meet
+    for(let i=0;i<70*gt.span;i++){const burst=i%2===0,born=burst?.48+R()*.04:R()*.48,life=.14+R()*.2,t=(u-born)/life,half=len/2*Math.min(1,born/.5),a=burst?len/2+(R()-.5)*14:(R()<.5?half:len-half);
+      const fan=(R()-.5)*2.6,speed=(burst?90:55)+R()*90;if(t<=0||t>=1)continue;
+      const [px,py]=at(a),dx=(n[0]*Math.cos(fan)-n[1]*Math.sin(fan))*speed,dy=(n[1]*Math.cos(fan)+n[0]*Math.sin(fan))*speed,pos=q=>[px+dx*q,py+dy*q+120*q*q];
+      const [ax,ay]=pos(t),[bx,by]=pos(Math.max(0,t-.16));g.strokeStyle=`rgba(255,${Math.round(235-150*t)},${Math.round(150-140*t)},${1-t*t})`;g.lineWidth=3.4*(1-t)+.8;g.beginPath();g.moveTo(bx,by);g.lineTo(ax,ay);g.stroke();}
+    if(u>.47&&u<.62){const [px,py]=at(len/2),o=1-Math.abs(u-.52)/.1,v=g.createRadialGradient(px,py,0,px,py,54);v.addColorStop(0,`rgba(255,236,190,${.9*Math.max(0,o)})`);v.addColorStop(1,'rgba(255,140,30,0)');g.fillStyle=v;g.beginPath();g.arc(px,py,54,0,7);g.fill();}
+    g.restore();
+  }
   // While an exit shuts, small red lamps inside it blink.
   function warn(g,gt,board,k){
     if(Math.sin(k*Math.PI*7)<=0)return;g.save();const len=gateFrame(g,gt,board),n=2*gt.span;g.globalCompositeOperation='lighter';
@@ -2045,7 +2063,7 @@ const workshopDraw = (() => {
     g.fillStyle='#2a1a02';g.font=`800 ${n>99?24:34}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(n>999?999:n),x,y+2);
   }
   const kit={sunken,raised,carved,lettering,plate,HALF,layer,onBlock,stud,gateFrame,dial,plank,spin:turn};
-  return {gatePin,SIGNS,get signs(){return signs;},set signs(v){signs=Boolean(v);},kit,PAINT,FONT,images,load,text,round,block,drawBlock,tile,gateFloor,gateLip,openings,frame,boardFor,piece,crate,crateBreak,shutter,retire,centreOf,size,clock,badge,mix,baked,baked1,memo,canvas,trim,settle};
+  return {gatePin,SIGNS,get signs(){return signs;},set signs(v){signs=Boolean(v);},kit,PAINT,FONT,images,load,text,round,block,drawBlock,tile,gateFloor,gateLip,fume,openings,frame,boardFor,piece,crate,crateBreak,shutter,retire,centreOf,size,clock,badge,mix,baked,baked1,memo,canvas,trim,settle};
 })();
 </script>
 <script>// The used-leather look: a weathered floor sunk inside deep walls, thick blocks that cast shadows, a worn finish on the items.
@@ -2150,15 +2168,16 @@ const workshopLook = (() => {
     const R = rnd(seed*7919+13), ox = R()*512|0, oy = R()*512|0; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .3*soft; g.translate(-ox, -oy); g.fillStyle = g.createPattern(leather(), 'repeat'); g.fillRect(ox, oy, w, h); g.restore();
   }
   const cloth = () => leather();
-  // Years of use on a painted part, like the item buttons: dulled, speckled, chipped at the edges; only where something is already drawn.
+  // Years of use on a painted metal part: a hard sheen, dulled paint, nicks down to bare steel; only where something is already drawn.
   function age(q, w, h, seed) {
-    const R = rnd(seed*131+w*7+h); q.save(); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(70,45,20,.2)'; q.fillRect(0, 0, w, h);
-    grime(q, w, h, seed, 64, 1.5); q.globalCompositeOperation = 'source-atop';
-    for (let i = 0, n = w*h/90; i < n; i++) { q.fillStyle = R() > .55 ? 'rgba(255,232,190,.18)' : 'rgba(40,18,4,.26)'; q.fillRect(R()*w, R()*h, .7+R()*1.4, .7+R()); }
-    // patches of grime and rust, soft at their edges
-    for (let i = 0, n = 3+w*h/900; i < n; i++) { const x = R()*w, y = R()*h, r = 5+R()*13, ink = i%3 ? '48,24,6' : '150,82,30', v = q.createRadialGradient(x, y, 0, x, y, r); v.addColorStop(0, `rgba(${ink},${.3+R()*.3})`); v.addColorStop(1, `rgba(${ink},0)`); q.fillStyle = v; q.fillRect(x-r, y-r, 2*r, 2*r); }
-    for (let i = 0, n = (w+h)/14; i < n; i++) { const along = R()*2*(w+h), x = along < w ? along : along < w+h ? w : along < 2*w+h ? along-w-h : 0, y = along < w ? 0 : along < w+h ? along-w : along < 2*w+h ? h : along-2*w-h;
-      q.fillStyle = R() > .5 ? 'rgba(235,205,150,.4)' : 'rgba(35,15,3,.45)'; q.beginPath(); q.ellipse(x, y, 2+R()*5, 1.5+R()*3, R()*3, 0, 7); q.fill(); }
+    const R = rnd(seed*131+w*7+h), tall = h > w; q.save(); q.globalCompositeOperation = 'source-atop'; 
+    // light caught in two narrow lines along the width, as on turned metal; the paint keeps its full color between them
+    const v = q.createLinearGradient(0, 0, tall ? w : 0, tall ? 0 : h); for (const [at, c] of [[0,'rgba(0,8,16,.12)'],[.14,'rgba(235,245,255,0)'],[.2,'rgba(240,248,255,.42)'],[.27,'rgba(235,245,255,0)'],[.55,'rgba(0,8,16,.2)'],[.73,'rgba(225,240,255,0)'],[.78,'rgba(230,242,255,.26)'],[.84,'rgba(225,240,255,0)'],[1,'rgba(0,8,16,.28)']]) v.addColorStop(at, c); q.fillStyle = v; q.fillRect(0, 0, w, h);
+    grime(q, w, h, seed, 64, .35); q.globalCompositeOperation = 'source-atop';
+    for (let i = 0, n = 2+w*h/1600; i < n; i++) { const x = R()*w, y = R()*h, r = 5+R()*11, c = q.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, `rgba(12,16,18,${.18+R()*.22})`); c.addColorStop(1, 'rgba(12,16,18,0)'); q.fillStyle = c; q.fillRect(x-r, y-r, 2*r, 2*r); }
+    for (let i = 0, n = w*h/150; i < n; i++) { q.fillStyle = R() > .6 ? 'rgba(230,240,245,.22)' : 'rgba(10,14,18,.3)'; q.fillRect(R()*w, R()*h, .7+R()*1.6, .7+R()); }
+    for (let i = 0, n = (w+h)/18; i < n; i++) { const along = R()*2*(w+h), x = along < w ? along : along < w+h ? w : along < 2*w+h ? along-w-h : 0, y = along < w ? 0 : along < w+h ? along-w : along < 2*w+h ? h : along-2*w-h;
+      q.fillStyle = R() > .35 ? 'rgba(200,212,220,.55)' : 'rgba(15,18,22,.45)'; q.beginPath(); q.ellipse(x, y, 1.5+R()*4, 1+R()*2.4, R()*3, 0, 7); q.fill(); }
     q.restore();
   }
   let calm;
@@ -3680,7 +3699,7 @@ const workshopArcade = (() => {
       const e = events[0]; if (retired || !e) return; const {step, soon} = timeOf(e);
       // drawn once for each step it runs down, not on every frame
       D.baked(g, ['rim', step, soon].join(), [-82, -82, 164, 164], q => {
-        const rim = () => { q.beginPath(); q.moveTo(0, RIM); q.arcTo(RIM, RIM, RIM, -RIM, TURN); q.arcTo(RIM, -RIM, -RIM, -RIM, TURN); q.arcTo(-RIM, -RIM, -RIM, RIM, TURN); q.arcTo(-RIM, RIM, RIM, RIM, TURN); q.closePath(); };
+        const rim = () => { q.beginPath(); q.moveTo(0, RIM); q.arcTo(-RIM, RIM, -RIM, -RIM, TURN); q.arcTo(-RIM, -RIM, RIM, -RIM, TURN); q.arcTo(RIM, -RIM, RIM, RIM, TURN); q.arcTo(RIM, RIM, -RIM, RIM, TURN); q.closePath(); };
         q.save(); q.lineCap = 'round'; const lay = (w, c, dy=0) => { q.save(); q.translate(0, dy); rim(); q.lineWidth = w; q.strokeStyle = c; q.stroke(); q.restore(); };
         lay(14, 'rgba(120,205,205,.3)', 1.8); lay(14, 'rgba(0,0,0,.55)', -1.4); lay(12, '#062428'); lay(8, 'rgba(40,110,112,.35)', 1.4);
         const glow = soon ? '#f03a30' : '#ffbc2b'; q.setLineDash([Math.max(1, step*ROUND), ROUND]); q.shadowColor = glow; q.shadowBlur = 7; lay(9, glow); q.shadowBlur = 0; lay(2.5, 'rgba(255,255,255,.5)'); q.restore();
@@ -5087,7 +5106,7 @@ const workshopGame = (() => {
         g.save(); D.openings(g, [f.gate], b); g.clip(); workshopLook.under(g, f.piece, cellsOf(f.piece), b.s, ...sq(f.piece.column+dx, f.piece.row+dy)); D.piece(g, f.piece, cellsOf(f.piece), b.s, ...sq(f.piece.column+dx, f.piece.row+dy), f.st); if (f.st.token) tokenOn(f.piece, cellsOf(f.piece), b.s, ...sq(f.piece.column+dx, f.piece.row+dy)); g.restore();
       }
       for (const gt of gates) {
-        D.gateLip(g, gt, b, look(gt)); const gone = over(gt); if (gone) D.retire(g, gt, b, gone); if (gone === 1) continue; const shut = engine.gateLeft(gt.id), door = p.doors.get(gt.id), bolt = p.bolts.get(gt.id); if (shut || door) D.shutter(g, gt, b, shut, shut ? 0 : ease(prog(door))); if (gt.lockId && (engine.gateLocked(gt.id) || bolt)) X.padlock(g, gt, b, bolt ? prog(bolt) : 0); if (gone < .5) D.gatePin(g, gt, b);
+        D.gateLip(g, gt, b, look(gt)); const gone = over(gt); if (gone) D.retire(g, gt, b, gone); if (gone && !calm()) D.fume(g, gt, b, (t-p.retired.get(gt.id))/1900); if (gone === 1) continue; const shut = engine.gateLeft(gt.id), door = p.doors.get(gt.id), bolt = p.bolts.get(gt.id); if (shut || door) D.shutter(g, gt, b, shut, shut ? 0 : ease(prog(door))); if (gt.lockId && (engine.gateLocked(gt.id) || bolt)) X.padlock(g, gt, b, bolt ? prog(bolt) : 0); if (gone < .5) D.gatePin(g, gt, b);
         if (gt.rests) { const on = engine.resting(gt.id) && !gone, was = p.resting.get(gt.id) ?? {on:false, at:-1e9}; if (was.on !== on) { p.resting.set(gt.id, {on, at:t}); sfx('door', {gain:.5, rate:on ? .9 : 1.2}); } const s = p.resting.get(gt.id); if (s) { const k = calm() ? 1 : Math.min(1, (t-s.at)/320); workshopMech.shutter(g, gt, b, s.on ? k : 1-k); } }
         if (gt.swap) { const own = L.gates.find(q => q.id === gt.id), other = gt.color === own.color ? own.swap : own.color; X.turner(g, gt, b, gt.color, other, Math.max(0, 1-p.ran/FLIP), t); }
       }
