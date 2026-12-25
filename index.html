@@ -131,6 +131,14 @@ dialog h2{margin:0 0 6px;font-size:30px;line-height:1.1;text-shadow:0 2px 0 #000
 .stash.fir::after{content:'';position:absolute;left:42%;width:16%;bottom:0;height:10%;background:#7a4a1c}
 .stash.jar::before{content:'';position:absolute;inset:8% 6% 0;border:3px solid #9a6a26;border-radius:18px;background:#ffffff66}
 .stash.jar::after{content:'';position:absolute;left:16%;right:16%;top:0;height:10%;border-radius:6px;background:#9a6a26}
+/* the won screen shrinks to the phone it is on (--k), and keeps clear of the cut-out and the home bar */
+#dialog{max-height:calc(100dvh - 28px - 2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)))}
+#dialog.fit{overflow:hidden;padding-block:calc(20px*var(--k,1))}
+#dialog.fit h2{font-size:calc(30px*max(var(--k,1),.75))}
+#dialog.fit #dialog-body{font-size:calc(17px*max(var(--k,1),.82))}
+#dialog.fit #extras{zoom:var(--k,1)}
+#dialog.fit #dialog-actions{position:static;padding-block:calc(12px*var(--k,1)) 0;margin-bottom:0}
+#dialog.fit #dialog-actions .gates canvas{width:min(100%,calc(var(--cells)*40px*var(--k,1)))}
 </style>
 <meta name="robots" content="noindex"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"></head>
 <body>
@@ -4696,7 +4704,6 @@ const workshopGates = (() => {
       for (const gt of gates) D.gateFloor(g, gt, b);
       g.save(); D.openings(g, gates, b); g.clip(); D.piece(g, {id:'way', color}, shape.cells, S, b.x+home+dx, b.y, {});
       // white, for it may leave by either colour
-      if (!calm) workshopMech.orbit(g, shape.cells, S, b.x+home+dx, b.y, performance.now());
       g.restore();
       for (const gt of gates) D.gateLip(g, gt, b);
     }
@@ -4710,16 +4717,26 @@ const workshopGates = (() => {
     const names = ways.map((w, side) => { w.button.onclick = () => out(side); w.button.className += ' unseen'; const word = document.createElement('p'); word.textContent = w.button.textContent; word.setAttribute('aria-hidden', 'true'); word.style.color = D.mix(D.PAINT[EXITS[side]], '#ffffff', .2); return word; });
     const hint = document.createElement('small'); hint.textContent = 'Slide the block out';
     let shaking = 0;
+    // Left alone, it asks to be moved: it pulls to one side as if on a rubber band, lets go and springs to rest; the other side the next time.
+    const PULL = 620, SPRING = 1200, QUIET = 2400, REACH = S*.55; let due = performance.now()+3000, toward = 1;
+    const later = () => { due = performance.now()+3000; };
+    function tug() {
+      const t = performance.now()-due; if (gone || held || t < 0) return;
+      if (t < PULL) dx = toward*REACH*(1-(1-t/PULL)**3);
+      else if (t < PULL+SPRING) { const v = (t-PULL)/1000; dx = toward*REACH*Math.exp(-4.2*v)*Math.cos(2*Math.PI*3.2*v); }
+      else { dx = 0; due += PULL+SPRING+QUIET; toward = -toward; }
+      draw();
+    }
     function wiggle() {
-      if (gone || held) return; hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show'); sfx('bump'); if (calm) return;
+      if (gone || held) return; later(); hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show'); sfx('bump'); if (calm) return;
       const mine = ++shaking, t0 = performance.now(), step = () => { if (mine !== shaking || gone || held || !box.isConnected) return; const u = Math.min(1, (performance.now()-t0)/520); dx = Math.sin(u*Math.PI*5)*S*.32*(1-u); draw(); if (u < 1) requestAnimationFrame(step); }; step();
     }
     names.forEach(word => { word.onpointerdown = wiggle; });
-    canvas.onpointerdown = e => { if (gone) return; shaking++; held = {x:e.clientX-dx*canvas.clientWidth/W, id:e.pointerId}; canvas.setPointerCapture(e.pointerId); e.preventDefault(); };
+    canvas.onpointerdown = e => { if (gone) return; shaking++; later(); held = {x:e.clientX-dx*canvas.clientWidth/W, id:e.pointerId}; canvas.setPointerCapture(e.pointerId); e.preventDefault(); };
     canvas.onpointermove = e => { if (!held || e.pointerId !== held.id || gone) return; dx = Math.max(-home, Math.min(home, (e.clientX-held.x)*W/canvas.clientWidth)); draw(); if (Math.abs(dx) >= home-4) { held = null; out(dx > 0 ? 1 : 0); } };
-    canvas.onpointerup = canvas.onpointercancel = () => { if (!held || gone) return; held = null; if (Math.abs(dx) > home*.4) out(dx > 0 ? 1 : 0); else slide(0); };
+    canvas.onpointerup = canvas.onpointercancel = () => { if (!held || gone) return; held = null; later(); if (Math.abs(dx) > home*.4) out(dx > 0 ? 1 : 0); else slide(0); };
     box.append(canvas, ...names, hint, ...ways.map(w => w.button)); draw();
-    let shown = false; const run = () => { if (box.isConnected) { shown = true; draw(); } else if (shown) return; requestAnimationFrame(run); }; if (!calm) requestAnimationFrame(run);
+    let shown = false; const run = () => { if (box.isConnected) { shown = true; tug(); } else if (shown) return; requestAnimationFrame(run); }; if (!calm) requestAnimationFrame(run);
     return box;
   }
   return {make};
@@ -5527,8 +5544,14 @@ function info(title, text, actions, sticky = false, more = {}) {
   $('dialog-title').textContent = title; $('dialog-body').textContent = text; $('extras').replaceChildren(...more.parts ?? []); const act = ([label, fn, style = '', off = false]) => { const b = put('button', {type:'button', className:style, disabled:off}, label); b.onclick = () => { sfx('tap'); dialog.close(); fn(); }; return b; };
   // a won level leaves by one of two exits: the second button on the left, the first on the right
   $('dialog-actions').replaceChildren(...more.exits ? [workshopGates.make([actions[1], actions[0]].map(a => { const button = act(a); button.autofocus = a[2] === 'go'; return {button, go:() => { dialog.close(); a[1](); }}; }), {D, calm:calm(), sfx})] : actions.map(a => Array.isArray(a[0]) ? put('div', {className:'pair'}, ...a.map(act)) : act(a))); dialog.dataset.sticky = String(sticky); $('save-status').textContent = unsaved ? 'Progress cannot be saved in this browser.' : ''; if (!dialog.open) dialog.showModal(); dialog.scrollTop = 0; rest();
-  if (more.stars) workshopStars.start(sky, shelf, more.stars, {calm:calm(), sfx}); if (hearts) workshopHearts.start(sky, shelf, {left:more.hearts, max:C.HEARTS}, D.images, {calm:calm() || more.quiet, sfx:more.quiet ? () => {} : sfx}); if (more.scene) workshopGuide.start($('scene'), more.scene, {calm:calm()}); more.after?.();
+  if (more.stars) workshopStars.start(sky, shelf, more.stars, {calm:calm(), sfx}); if (hearts) workshopHearts.start(sky, shelf, {left:more.hearts, max:C.HEARTS}, D.images, {calm:calm() || more.quiet, sfx:more.quiet ? () => {} : sfx}); if (more.scene) workshopGuide.start($('scene'), more.scene, {calm:calm()}); more.after?.(); fit(Boolean(more.exits));
 }
+// The won screen never scrolls: on a short phone its parts are drawn smaller, as far as it takes.
+function fit(on) {
+  dialog.classList.toggle('fit', on); dialog.style.removeProperty('--k'); if (!on) return;
+  for (let k = 1; dialog.scrollHeight > dialog.clientHeight && k > .4; ) dialog.style.setProperty('--k', k -= .04);
+}
+addEventListener('resize', () => { if (dialog.open && dialog.classList.contains('fit')) fit(true); });
 dialog.addEventListener('cancel', e => { if (dialog.dataset.sticky === 'true') e.preventDefault(); });
 dialog.addEventListener('close', () => { draft = null; workshopStars.stop(); workshopHearts.stop(); workshopGuide.stop(); workshopStickers.stop(); rest(); refresh(); });
 // The winner's screen: stars, coins, then every prize slapped on as a sticker. The words only say how it went.
