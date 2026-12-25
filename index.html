@@ -2350,7 +2350,7 @@ const workshopMech = (() => {
     q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); q.drawImage(b.c, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = .72; q.save(); q.translate(W/2, H/2); q.rotate(-.7);
     const n = Math.ceil((W+H)/w)+6; for (let i = -n; i < n; i++) { q.fillStyle = COLORS[((i%6)+6)%6]; q.fillRect(i*w+run, -W-H, w+1, (W+H)*2); } q.restore(); q.globalAlpha = 1;
     g.drawImage(pad, x-b.M, y-b.M);
-    const u = (t/1300)%1; g.save(); g.globalAlpha = Math.sin(u*Math.PI)*.85; workshopStars.star(g, x+s*.3+u*s*.6, y+s*.3, s*.11); g.restore();
+    const u = (t/1300)%1; g.save(); g.globalAlpha = Math.sin(u*Math.PI)*.85; workshopStars.star(g, x+(cells[0][0]+.2+u*.6)*s, y+(cells[0][1]+.3)*s, s*.11); g.restore();
   }
   return {barriers, shutter, seam, shaft, bomb, rainbow};
 })();
@@ -4646,7 +4646,7 @@ const workshopParty = (() => {
 })();
 </script>
 <script>/* The way on from a won level: a small stitched tray with an exit at each end and one rainbow block of one of the game's shapes, which may leave by either colour,
-   wearing the sideways arrow that such blocks wear in the levels.
+   It wears no arrow.
    Dragging it out through an exit is the only way on. Tapping an exit's name goes nowhere: the block wiggles and a hint shows. Each exit's name is written in the exit's colour. */
 const workshopGates = (() => {
   const EXITS = ['blue', 'green'], S = 90, PAD = 84, EDGE = 88, MS = 320;
@@ -4663,7 +4663,10 @@ const workshopGates = (() => {
       g.clearRect(0, 0, W, H);
       workshopLook.floor(g, b); workshopLook.bezel(g, b, gates, false);   // the same floor and border as a level
       for (const gt of gates) D.gateFloor(g, gt, b);
-      g.save(); D.openings(g, gates, b); g.clip(); D.piece(g, {id:'way', color, movement:'horizontal'}, shape.cells, S, b.x+home+dx, b.y, {}); g.restore();
+      g.save(); D.openings(g, gates, b); g.clip(); D.piece(g, {id:'way', color}, shape.cells, S, b.x+home+dx, b.y, {});
+      // the colours run across it as they do in a level
+      if (!calm) workshopMech.rainbow(g, shape.cells, S, b.x+home+dx, b.y, performance.now());
+      g.restore();
       for (const gt of gates) D.gateLip(g, gt, b);
     }
     // Slides to `to`; past an end it leaves, and the way it left by is taken.
@@ -4684,7 +4687,9 @@ const workshopGates = (() => {
     canvas.onpointerdown = e => { if (gone) return; shaking++; held = {x:e.clientX-dx*canvas.clientWidth/W, id:e.pointerId}; canvas.setPointerCapture(e.pointerId); e.preventDefault(); };
     canvas.onpointermove = e => { if (!held || e.pointerId !== held.id || gone) return; dx = Math.max(-home, Math.min(home, (e.clientX-held.x)*W/canvas.clientWidth)); draw(); if (Math.abs(dx) >= home-4) { held = null; out(dx > 0 ? 1 : 0); } };
     canvas.onpointerup = canvas.onpointercancel = () => { if (!held || gone) return; held = null; if (Math.abs(dx) > home*.4) out(dx > 0 ? 1 : 0); else slide(0); };
-    box.append(canvas, ...names, hint, ...ways.map(w => w.button)); draw(); return box;
+    box.append(canvas, ...names, hint, ...ways.map(w => w.button)); draw();
+    let shown = false; const run = () => { if (box.isConnected) { shown = true; draw(); } else if (shown) return; requestAnimationFrame(run); }; if (!calm) requestAnimationFrame(run);
+    return box;
   }
   return {make};
 })();
