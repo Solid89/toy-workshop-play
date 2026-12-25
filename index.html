@@ -1809,6 +1809,7 @@ const workshopDraw = (() => {
       const put=(a0,an,d0,dn)=>up?t.drawImage(img,s0*across,a0+=skip,sd*across,an,0,d0,W,dn):t.drawImage(img,a0+skip,s0*across,an,sd*across,d0,0,dn,H);
       put(0,cap,0,end);if(len>end*2)put(cap,long-cap*2,end-.5,len-end*2+1);put(long-cap,cap,len-end,end);
       if(!rail){t.globalCompositeOperation='source-atop';t.fillStyle='rgba(20,6,0,.24)';t.fillRect(0,0,W,H);}
+      if(typeof workshopLook==='object')workshopLook.age(t,W,H,name.length*7+part+len);
       if(rail){q.shadowColor='rgba(0,0,0,.85)';q.shadowBlur=16;q.shadowOffsetX=9;q.shadowOffsetY=13;}q.drawImage(c,0,0,W,H);   // only the raised bar stands above anything
     },r[0],r[1]);
   }
@@ -1835,6 +1836,13 @@ const workshopDraw = (() => {
   // An exit whose last block has left: the color drains to iron and a steel door rolls shut. `k` runs 0-1.
   function retire(g,gt,board,k){
     if(k<=0)return;g.save();g.globalAlpha*=Math.min(1,k*1.6);gateFloor(g,gt,board,{dim:true});gateLip(g,gt,board,{dim:true});g.restore();shutter(g,{...gt,color:'#69767a'},board,0,1-k);
+    if(k<1)warn(g,gt,board,k);
+  }
+  // While an exit shuts, small red lamps inside it blink.
+  function warn(g,gt,board,k){
+    if(Math.sin(k*Math.PI*7)<=0)return;g.save();const len=gateFrame(g,gt,board),n=2*gt.span;g.globalCompositeOperation='lighter';
+    for(let i=0;i<n;i++){const x=-DEPTH*.5,y=len*(i+.5)/n,v=g.createRadialGradient(x,y,0,x,y,15);v.addColorStop(0,'rgba(255,190,170,.95)');v.addColorStop(.22,'rgba(255,40,20,.85)');v.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=v;g.beginPath();g.arc(x,y,15,0,7);g.fill();}
+    g.restore();
   }
   // Clip region for blocks: the board plus every chute up to the middle of its lip.
   function openings(g,gates,b){
@@ -2142,6 +2150,17 @@ const workshopLook = (() => {
     const R = rnd(seed*7919+13), ox = R()*512|0, oy = R()*512|0; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .3*soft; g.translate(-ox, -oy); g.fillStyle = g.createPattern(leather(), 'repeat'); g.fillRect(ox, oy, w, h); g.restore();
   }
   const cloth = () => leather();
+  // Years of use on a painted part, like the item buttons: dulled, speckled, chipped at the edges; only where something is already drawn.
+  function age(q, w, h, seed) {
+    const R = rnd(seed*131+w*7+h); q.save(); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(70,45,20,.2)'; q.fillRect(0, 0, w, h);
+    grime(q, w, h, seed, 64, 1.5); q.globalCompositeOperation = 'source-atop';
+    for (let i = 0, n = w*h/90; i < n; i++) { q.fillStyle = R() > .55 ? 'rgba(255,232,190,.18)' : 'rgba(40,18,4,.26)'; q.fillRect(R()*w, R()*h, .7+R()*1.4, .7+R()); }
+    // patches of grime and rust, soft at their edges
+    for (let i = 0, n = 3+w*h/900; i < n; i++) { const x = R()*w, y = R()*h, r = 5+R()*13, ink = i%3 ? '48,24,6' : '150,82,30', v = q.createRadialGradient(x, y, 0, x, y, r); v.addColorStop(0, `rgba(${ink},${.3+R()*.3})`); v.addColorStop(1, `rgba(${ink},0)`); q.fillStyle = v; q.fillRect(x-r, y-r, 2*r, 2*r); }
+    for (let i = 0, n = (w+h)/14; i < n; i++) { const along = R()*2*(w+h), x = along < w ? along : along < w+h ? w : along < 2*w+h ? along-w-h : 0, y = along < w ? 0 : along < w+h ? along-w : along < 2*w+h ? h : along-2*w-h;
+      q.fillStyle = R() > .5 ? 'rgba(235,205,150,.4)' : 'rgba(35,15,3,.45)'; q.beginPath(); q.ellipse(x, y, 2+R()*5, 1.5+R()*3, R()*3, 0, 7); q.fill(); }
+    q.restore();
+  }
   let calm;
   function haze() {
     if (calm) return calm; const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'); let seed = 71; const R = () => (seed = seed*16807%2147483647)/2147483647;
@@ -2159,7 +2178,7 @@ const workshopLook = (() => {
     const v = q.createRadialGradient(c.width*.42, c.height*.38, c.width*.15, c.width/2, c.height/2, c.width*.62); v.addColorStop(0, 'rgba(60,30,0,0)'); v.addColorStop(1, 'rgba(40,18,0,.3)'); q.fillStyle = v; q.fillRect(0, 0, c.width, c.height);
     old.set(img, c); return c;
   }
-  return {floor, bezel, under, worn, grime, cloth, haze};
+  return {floor, bezel, under, worn, grime, cloth, haze, age};
 })();
 </script>
 <script>/* How the later mechanics look: a board cut to shape, a resting exit's brass shutter, the platform that comes up out of its shaft, a bomb on a
@@ -3593,7 +3612,7 @@ const workshopMap = (() => {
       D.text(g, String(env.coins()), 848, 63, 30); env.F.fitText(district(levelAt(cam)).name, 494, 110, 27, 196); g.fillStyle = '#ffc93d'; g.beginPath(); g.moveTo(616, 104); g.lineTo(634, 104); g.lineTo(625, 116); g.fill(); g.restore();   // the arrow: tap for every world
       // hearts, on a pill of their own under the coins
       g.save(); g.translate(0, s.top); D.baked(g, 'heartpill', [730,96,196,92], q => { q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 16; q.shadowOffsetY = 8; q.fillStyle = '#9a6a26'; D.round(q, 752, 106, 150, 62, 31); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(0, 108, 0, 166); v.addColorStop(0, '#0b3f42'); v.addColorStop(1, '#052326'); q.fillStyle = v; D.round(q, 755, 109, 144, 56, 28); q.fill(); });
-      const left = env.hearts(), beat = left > 0 && !calm() ? .05*Math.max(0, Math.sin(now()/240))*(now()%2400 < 760 ? 1 : 0) : 0; const cut = calm() ? 9e3 : now()-hurtAt, shown = cut < 1230 ? left+1 : left; workshopHearts.heart(g, img, 792, 137, 52*(1+beat), shown < 1); D.text(g, String(shown), 856, 138, 32); if (cut < 2600) workshopHearts.broken(g, img, 792, 137, 74, cut); g.restore();
+      const left = env.hearts(), beat = left > 0 && !calm() ? .05*Math.max(0, Math.sin(now()/240))*(now()%2400 < 760 ? 1 : 0) : 0; const cut = calm() ? 9e3 : now()-hurtAt, shown = cut < 1230 ? left+1 : left; workshopHearts.heart(g, img, 792, 137, 52*(1+beat), shown < 1); D.text(g, shown >= 5 ? 'Full' : String(shown), shown >= 5 ? 866 : 856, 138, 32); if (cut < 2600) workshopHearts.broken(g, img, 792, 137, 74, cut); g.restore();
       const dir = away(); if (dir && !ride) { g.save(); g.translate(512, 1226+s.play); D.baked(g, 'recall', [-150,-44,300,88], q => { q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 16; q.shadowOffsetY = 8; q.fillStyle = '#a56d22'; D.round(q, -126, -30, 252, 60, 30); q.fill(); q.shadowColor = 'transparent'; q.fillStyle = '#0a3a3c'; D.round(q, -122, -26, 244, 52, 26); q.fill(); });
         D.text(g, 'Back to ' + current, 14, 1, 28); g.fillStyle = '#ffc93d'; g.beginPath(); g.moveTo(-100, dir*8); g.lineTo(-78, dir*8); g.lineTo(-89, -dir*9); g.fill(); g.restore(); }
       g.save(); g.translate(0, s.play); shadowed('play', 130, 1256, 762, 230, q => q.drawImage(img.map_play, 130, 1256)); const hard = workshopCampaign.hard(env.selected()); env.F.fitText('Play Level ' + env.selected(), 512, hard ? 1348 : 1366, hard ? 68 : 76, 600); if (hard) env.F.fitText('Hard level. Pays double!', 512, 1406, 32, 560, '#ffe9a8'); g.restore();
@@ -3655,13 +3674,13 @@ const workshopArcade = (() => {
     }
     // The time an event has left, pressed into its square: a groove cut in the leather, with a bright bar lying in it that runs down.
     // The empty part of the groove is the same leather, only deeper. The groove goes under the cards, the figure over them.
-    const RIM = 65, TURN = 28, ROUND = 8*(RIM-TURN)+TAU*TURN;
+    const RIM = 65, TURN = 28, ROUND = 8*(RIM-TURN)+TAU*TURN;   // the groove starts at the bottom, under the oval with the time left
     const timeOf = e => { const left = Math.max(0, e.end-Date.now()); return {word:workshopEvents.short(left), soon:left < 864e5, step:Math.round(clamp(left/(e.end-e.start))*200)/200}; };
     function groove(events) {
       const e = events[0]; if (retired || !e) return; const {step, soon} = timeOf(e);
       // drawn once for each step it runs down, not on every frame
       D.baked(g, ['rim', step, soon].join(), [-82, -82, 164, 164], q => {
-        const rim = () => { q.beginPath(); q.moveTo(0, -RIM); q.arcTo(RIM, -RIM, RIM, RIM, TURN); q.arcTo(RIM, RIM, -RIM, RIM, TURN); q.arcTo(-RIM, RIM, -RIM, -RIM, TURN); q.arcTo(-RIM, -RIM, RIM, -RIM, TURN); q.closePath(); };
+        const rim = () => { q.beginPath(); q.moveTo(0, RIM); q.arcTo(RIM, RIM, RIM, -RIM, TURN); q.arcTo(RIM, -RIM, -RIM, -RIM, TURN); q.arcTo(-RIM, -RIM, -RIM, RIM, TURN); q.arcTo(-RIM, RIM, RIM, RIM, TURN); q.closePath(); };
         q.save(); q.lineCap = 'round'; const lay = (w, c, dy=0) => { q.save(); q.translate(0, dy); rim(); q.lineWidth = w; q.strokeStyle = c; q.stroke(); q.restore(); };
         lay(14, 'rgba(120,205,205,.3)', 1.8); lay(14, 'rgba(0,0,0,.55)', -1.4); lay(12, '#062428'); lay(8, 'rgba(40,110,112,.35)', 1.4);
         const glow = soon ? '#f03a30' : '#ffbc2b'; q.setLineDash([Math.max(1, step*ROUND), ROUND]); q.shadowColor = glow; q.shadowBlur = 7; lay(9, glow); q.shadowBlur = 0; lay(2.5, 'rgba(255,255,255,.5)'); q.restore();
@@ -5050,7 +5069,7 @@ const workshopGame = (() => {
       const look = gt => ({pull:glow(gt)});
       // An exit nobody needs any more shuts for good; one that was never needed is shut from the start.
       const idle = gt => !any && !used.has(gt.color) && !(gt.swap && used.has(gt.swap)); p.retired ??= new Map(L.gates.filter(idle).map(gt => [gt.id, -1e9])); for (const gt of L.gates) if (idle(gt) && !p.retired.has(gt.id)) { p.retired.set(gt.id, t); if (p.result !== 'won') sfx('door', {gain:.5, rate:.8}); } else if (!idle(gt)) p.retired.delete(gt.id);
-      const over = gt => { const t0 = p.retired.get(gt.id); return t0 === undefined ? 0 : calm() ? 1 : ease(Math.min(1, (t-t0)/650)); }; for (const gt of gates) D.gateFloor(g, gt, b, look(gt));
+      const over = gt => { const t0 = p.retired.get(gt.id); return t0 === undefined ? 0 : calm() ? 1 : ease(Math.min(1, (t-t0)/950)); }; for (const gt of gates) D.gateFloor(g, gt, b, look(gt));
       const at = q => { const o = p.offsets.get(q.id), [dx, dy] = o ? shown(o) : [0, 0]; return [b.x+(q.column+dx)*b.s, b.y+(q.row+dy)*b.s-(q.id === p.held || q.id === p.mate ? 4 : 0)]; };
       function put(q, x, y, st) {
         const cells = cellsOf(q), turn = p.turning.get(q.id), jolt = p.shakes.get(q.id); if (jolt) x += Math.sin(t/17)*b.s*.05*(1-prog(jolt)); if (!turn) { if (!q.crate) { g.save(); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip(); workshopLook.under(g, q, cells, b.s, x, y, q.id === p.held); g.restore(); } D.piece(g, q, cells, b.s, x, y, st); if (q.color === 'rainbow' && !calm() && !st.thaw && !st.wrap) workshopMech.rainbow(g, cells, b.s, x, y, t); if (q.fuse && !p.blown.has(q.id)) { const [cx, cy] = D.centreOf(cells); workshopMech.bomb(g, x+cx*b.s, y+cy*b.s, b.s, Math.max(0, Math.ceil(q.fuse-p.burnt/1000)), t); } return st.token && tokenOn(q, cells, b.s, x, y); }
