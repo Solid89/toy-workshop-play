@@ -1738,7 +1738,7 @@ const workshopSound = (() => {
 </script>
 <script>/* Canvas screen layer. Everything is laid out on the approved screenshot's 1024-wide stage. */
 const workshopDraw = (() => {
-  const PAINT={wood:'#c48a50',rainbow:'#efe9ff',red:'#e8474d',blue:'#0f63d8',green:'#22a955',yellow:'#fbb414',orange:'#f76d0c',purple:'#94339a',cyan:'#10aebd'};
+  const PAINT={wood:'#c48a50',rainbow:'#efe9ff',white:'#efe9ff',red:'#e8474d',blue:'#0f63d8',green:'#22a955',yellow:'#fbb414',orange:'#f76d0c',purple:'#94339a',cyan:'#10aebd'};
   const FONT="'Toy', 'Trebuchet MS', sans-serif";
   const images={}, cache=new Map();
   // All the art that is always on screen. A picture that fails is asked for three times more. `arrived` hears how much is there, from 0 to 1.
@@ -2355,9 +2355,10 @@ const workshopMech = (() => {
     q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); q.drawImage(b.c, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = .72; q.save(); q.translate(W/2, H/2); q.rotate(-.7);
     const n = Math.ceil((W+H)/w)+6; for (let i = -n; i < n; i++) { q.fillStyle = COLORS[((i%6)+6)%6]; q.fillRect(i*w+run, -W-H, w+1, (W+H)*2); } q.restore(); q.globalAlpha = 1;
     g.drawImage(pad, x-b.M, y-b.M);
-    // a star goes round just inside the edge of the block, at one even pace, for as long as it is on screen
-    const [sx, sy] = along(cells, t*1.6/1000); workshopStars.star(g, x+sx*s, y+sy*s, s*.14);
+    orbit(g, cells, s, x, y, t);
   }
+  // A star goes round just inside the edge of a block, at one even pace, for as long as it is on screen.
+  function orbit(g, cells, s, x, y, t) { const [sx, sy] = along(cells, t*1.6/1000); workshopStars.star(g, x+sx*s, y+sy*s, s*.14); }
   // The point `far` squares along a loop inside the outline of a block (in squares, clockwise, `IN` in from the edge).
   const IN = .2, loops = new Map();
   function loop(cells) {
@@ -2373,7 +2374,7 @@ const workshopMech = (() => {
     const {points, sides, all} = loop(cells); let d = far%all, i = 0; while (d > sides[i]) d -= sides[i++];
     const a = points[i], b = points[(i+1)%points.length], k = d/sides[i]; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k];
   }
-  return {barriers, shutter, seam, shaft, bomb, rainbow, along};
+  return {barriers, shutter, seam, shaft, bomb, rainbow, orbit, along};
 })();
 </script>
 <script>/* The newer kinds of block, and everything built into the bench: posts, paint pots, buttons and bars, one-way squares, ropes, darkness and mist.
@@ -4675,7 +4676,7 @@ const workshopParty = (() => {
   return {create};
 })();
 </script>
-<script>/* The way on from a won level: a small stitched tray with an exit at each end and one rainbow block of one of the game's shapes, which may leave by either colour,
+<script>/* The way on from a won level: a small stitched tray with an exit at each end and one white block of one of the game's shapes, which may leave by either colour,
    It wears no arrow.
    Dragging it out through an exit is the only way on. Tapping an exit's name goes nowhere: the block wiggles and a hint shows. Each exit's name is written in the exit's colour. */
 const workshopGates = (() => {
@@ -4683,19 +4684,19 @@ const workshopGates = (() => {
   const pick = list => list[Math.floor(Math.random()*list.length)];
   // `ways`: [left, right], each {button, go}. `go` runs once the block is through.
   function make(ways, {D, calm = false, sfx = () => {}}) {
-    const shape = pick(Object.values(workshopCampaignData.shapes)), color = 'rainbow', tall = shape.rows.length, wide = shape.rows[0].length;
+    const shape = pick(Object.values(workshopCampaignData.shapes)), color = 'white', tall = shape.rows.length, wide = shape.rows[0].length;
     const b = {s:S, columns:wide+4, rows:tall, w:(wide+4)*S, h:tall*S, x:PAD, y:EDGE}, gates = ['left', 'right'].map((side, i) => ({id:side, side, start:0, span:tall, color:EXITS[i]}));
     const home = (b.columns-wide)/2*S, W = b.w+2*PAD, H = b.h+2*EDGE, far = home+wide*S+20;
     const box = document.createElement('div'), canvas = document.createElement('canvas'), g = canvas.getContext('2d'); box.className = 'gates'; canvas.width = W; canvas.height = H;
-    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'A rainbow block between two exits'); canvas.style.setProperty('--cells', W/S);
+    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'A white block between two exits'); canvas.style.setProperty('--cells', W/S);
     let dx = 0, held = null, gone = false;
     function draw() {
       g.clearRect(0, 0, W, H);
       workshopLook.floor(g, b); workshopLook.bezel(g, b, gates, false);   // the same floor and border as a level
       for (const gt of gates) D.gateFloor(g, gt, b);
       g.save(); D.openings(g, gates, b); g.clip(); D.piece(g, {id:'way', color}, shape.cells, S, b.x+home+dx, b.y, {});
-      // the colours run across it as they do in a level
-      if (!calm) workshopMech.rainbow(g, shape.cells, S, b.x+home+dx, b.y, performance.now());
+      // white, for it may leave by either colour
+      if (!calm) workshopMech.orbit(g, shape.cells, S, b.x+home+dx, b.y, performance.now());
       g.restore();
       for (const gt of gates) D.gateLip(g, gt, b);
     }
