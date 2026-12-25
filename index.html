@@ -2062,8 +2062,10 @@ const workshopLook = (() => {
       g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x+W-3, y+6); g.lineTo(x+W-3, y+H-3); g.lineTo(x+6, y+H-3); g.stroke();
       for (let i = 0; i < w*2; i++) for (let j = 0; j < h*2; j++) { const cx = x+s*(.27+i*.46+(i > 1 ? .08 : 0)), cy = y+s*(.27+j*.46+(j > 1 ? .08 : 0)), rr = s*.105;
         g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(cx+3, cy+4, rr, 0, 7); g.fill(); const u = g.createLinearGradient(cx-rr, cy-rr, cx+rr, cy+rr); u.addColorStop(0, `hsl(${hue},42%,${l+11}%)`); u.addColorStop(1, `hsl(${hue},55%,${l-3}%)`); g.fillStyle = u; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); }
+      g.save(); g.beginPath(); g.roundRect(x+2, y+2, W-4, H-4, s*.1); g.clip(); g.translate(x+W/2, y+H/2); g.rotate((R()*4|0)*Math.PI/2); g.scale(R() < .5 ? -1 : 1, 1);
+      // a window of the sheet that no other piece is likely to share, never wrapping round inside one piece
+      const span = Math.ceil(Math.max(W, H)), room = Math.max(1, 512-span); g.drawImage(leather(), R()*room|0, R()*room|0, span, span, -span/2, -span/2, span, span); g.restore();
     }
-    g.fillStyle = g.createPattern(leather(), 'repeat'); g.fillRect(0, 0, c.width, c.height);
     made.set(key, c); return c;
   }
   // the floor, sunk below the walls
@@ -4386,7 +4388,7 @@ const workshopParty = (() => {
    wearing the sideways arrow that such blocks wear in the levels.
    Dragging it out through an exit is the only way on. Tapping an exit's name goes nowhere: the block wiggles and a hint shows. Each exit's name is written in the exit's colour. */
 const workshopGates = (() => {
-  const COLORS = ['red', 'yellow', 'purple'], EXITS = ['blue', 'green'], S = 90, PAD = 70, EDGE = 44, MS = 320;
+  const COLORS = ['red', 'yellow', 'purple'], EXITS = ['blue', 'green'], S = 90, PAD = 84, EDGE = 88, MS = 320;
   const pick = list => list[Math.floor(Math.random()*list.length)];
   // `ways`: [left, right], each {button, go}. `go` runs once the block is through.
   function make(ways, {D, calm = false, sfx = () => {}}) {
@@ -4397,8 +4399,8 @@ const workshopGates = (() => {
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'A ' + color + ' block between two exits'); canvas.style.setProperty('--cells', W/S);
     let dx = 0, held = null, gone = false;
     function draw() {
-      g.clearRect(0, 0, W, H); g.save(); g.translate(b.x, b.y); g.scale(.5, .5); D.frame(g, {x:0, y:0, w:b.w*2, h:b.h*2}, false); g.restore();
-      for (let c = 0; c < b.columns; c++) for (let r = 0; r < b.rows; r++) g.drawImage(D.tile(S, false), b.x+c*S, b.y+r*S, S, S);
+      g.clearRect(0, 0, W, H);
+      workshopLook.floor(g, b); workshopLook.bezel(g, b, gates, false);   // the same floor and border as a level
       for (const gt of gates) D.gateFloor(g, gt, b);
       g.save(); D.openings(g, gates, b); g.clip(); D.piece(g, {id:'way', color, movement:'horizontal'}, shape.cells, S, b.x+home+dx, b.y, {}); g.restore();
       for (const gt of gates) D.gateLip(g, gt, b);
