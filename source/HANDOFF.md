@@ -135,7 +135,7 @@ python3 tools/android.py ANDROID_JAR DX_JAR   dist/toy-workshop.apk, after build
 internet. It adds what Safari does not have: vibration, a clipboard, and a second copy of the progress in the app's own file (`progress.json`), put back
 if the page's own store is ever lost. His notes and photos stay in the page's store only. Bundle name `app.toyworkshop.game`, iOS 16 and later.
 
-- Pack: `python3 tools/build.py && python3 tools/ios.py`, then open `ios/ToyWorkshop.xcodeproj` in Xcode.
+- Pack: `python3 tools/build.py && python3 tools/ios.py`, from `source/`; this fills the top-level `ios/Game`. Then open the top-level `ios/ToyWorkshop.xcodeproj` in Xcode.
 - Without a Mac: push to the branch `ios`. `.github/workflows/ios.yml` builds it on one of GitHub's Macs, plays level 1 in the simulator with real touches
   (`Tests/Play.swift`) and leaves the unsigned app, pictures and logs on the branch `ios-build`.
 - An iPhone only installs a signed app, and only the owner's own Apple account can sign it.

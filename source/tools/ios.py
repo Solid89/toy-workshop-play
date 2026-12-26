@@ -1,4 +1,4 @@
-"""Put the finished game into the iPhone and iPad app: dist/ -> ios/Game. Then open ios/ToyWorkshop.xcodeproj in Xcode, or let GitHub's Mac build it.
+"""Put the finished game into the iPhone and iPad app: dist/ -> the top-level ios/Game, beside source/. Then open the top-level ios/ToyWorkshop.xcodeproj in Xcode, or let GitHub's Mac build it.
     python3 tools/build.py && python3 tools/ios.py"""
 import shutil
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 from build import FOLDERS
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST, GAME = ROOT / "dist", ROOT / "ios/Game"
+DIST, GAME = ROOT / "dist", ROOT.parent / "ios/Game"
 shutil.rmtree(GAME, ignore_errors=True)
 GAME.mkdir(parents=True)
 page = (DIST / "index.html").read_text(encoding="utf-8")
