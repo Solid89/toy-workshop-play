@@ -1,0 +1,123 @@
+/* Edit the values here, then rebuild. CSS lengths carry their own units. */
+:root {
+  --ink: #fff1cf;
+  --accent: #ffd47b;
+  --focus-ring: #ffce78;
+
+  /* Canvas threads, leather and satin plastic */
+  --canvas-base: #0d2c32;
+  --canvas-lit: #163a40;
+  --canvas-shade: #061c22;
+  --canvas-weave-size: 128px;
+  --leather-lit: #33767a;
+  --leather-mid: #175457;
+  --leather-shade: #0b3035;
+  --leather-grain-size: 128px;
+  --stitch-color: #e0cba7;
+  --stitch-highlight: #fff0d6;
+  --stitch-shadow: #062023;
+  --stitch-width: 1.65px;
+  --stitch-length: 5.5px;
+  --stitch-gap: 2.8px;
+  --stitch-inset-fraction: 0.47;
+  --deck: #09343b;
+  --deck-seam: #0b3034;
+  --peg: #175963;
+  --peg-edge: #407d80;
+  --peg-side: #092b30;
+  --deck-edge-light: #23545a;
+  --block-yellow: #f6b91f;
+  --block-light-yellow: #ffc32b;
+  --block-orange: #f28a24;
+  --block-red: #e44850;
+
+  /* Screen-space light and depth; board drawing uses a 500-unit viewBox. */
+  --light-angle: 145deg;
+  --canvas-light-origin: 35% 20%;
+  --rim-highlight: inset 0 1.5px 1px #80b2ad, inset 2px 3px 5px #59999870, inset -2px -3px 4px #041e258c;
+  --rim-shadow: 0 4px 0 #072b30, 0 7px 0 #061f25, 0 10px 13px #031418b0;
+  --rim-inner-dark: #03181bd9;
+  --rim-inner-light: #619c9c99;
+  --tool-highlight: inset 0 1.5px 1px #80b2ad, inset 2px 3px 5px #59999850, inset -2px -3px 4px #041e258c;
+  --tool-shadow: 0 3px 0 #072b30, 0 5px 0 #061f25, 0 8px 10px #031418b0;
+  --stud-shadow-color: #000;
+  --stud-shadow-opacity: 0.48;
+  --plastic-contact-color: #03171a;
+  --plastic-contact-opacity: 0.64;
+  --plastic-side-shade: .47;
+  --plastic-bevel-light: .52;
+  --plastic-face-light: .18;
+  --plastic-face-shade: .07;
+  --plastic-edge-width: 1.4;
+  --plastic-stud-glint: .70;
+  --stud-edge-color: #fff;
+  --stud-edge-opacity: 0.14;
+
+  /* Responsive layout */
+  --screen-max-width: 600px;
+  --safe-gutter: 12px;
+  --layout-min-height: 500px;
+  --header-control-size: 44px;
+  --header-control-gap: 8px;
+  --board-min-space: 150px;
+  --gate-clearance-inline: 6px;
+  --gate-clearance-block: 12px;
+  --badge-clearance: 12px;
+  --timer-height-budget: 33svh;
+  --toolbar-height-budget: 50svh;
+  --section-gap: clamp(12px, 1.6svh, 22px);
+  --timer-width: 65%;
+  --rim-fraction: 0.055; /* Uniform rim as a fraction of outer board width. */
+  --rim-radius: 7%;
+  --toolbar-width: 90%;
+  --tool-gap: 3.5%;
+  --toolbar-min-width: 220px;
+  --tool-target-min: 44px;
+  --tool-radius: 20%;
+  --tool-icon-padding: 10%;
+  --badge-overhang: 6px;
+  --badge-diameter: clamp(24px, 4.8vw, 34px);
+  --badge-font: clamp(13px, 2.7vw, 20px);
+  --badge-compact-font: clamp(10px, 2.1vw, 15px);
+
+  /* Hardware and controls */
+  --plaque: #0b3237;
+  --plaque-edge: #426769;
+  --plaque-shadow: #031d22;
+  --info-face: #18464c;
+  --info-edge: #608084;
+  --deck-outline: #0d3338;
+  --gate-arrow-color: #fff0ce;
+  --gate-check-color: #f2e9da;
+  --gate-complete-color: #313b3d;
+  --gate-complete-opacity: .78;
+  --timer-digit-light: #fff9e4;
+  --timer-digit-mid: #f6e5bb;
+  --timer-digit-gold: #e6c887;
+  --timer-digit-depth: #a8874d;
+  --timer-digit-shadow: #17110b;
+  --timer-red-light: #ff8f7d;
+  --timer-red-mid: #ff5146;
+  --timer-red-dark: #dc3027;
+  --timer-red-glow: #ff3d37;
+  --timer-amber-light: #ffecad;
+  --timer-amber-mid: #ffd05a;
+  --timer-amber-dark: #dc8f22;
+  --timer-amber-glow: #ffb630;
+  --timer-glow-opacity: .58;
+  --timer-lens-reflection: .36;
+  --tool-lit: #24565b;
+  --tool-shade: #10363c;
+  --tool-pressed-shadow: inset 0 2px 4px #071c20, 0 1px 0 #071c20;
+  --badge-light: #fff2b1;
+  --badge-mid: #ffd15a;
+  --badge-shade: #b87a20;
+  --badge-edge: #c88b30;
+  --badge-ink: #26301e;
+  --badge-shadow: inset 0 1px 1px #fff7c7, inset 0 -2px 2px #96541455, 0 2px 0 #84501c, 0 4px 5px #04171ab0;
+  --dialog-face: #123d42;
+  --dialog-edge: #648083;
+  --dialog-button: #ffcf7c;
+  --dialog-button-ink: #283534;
+  --dialog-backdrop: #041b20bd;
+}

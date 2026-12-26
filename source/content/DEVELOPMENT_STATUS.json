@@ -1,0 +1,40 @@
+{
+  "checkpoint": "58-rc1",
+  "stage": "Release candidate: campaign, new screen layer, offline package",
+  "referenceGameRecovery": {
+    "file": "Toy_Workshop_Checkpoint_35.zip",
+    "testedChecks": 194,
+    "verifiedReplayMoves": "all certificates pass"
+  },
+  "recoveryNote": "The external checksum and verified Library receipt identify the archive. SOURCE_REVISION.txt records the matching source revision.",
+  "architecture": "Data-defined content and verified replays, shared geometry/drag/session, layered SVG and PNG/CSS renderers, local persistence, standalone HTML plus offline worker package.",
+  "completed": "See HANDOFF.md",
+  "approved": "Original premium visual benchmarks, responsive touch, accurate collision, verified solvability, max 9\u00d79, advanced mechanics, offline play, saves, modularity, first 100 levels and existing approvals.",
+  "pending": [
+    "Real iPhone/iPad checks",
+    "Human difficulty and timer playtest",
+    "Ring puzzles in campaign",
+    "Full robot reactions"
+  ],
+  "exportEvidence": "All 100 levels played to a saved win in Chromium by pointer drags.",
+  "next": {
+    "goal": "Owner playtest"
+  },
+  "workflow": "audit/WORKFLOW.md",
+  "visualAudit": "audit/VISUAL_AUDIT.md",
+  "assetHashes": {},
+  "authoritativeReferences": {
+    "artwork-source/approved/main-gameplay.webp": {
+      "libraryId": "libfile_fde3_f-c79b39b2185881919ceb19ac044c9a5e_6f1f6dfb518c8191963080c4bff1b419",
+      "sha256": "89395a50b1337edffdfbc28c3f7ab70117ed4cac5b0c06728307ad77b309e982"
+    },
+    "artwork-source/approved/advanced-freeze.webp": {
+      "libraryId": "libfile_fde3_f-0f151cb7d9448191aebb4c0bad2de4fa_6f1f6dfb518c8191963080c4bff1b419",
+      "sha256": "37fd9badc0ea00afb62001e21ba228ada728319c509e4de1c21ed7fdfb2e9dfc"
+    },
+    "artwork-source/approved/world-map.webp": {
+      "libraryId": "libfile_fde3_f-63fbd7c1382481919377592daf46ae1f_6f1f6dfb518c8191963080c4bff1b419",
+      "sha256": "dd1916ac30c02e3fd915dd9927833e491a9b5f1f3e25e6b586716e762b9aff49"
+    }
+  }
+}
