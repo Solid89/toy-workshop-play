@@ -15,3 +15,12 @@ test('no heart is spent while lives are unlimited, and a hint is carried by old 
   const q=g.state();q.inventory.sand=1;q.coins=400;m.setItem('toy-workshop.save',JSON.stringify(q));g.forget();
   a.equal(g.buyTime(),true);a.equal(g.state().coins,400);a.equal(g.buyTime(),true);a.equal(g.state().coins,0);a.equal(g.buyTime(),false);
 });
+test('the train runs toward its front: collected cars leave, and only the first two places can be claimed',()=>{
+  let now=new Date(2026,7,3,12);const m=mem(),g=C.open(m,{clock:()=>now,random:()=>.5});g.state();
+  if(!g.train()){now=new Date(2026,7,4,12);g.forget();}
+  g.win(1,9,0);const key=g.state().train.key,set=(wins,got,paid)=>{const s=g.state();s.train={key,wins,got,paid};m.setItem('toy-workshop.save',JSON.stringify(s));g.forget();};
+  set(3,0,0);let t=g.train();a.deepEqual(t.cars.map(q=>q.place),[0,1,2,3,4,5,6,7]);a.deepEqual(t.cars.map(q=>q.claim),[true,true,false,false,false,false,false,false]);
+  g.claimCar(0);g.claimCar(1);t=g.train();a.deepEqual(t.cars.map(q=>q.place),[-1,-1,0,1,2,3,4,5]);a.ok(t.cars.every(q=>!q.claim),'the pay car waits for money, the ones behind it for the pay car');
+  set(3,3,1);t=g.train();a.deepEqual(t.cars.map(q=>q.place),[-1,-1,-1,0,1,2,3,4]);a.deepEqual(t.cars.map(q=>q.claim),[false,false,false,true,true,false,false,false]);
+  a.equal(g.claimCar(5),null,'a car behind the top two cannot be claimed yet');a.ok(g.claimCar(3));t=g.train();a.equal(t.cars[5].claim,true);a.equal(t.cars[6].claim,false);
+});

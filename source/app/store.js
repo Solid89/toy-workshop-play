@@ -30,24 +30,24 @@ const workshopStore = (() => {
 
     // ----- the train: it comes every other day, with a name of its own. A car's lock teeters and drops once the car is open. -----
     const WHAT = {coins:['coins', n => n.toLocaleString('en-US')+' coins'], hammer:['hammer', () => 'A hammer'], freeze:['freezeIcon', () => 'A freeze'], sand:['sand', () => 'An hourglass'], hint:['bulb', () => 'A hint'], unlimited:['heart', n => n+' min unlimited']};
-    // Two columns of cars on an S of track. The train runs toward the top left, so car 0 (the one to collect) leads there, and the line comes in at the bottom right.
+    // Two columns of cars on an S of track. The train runs toward the top left. A car that is collected drives off and the rest move up; the two at the top can be claimed, the others say Free until they get there. The line comes in at the bottom right.
     function train() {
-      const t = save().train(); if (!t) return; const n = t.cars.length, rows = Math.ceil(n/2), col = i => { const r = i >> 1, first = i % 2 === 0; return (r % 2 === 0) === first ? 1 : 3; };
-      const cars = t.cars.map((q, i) => {
-        const [pic, say] = WHAT[q.kind], free = !q.price, lockedNow = free && !q.got && !q.open, claim = free && !q.got && q.open;
-        const how = q.got ? 'Collected' : q.price ? 'In the store soon' : lockedNow ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : 'After the ' + t.cars[2].price + ' car') : '';
-        const b = button('wagon' + (q.price ? ' pay' : '') + (q.got ? ' got' : claim ? ' open' : ''), '', () => { const got = save().claimCar(i); if (got) { sfx('coin'); refresh(); train(); } }); b.disabled = q.got || Boolean(q.price) || !q.open;
-        b.style.gridArea = (2*(i >> 1)+1) + ' / ' + col(i); b.append(art(pic, q.price ? 52 : 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.got ? '✓' : q.price ? q.price : claim ? 'Claim' : 'Free'));
-        if (lockedNow) { const lock = el('i', 'lock'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); } else if (free && !q.got && q.open && q.need) { const lock = el('i', 'lock falls'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); }
+      const t = save().train(); if (!t) return; const here = t.cars.filter(q => !q.gone).sort((a, b) => a.place-b.place), n = here.length, rows = Math.ceil(n/2), col = i => { const r = i >> 1, first = i % 2 === 0; return (r % 2 === 0) === first ? 1 : 3; };
+      const cars = here.map(q => {
+        const i = t.cars.indexOf(q), [pic, say] = WHAT[q.kind], free = !q.price;
+        const how = q.price ? 'In the store soon' : q.claim ? '' : !q.open ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : 'After the ' + t.cars[2].price + ' car') : 'Next in line';
+        const b = button('wagon' + (q.price ? ' pay' : '') + (q.claim ? ' open' : ''), '', () => { const got = save().claimCar(i); if (got) { sfx('coin'); refresh(); train(); } }); b.disabled = !q.claim;
+        b.style.gridArea = (2*(q.place >> 1)+1) + ' / ' + col(q.place); b.append(art(pic, q.price ? 52 : 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.price ? q.price : q.claim ? 'Claim' : 'Free'));
+        if (free && !q.claim) { const lock = el('i', 'lock'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); } else if (q.claim && q.need) { const lock = el('i', 'lock falls'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); }
         return b;
       });
-      // the track between them: sideways inside a row (the arrow points toward the lower car), upward between rows, and the way in under the last car
+      // the track between them: sideways inside a row (the arrow points toward the front), upward between rows, and the way in under the last car
       const links = [];
-      for (let r = 0; r < rows; r++) { const l = el('i', 'link side ' + (r % 2 ? 'east' : 'west')); l.style.gridArea = (2*r+1) + ' / 2'; if (2*r+1 < n) links.push(l); else l.remove();
+      for (let r = 0; r < rows; r++) { if (2*r+1 < n) { const l = el('i', 'link side ' + (r % 2 ? 'east' : 'west')); l.style.gridArea = (2*r+1) + ' / 2'; links.push(l); }
         if (r < rows-1) { const u = el('i', 'link up'); u.style.gridArea = (2*r+2) + ' / ' + (r % 2 ? 1 : 3); links.push(u); } }
-      const tail = el('i', 'link tail ' + (col(n-1) === 3 ? 'straight' : 'around')); tail.style.gridArea = (2*rows) + ' / 1 / auto / 4'; links.push(tail);
+      if (n) { const tail = el('i', 'link tail ' + (col(n-1) === 3 ? 'straight' : 'around')); tail.style.gridArea = (2*rows) + ' / 1 / auto / 4'; links.push(tail); }
       const fill = el('i'); fill.style.width = t.wins/t.of*100+'%'; const road = el('div', 'train', ...links, ...cars); road.style.gridTemplateRows = Array.from({length:rows}, () => 'auto 24px').join(' ') + ' 40px';
-      info(t.name, 'Here today only: ' + workshopEvents.left(t.ends-Date.now()) + ' left.', [['Close', () => {}, 'go']], false, {fit:true, parts:[el('div', 'meter', el('div', 'track', fill), el('span', '', t.wins+'/'+t.of+' wins')), road]});
+      info(t.name, 'Here today only: ' + workshopEvents.left(t.ends-Date.now()) + ' left.', [['Close', () => {}, 'go']], false, {fit:true, parts:[el('div', 'meter', el('div', 'track', fill), el('span', '', t.wins+'/'+t.of+' wins')), n ? road : el('p', '', 'Every car is collected. A new train comes in two days.')]});
     }
 
     // ----- the store -----

@@ -145,13 +145,15 @@ const workshopCampaign = (() => {
     const riding = s => s.train.key === today() ? s.train : {key:today(), wins:0, got:0, paid:0};
     function haul(s) { if (standing()) s.train = {...riding(s), wins:riding(s).wins+1}; }
     // Cars 0 and 1 open with wins; car 2 is for money; the five behind it open once car 2 is bought.
+    // The train runs toward its front: a car leaves once it is collected (the pay car once it is bought), the rest move up, and only the first two places can be claimed.
     function train() {
       if (!standing()) return null; const s = peek(), mine = riding(s), day = Math.round(Date.parse(today()+'T00:00:00Z')/864e5)/2, at = new Date(clock()), ends = new Date(at.getFullYear(), at.getMonth(), at.getDate()+1);
       const cars = CARSET.map(([kind, amount], i) => { const k = kind === 'tool' ? ALL[day%ALL.length] : kind, need = WINS[i] ?? 0, open = i < 2 ? mine.wins >= need : i === 2 ? true : Boolean(mine.paid);
         return {kind:k, amount, need, price:i === 2 ? '$1.99' : null, open, got:Boolean(mine.got & 1 << i)}; });
-      return {name:TRAINS[day%TRAINS.length], wins:Math.min(mine.wins, WINS[1]), of:WINS[1], cars, ends, ready:cars.some((q, i) => i !== 2 && q.open && !q.got)};
+      let place = 0; for (const q of cars) { q.gone = q.got || Boolean(q.price && mine.paid); q.place = q.gone ? -1 : place++; q.top = q.place >= 0 && q.place < 2; q.claim = q.top && q.open && !q.price && !q.got; }
+      return {name:TRAINS[day%TRAINS.length], wins:Math.min(mine.wins, WINS[1]), of:WINS[1], cars, ends, ready:cars.some(q => q.claim)};
     }
-    function claimCar(i) { const q = train()?.cars[i]; if (!q || q.price || !q.open || q.got) return null; const s = state(), mine = riding(s); s.train = {...mine, got:mine.got | 1 << i}; const got = grant(s, q.kind, q.amount); commit(s); return got; }
+    function claimCar(i) { const q = train()?.cars[i]; if (!q || !q.claim) return null; const s = state(), mine = riding(s); s.train = {...mine, got:mine.got | 1 << i}; const got = grant(s, q.kind, q.amount); commit(s); return got; }
     // Coins, hearts and items, and also minutes in which no heart is spent.
     const grant = (s, kind, amount) => { if (kind !== 'unlimited') return plain(s, kind, amount); s.unlimited = Math.max(s.unlimited, clock().getTime())+amount*6e4; s.hearts = HEARTS; return [{kind, amount}]; };
     const unlimited = () => Math.max(0, peek().unlimited-clock().getTime());

@@ -207,3 +207,6 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
   and the line comes in at the bottom right (a U of rail under the last row, since the last car is on the left with 8 cars). Positions come from the car's index, so a different
   number of cars still lays out. Each car says Claim (open), Free + lock (not open yet, with a line on what opens it), the price (the paid car) or a tick (collected).
   The popup uses the `fit` mode (`more.fit` in `main.js`) so all of it shows without scrolling on a small phone. Rules in `style.css` under "the train".
+- Train rules (Kelly, Dec 29): the train advances. `campaign.js` `train()` gives each car `place` (its slot among cars still on the track), `top` (place 0 or 1), `claim` (top, open, not the pay car,
+  not collected) and `gone` (collected, or the pay car once bought). Only a car in the top two places can be claimed (`claimCar`). Cars 0 and 1 show their win objectives and turn to Claim when met;
+  the cars behind the pay car say Free (locked) until the pay car is bought and they reach the top two. Collected cars leave and the rest move up. Nothing sets `paid` yet: it waits for StoreKit.
