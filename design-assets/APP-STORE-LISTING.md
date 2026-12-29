@@ -1,4 +1,4 @@
-# Toy Workshop — App Store listing (approved by Kelly Dec 27, 2026)
+# Toy Workshop — App Store listing (approved by Kelly Dec 27, 2026; world/timer lines corrected Dec 29, 2026)
 
 **Name:** Toy Workshop
 **Subtitle:** Slide blocks, ride the train
@@ -11,13 +11,8 @@
 
 Meet the little workshop robot. The toy blocks are piled up and tangled, and every block needs to slide out through its matching gate. Slide, shuffle, and untangle your way through the workshop, then hop in the train car and ride to the next level. Reach a new station and the robot jumps into that world's themed car — Candy Factory, Frosty Orbit, Dino Jungle, and beyond.
 
-🚂 Six worlds, six twists
-- Toy Workshop — slide the bricks out their matching gates
-- Candy Factory — arrow bricks, locks and keys
-- Frosty Orbit — frozen bricks thaw as others escape
-- Dino Jungle — wooden crates hide secret bricks
-- Screwdriver Bay — screwed-down bricks need their screwdriver
-- Layer Cake Peaks — strip the shell; a smaller core hides inside
+🚂 Six worlds to ride through
+Toy Workshop, Candy Factory, Frosty Orbit, Dino Jungle, Screwdriver Bay, and Layer Cake Peaks — each with its own station, train car, and look. Arrow bricks, frozen bricks, crates, screws, locks and keys, and shell-and-core bricks all join the tangle as you go.
 
 🏆 More than levels
 - Daily Challenges and rotating Events with milestone rewards
@@ -25,8 +20,8 @@ Meet the little workshop robot. The toy blocks are piled up and tangled, and eve
 - Achievements that pay out coins, tools, and collectibles
 - Love Notes, seasonal Workshop Store displays, and a robot who celebrates every win
 
-🏠 Made to be cosy
-- No ads, ever. Gentle timers, no pressure — play at your pace.
+🏠 Made to be cozy
+- No ads, ever. A ticking clock keeps every level lively — and Freeze and Sand Timer tools are there when you need breathing room.
 - Works fully offline — on a plane, in a cabin, anywhere
 - iPhone and iPad, with music, sound, and haptics you control
 - Optional bundles if you want a boost; every main level stays free either way
@@ -44,3 +39,4 @@ New worlds are already built and will arrive as free drops. All aboard!
 - Free scope in first lines per studio rule; 4 section emojis, matching Purl's approved shape.
 - "New worlds arrive as free drops" — confirmed Dec 27, 2026: no premium worlds; cosmetics and Pro Pack earn.
 - Purchases to declare: Starter Bundle $1.99, Pro/Bonus Pack $5.99, coin packs $0.99/$2.99/$5.99, tool pack $1.99.
+- Dec 29, 2026: worlds renamed to match art (levels unchanged); tighter clocks kept, timer line made honest; mechanics start in world 1, so no one-twist-per-world claim.
