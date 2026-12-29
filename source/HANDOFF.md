@@ -182,3 +182,8 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - `tools/uiboard.html` draws every piece in every state with live text: `cd source && python3 -m http.server 8765`, open
   `http://127.0.0.1:8765/tools/uiboard.html`.
 - Blank plates (`*_blank`) have the lettering removed; the game prints live text on them.
+- `tools/studs.py` (run after `slice_ui.py`) builds the full studded block set, `app/ui/blocks/<colour>_<shape>.webp`: every game shape
+  (o, h2, v2, h3, v3, q, L a-d) in red, blue, green, yellow, purple, wood and rainbow, plus single white and black squares. Bricks are
+  made longer or shorter by repeating one 46 px stud period of their flat middle; colours are re-tints of the red master. Wood
+  and rainbow are first attempts (the art has no wood brick; rainbow is a diagonal hue sweep). `tests/blocks.test.cjs` checks
+  every shape + colour a level uses has a picture.
