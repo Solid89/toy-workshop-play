@@ -203,3 +203,7 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
   and the train are no longer side icons (`low:true` in `arcade.js` keeps them in `icons()`, undrawn). Nodes: finished = `node_0..3` (stars
   built in, number in the window, no tick), locked = padlock only, current = glowing octagon (`node_hard` when hard). The Achievements
   button only says "coming soon" until that screen exists.
+- Train popup ("Marble Mail" and the other train names, `store.js` `train()`): now two columns of cars on an S of track. Car 0 (the one to collect) is top left, the train runs toward it,
+  and the line comes in at the bottom right (a U of rail under the last row, since the last car is on the left with 8 cars). Positions come from the car's index, so a different
+  number of cars still lays out. Each car says Claim (open), Free + lock (not open yet, with a line on what opens it), the price (the paid car) or a tick (collected).
+  The popup uses the `fit` mode (`more.fit` in `main.js`) so all of it shows without scrolling on a small phone. Rules in `style.css` under "the train".

@@ -29,18 +29,25 @@ const workshopStore = (() => {
     }
 
     // ----- the train: it comes every other day, with a name of its own. A car's lock teeters and drops once the car is open. -----
-    const WHAT = {coins:['coins', n => n.toLocaleString('en-US')+' coins'], hammer:['hammer', () => 'A hammer'], freeze:['freezeIcon', () => 'A freeze'], sand:['sand', () => 'An hourglass'], hint:['bulb', () => 'A hint'], unlimited:['heart', n => n+' minutes of unlimited lives']};
+    const WHAT = {coins:['coins', n => n.toLocaleString('en-US')+' coins'], hammer:['hammer', () => 'A hammer'], freeze:['freezeIcon', () => 'A freeze'], sand:['sand', () => 'An hourglass'], hint:['bulb', () => 'A hint'], unlimited:['heart', n => n+' min unlimited']};
+    // Two columns of cars on an S of track. The train runs toward the top left, so car 0 (the one to collect) leads there, and the line comes in at the bottom right.
     function train() {
-      const t = save().train(); if (!t) return;
+      const t = save().train(); if (!t) return; const n = t.cars.length, rows = Math.ceil(n/2), col = i => { const r = i >> 1, first = i % 2 === 0; return (r % 2 === 0) === first ? 1 : 3; };
       const cars = t.cars.map((q, i) => {
-        const [pic, say] = WHAT[q.kind], how = q.got ? 'Collected' : q.price ? q.price + ' · soon' : q.open ? 'Tap to collect' : q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : 'Opens with the ' + t.cars[2].price + ' car';
-        const b = button('wagon' + (q.price ? ' pay' : '') + (q.got ? ' got' : q.open && !q.price ? ' open' : ''), '', () => { const got = save().claimCar(i); if (got) { sfx('coin'); refresh(); train(); } }); b.disabled = q.got || Boolean(q.price) || !q.open;
-        b.append(art(pic, q.price ? 54 : 44), el('span', 'what', el('b', '', say(q.amount)), el('span', '', how)));
-        if (!q.price && !q.got && (q.need || !q.open)) { const lock = el('i', 'lock' + (q.open ? ' falls' : '')); lock.setAttribute('aria-hidden', 'true'); b.append(lock); }
+        const [pic, say] = WHAT[q.kind], free = !q.price, lockedNow = free && !q.got && !q.open, claim = free && !q.got && q.open;
+        const how = q.got ? 'Collected' : q.price ? 'In the store soon' : lockedNow ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : 'After the ' + t.cars[2].price + ' car') : '';
+        const b = button('wagon' + (q.price ? ' pay' : '') + (q.got ? ' got' : claim ? ' open' : ''), '', () => { const got = save().claimCar(i); if (got) { sfx('coin'); refresh(); train(); } }); b.disabled = q.got || Boolean(q.price) || !q.open;
+        b.style.gridArea = (2*(i >> 1)+1) + ' / ' + col(i); b.append(art(pic, q.price ? 52 : 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.got ? '✓' : q.price ? q.price : claim ? 'Claim' : 'Free'));
+        if (lockedNow) { const lock = el('i', 'lock'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); } else if (free && !q.got && q.open && q.need) { const lock = el('i', 'lock falls'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); }
         return b;
       });
-      const fill = el('i'); fill.style.width = t.wins/t.of*100+'%';
-      info(t.name, 'Here today only: ' + workshopEvents.left(t.ends-Date.now()) + ' left.', [['Close', () => {}, 'go']], false, {parts:[el('div', 'meter', el('div', 'track', fill), el('span', '', t.wins+'/'+t.of+' wins')), el('div', 'train', ...cars)]});
+      // the track between them: sideways inside a row (the arrow points toward the lower car), upward between rows, and the way in under the last car
+      const links = [];
+      for (let r = 0; r < rows; r++) { const l = el('i', 'link side ' + (r % 2 ? 'east' : 'west')); l.style.gridArea = (2*r+1) + ' / 2'; if (2*r+1 < n) links.push(l); else l.remove();
+        if (r < rows-1) { const u = el('i', 'link up'); u.style.gridArea = (2*r+2) + ' / ' + (r % 2 ? 1 : 3); links.push(u); } }
+      const tail = el('i', 'link tail ' + (col(n-1) === 3 ? 'straight' : 'around')); tail.style.gridArea = (2*rows) + ' / 1 / auto / 4'; links.push(tail);
+      const fill = el('i'); fill.style.width = t.wins/t.of*100+'%'; const road = el('div', 'train', ...links, ...cars); road.style.gridTemplateRows = Array.from({length:rows}, () => 'auto 24px').join(' ') + ' 40px';
+      info(t.name, 'Here today only: ' + workshopEvents.left(t.ends-Date.now()) + ' left.', [['Close', () => {}, 'go']], false, {fit:true, parts:[el('div', 'meter', el('div', 'track', fill), el('span', '', t.wins+'/'+t.of+' wins')), road]});
     }
 
     // ----- the store -----
