@@ -281,3 +281,26 @@ dialog[data-welcome] h2{order:0}dialog[data-welcome] #extras{order:1}dialog[data
 #extras .toys img{height:78px;width:auto;filter:drop-shadow(0 4px 3px #0008)}#extras .toys img:first-child,#extras .toys img:last-child{height:40px;align-self:flex-start}
 dialog[data-welcome] #dialog-body{margin:0 0 8px;padding:14px 16px;border:0;border-image:url(ui/popup/set_card_cream.webp) 62 fill / 22px stretch;background:none;color:#3a2410;font-size:19px;font-weight:700;line-height:1.25}
 dialog[data-welcome] #scene{height:150px;border-radius:22px;background:#0b3d42;box-shadow:inset 0 0 0 4px #d9a441,inset 0 0 0 7px #0b3d42,inset 0 0 0 9px #d9a44188}
+
+/* Assembly Batch 6: the store, dressed for the month (art in ui/store/<month>_*.webp, set up in main.js info() via --np) */
+dialog[data-store] h2{border-image-source:var(--np);border-image-slice:0 55 0 55 fill;border-image-width:0 28px 0 28px;border-image-repeat:stretch}
+dialog[data-store] #dialog-body:empty{display:none}
+#dialog button.good{display:flex;align-items:center;gap:10px;min-height:76px;margin:0 0 6px;padding:12px 14px 12px 12px;border:0;border-image:url(ui/popup/set_card_cream.webp) 62 fill / 22px stretch;border-radius:0;background:none;box-shadow:none}
+#dialog button.good.big{min-height:112px;padding:14px 16px 14px 12px}
+#dialog button.good .what>b{font-size:16px}
+#extras .tile{flex:none;display:grid;place-items:center;width:58px;height:54px;background:center/100% 100% no-repeat}
+#extras .tile canvas{filter:drop-shadow(0 2px 2px #0006)}
+#extras .disp{flex:none;width:96px;height:auto}
+#dialog button.good .price,#dialog button.good .price.later{flex:none;min-width:62px;padding:5px 14px 7px;border:0;border-image:url(ui/popup/wel_pill_orange.webp) 60 fill / 18px stretch;border-radius:0;background:none;box-shadow:none;color:#fff8e6;font-size:15px;text-align:center;text-shadow:0 2px 0 #7a2f05}
+#dialog button.good .price.coins{border-image-source:url(ui/popup/set_pill_dark.webp);text-shadow:0 2px 0 #06262a}
+#extras .shop-top{position:relative;display:flex;justify-content:center;margin:-2px 0 -14px;pointer-events:none}
+#extras .shop-top .counter{height:116px;width:auto}
+#extras .coinpill{position:absolute;right:4px;top:16px;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 4px;border-radius:999px;background:#0b3d42;box-shadow:inset 0 0 0 3px #d9a441,0 3px 0 #06262a;color:#fff4d6;font-size:20px;font-weight:800}
+#extras .coinpill .coin{width:30px;height:30px}
+#extras .sign{margin:0 4px 10px;padding:18px 26px 12px;border:0;border-image:url(ui/store/sign.webp) 44 fill / 22px stretch;background:none;color:#4a2208;font-size:15px;font-weight:800;text-align:center;line-height:1.25}
+#extras .sign small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#7a5226}
+#dialog button.good .what>b{font-size:15px}#dialog button.good .what>b .tag{display:block;margin:2px 0 0;width:max-content}
+#dialog button.good{gap:8px}#extras .tile{width:52px;height:49px}#dialog button.good .price,#dialog button.good .price.later{min-width:0;padding:5px 12px 7px;font-size:14px}
+#dialog button.good:focus,#dialog button.good:focus-visible{outline:none}#dialog button.good:focus-visible{filter:brightness(1.07)}
+#extras .sign{padding:30px 24px 12px;line-height:1.2}
+#dialog button.good .price.off{filter:grayscale(.6) brightness(.8)}

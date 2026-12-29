@@ -150,6 +150,35 @@ def orange_glow(img):
     a[..., 0][pale], a[..., 1][pale], a[..., 2][pale] = 255, 150, 40; a[..., 3][pale] = (a[..., 3][pale] * .55).astype(np.uint8)
     return Image.fromarray(a, "RGBA")
 
+STORE_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+def store_sheets():
+    """The twelve store asset sheets: January is in screen-reimagining, the rest are in the two seasonal zips."""
+    out = {"jan": sheet("screen-reimagining", "50B59259")}
+    tmp = Path(tempfile.mkdtemp())
+    for z in glob.glob(str(DA / "seasonal-stores" / "*.zip")):
+        zipfile.ZipFile(z).extractall(tmp)
+    for i, name in enumerate(["February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], 1):
+        out[STORE_MONTHS[i]] = str(next(tmp.rglob(f"Toy_Workshop_{name}_Asset_Sheet.png")))
+    return out
+
+def store_month(path):
+    """What changes from month to month on the store sheets (every sheet has the same rows): the nameplate, the robot at the counter, the featured display,
+    the round token, and the colour of the quilted tile. The rest of the layout is the same every month."""
+    rg = cutout(Image.open(path), shadow=False); W, H = rg.size
+    def band(y0, y1, expect):
+        part = rg.crop((0, int(H*y0), W, int(H*y1)))
+        for gap in (3, 2, 1, 0):                      # pieces that touch are told apart by a closer look
+            bx = pieces(part, 900, gap); top = max((b[2]-b[0])*(b[3]-b[1]) for b in bx)
+            bx = sorted((b for b in bx if (b[2]-b[0])*(b[3]-b[1]) > top*.12), key=lambda b: b[0])
+            if len(bx) >= expect: break
+        return part, bx
+    got = {}
+    part, bx = band(.03, .17, 4); got["nameplate"] = crop_tight(part, bx[0])
+    part, bx = band(.20, .36, 4); got["counter"] = crop_tight(part, bx[0]); got["display"] = crop_tight(part, bx[-1])
+    part, bx = band(.40, .56, 4); got["token"] = crop_tight(part, bx[1])
+    part, bx = band(.58, .72, 4); got["tile"] = crop_tight(part, bx[-1])
+    return got
+
 def main():
     count = 0
     def put(group, pieces_):
@@ -218,6 +247,11 @@ def main():
     for n, im in cut("screen-reimagining", "BAD12B8E", ["nameplate", "horse", "nutcracker", "ringstack", "star", "card_cream", "frame_dashed", "tile_dot", "block_red", "block_blue", "arrow_r", "arrow_l", "exit_red", "exit_blue", "pill_orange", "panel_teal"], gap=2).items():
         pop["wel_" + n] = im
     put("popup", pop)
+    for m, path in store_sheets().items():
+        put("store", {f"{m}_{k}": im for k, im in store_month(path).items()})
+        if m == "jan":                                # the hanging cream sign is the same every month
+            rg = cutout(Image.open(path), shadow=False); part = rg.crop((0, 0, rg.width, int(rg.height*.17)))
+            put("store", {"sign": crop_tight(part, sorted(pieces(part, 900, 3), key=lambda b: b[0])[-1])})
     # blank plates: lettering removed so the game can print live text (names, numbers, prices)
     for grp, name, caps, strip in (("main", "play", (.13, .87), (.135, .165)), ("main", "title_plaque", (.118, .882), (.113, .123)),
                                    ("main", "coin_pill", (.38, .84), (.375, .395))):
