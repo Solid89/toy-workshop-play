@@ -18,7 +18,7 @@ const workshopStore = (() => {
         cell.append(now && m.ready ? art('gift', 22) : el('i', '', came ? '✓' : '')); cell.setAttribute('aria-label', name+' '+d+(came ? ', visited' : '')); grid.append(cell); }
       const fill = el('i'); fill.style.width = Math.min(100, m.visits/m.miles.at(-1).days*100)+'%';
       const miles = m.miles.map(q => { const [pic, say] = WON[q.kind]; return el('div', 'mile' + (q.won ? ' won' : ''), art(pic, 30), el('span', '', say(q.amount)), el('b', '', q.days+' days'), el('em', '', q.won ? '✓ won' : Math.max(0, q.days-m.visits)+' to go')); });
-      const again = m.missed ? [['Watch an ad to make up '+name.slice(0, 3)+' '+m.missed, watch]] : [];
+      const again = [];
       info(name+' Calendar', note ?? 'Come by every day. More days, bigger prizes.', m.ready ? [['Open today’s gift', () => go('gift', 'map'), 'go'], ...again, ['Not now', () => {}]] : [['Come back tomorrow', () => {}, 'go'], ...again], false,
         {parts:[grid, el('div', 'cal-track', el('strong', '', m.visits + (m.visits === 1 ? ' visit' : ' visits') + ' this month'), el('div', 'track', fill), el('div', 'miles', ...miles))]});
     }

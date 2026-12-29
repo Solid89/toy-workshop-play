@@ -128,9 +128,9 @@ const workshopArcade = (() => {
     }
     function showDares() {
       const {list, paid, ready} = save().dares(), at = new Date(), rest = new Date(at.getFullYear(), at.getMonth(), at.getDate()+1)-at, el = make;
-      const rows = list.map(q => { const full = q.done >= q.goal, what = el('div', 'what', el('b', '', q.text));
+      const rows = list.map(q => { const full = q.done >= q.goal, what = el('div', 'what', el('b', '', q.text)), ico = el('i', 'ico ' + (/stars/.test(q.text) ? 'star' : /without/.test(q.text) ? 'noitems' : 'trophy'));
         if (q.goal > 1) { const fill = el('i', ''); fill.style.width = q.done/q.goal*100+'%'; const bar = el('div', 'track', fill); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuenow', q.done); bar.setAttribute('aria-valuemax', q.goal); bar.setAttribute('aria-label', q.text); what.append(el('div', 'meter', bar, el('span', '', q.done+'/'+q.goal))); }
-        const mark = el('span', full ? 'mark done' : 'mark', full ? '✓' : ''); if (full) mark.setAttribute('aria-label', 'Done'); return el('div', 'dare', what, mark); });
+        const mark = el('span', full ? 'mark done' : 'mark', full ? '✓' : ''); if (full) mark.setAttribute('aria-label', 'Done'); return el('div', 'dare' + (full ? ' full' : ''), ico, what, mark); });
       // Back and forth, easing in and out at both ends, so it is quickest over the middle.
       const t0 = performance.now(), sweep = calm() ? 1600 : 900; let spot = 0; const run = ready ? () => spot = (1-Math.cos(Math.PI*(performance.now()-t0)/sweep))/2 : 0;
       const slots = track(ready ? () => spot : .5, -1); if (!ready) slots.classList.add('idle');
@@ -140,10 +140,7 @@ const workshopArcade = (() => {
     function stop(spot) {
       const i = Math.min(4, Math.floor(spot*5)); if (!save().claimDare(i)) return; sfx('coin'); refresh();
       const result = (title, line, actions) => env.info(title, line, actions, false, {parts:[make('div', 'dare-prize', track(spot, i))]});
-      const offer = () => result('You won ' + SAY[i] + '!', 'Watch a short ad to double it.', [['Watch an ad to double it', ad, 'go'], ['Keep it', () => {}]]);
-      // Leaving the ad early keeps the single prize.
-      const ad = () => env.ad(() => { if (save().doubleDare()) { sfx('coin'); refresh(); result('Doubled!', 'You got ' + SAY[i] + ', twice over.', [['Done', () => {}, 'go']]); } }, offer);
-      offer();
+      result('You won ' + SAY[i] + '!', 'It is yours.', [['Done', () => {}, 'go']]);
     }
     function shelfIcon() { D.baked(g, 'caseicon', [-64,-62,128,124], q => { q.drawImage(img.case_top, 0, 0, img.case_top.width, img.case_top.height, -58, -60, 116, 21); q.drawImage(img.case_unit, 0, 0, img.case_unit.width, img.case_unit.height*.86, -58, -40, 116, 92); q.fillStyle = '#4c2a17'; q.fillRect(-58, 50, 116, 8); }); for (const [id, x, y, s] of [['duck',-28,-19,40],['rocket',8,-21,44],['cupcake',36,-18,36],['teddybrown',-20,25,44],['redracer',24,29,46]]) S.toy(g, id, x, y, s); }
     function eventCard(e) { const t = e.prizes.find(p => p[1] === 'toy')?.[2], [dark, light] = e.colors; shadowed('eventcard'+e.key, [-52,-60,104,118], q => { q.fillStyle = light; D.round(q, -52, -60, 104, 118, 18); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(0, -56, 0, 54); v.addColorStop(0, D.mix(dark, '#ffffff', .22)); v.addColorStop(1, D.mix(dark, '#000000', .15)); q.fillStyle = v; D.round(q, -46, -54, 92, 106, 13); q.fill(); }, 8, 4); if (t) S.toy(g, t, 0, -2, 94); }

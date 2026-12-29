@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP, DIST = ROOT / "app", ROOT / "dist"
 SCRIPTS = ["geometry.js", "session.js", "saves.js", *(f"app/{n}.js" for n in (
     "route files levels events deeds campaign sound draw look mech fittings robot stars hearts glide gears worlds sheets ui avatar stage land map arcade unpack toyplay bookcase love letters calendar portrait shop store party gates jar guide backup settings frost game main").split())]
-FOLDERS = {"art": "*.webp", "audio": "*.mp3", "toys": "*.webp", "avatar": "*.webp", "scenes": "*.webp", "cars": "*.webp", "ui/blocks": "*.webp", "ui/main": "*.webp", "ui/map": "*.webp"}
+FOLDERS = {"art": "*.webp", "audio": "*.mp3", "toys": "*.webp", "avatar": "*.webp", "scenes": "*.webp", "cars": "*.webp", "ui/blocks": "*.webp", "ui/main": "*.webp", "ui/map": "*.webp", "ui/popup": "*.webp", "ui/robot": "*.webp"}
 
 
 def uri(path, mime):

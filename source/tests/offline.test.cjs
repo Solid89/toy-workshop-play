@@ -21,9 +21,9 @@ test('the installable game is complete, relative and has its own icon',()=>{
   a.equal(manifest.start_url,'./');a.equal(manifest.scope,'./');a.equal(manifest.display,'standalone');
   for(const i of manifest.icons)a.equal(fs.readFileSync(dir+i.src).readUInt32BE(16),+i.sizes.split('x')[0],i.src);
   const html=fs.readFileSync(dir+'index.html','utf8');a.match(html,/rel="manifest" href="\.\/manifest.webmanifest"/);a.match(html,/rel="apple-touch-icon" href="\.\/icon-180.png"/);
-  a.doesNotMatch(html,/<script[^>]+src=|<link[^>]+rel="stylesheet"|https?:\/\/(?!www\.w3\.org)[a-z]/);a.ok(!source.includes('__REVISION__'));
+  a.doesNotMatch(html,/<script[^>]+src=|<link[^>]+rel="stylesheet"|https?:\/\/(?!www\.w3\.org|gettribune\.com\/assets\/toy-workshop-(?:privacy|support)\.html)[a-z]/);a.ok(!source.includes('__REVISION__'));
   const files=fs.readdirSync(dir,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>path.relative(dir,path.join(e.parentPath,e.name)));
-  a.deepEqual(files.sort(),[...Object.keys(CORE),...needs,...paths,'offline-sw.js'].sort());a.ok(needs.length>50);a.ok(fs.statSync(dir+'index.html').size<2e6,'the art stays out of the page');a.ok(paths.length>130);
+  a.deepEqual(files.sort(),[...Object.keys(CORE),...needs,...paths,'offline-sw.js'].sort());a.ok(needs.length>50);a.ok(fs.statSync(dir+'index.html').size<2.1e6,'the art stays out of the page');a.ok(paths.length>130);
 });
 test('first visit stores the program, then every other file as it is asked for, and all of it opens without a network',async()=>{
   const h=phone();h.stores.set(prefix+'core:old',new Map());h.stores.set('unrelated',new Map());await h.event('install');a.ok(h.stores.has(prefix+'core:old'));

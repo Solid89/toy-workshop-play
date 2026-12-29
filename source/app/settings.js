@@ -3,12 +3,24 @@
 const workshopSettings = (() => {
   const T = workshopStage, {clamp, soft, spring, TAU} = T, MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'], DAYS = [31,29,31,30,31,30,31,31,30,31,30,31];
   function create(env) {
-    const {g, D, C, now, calm, sfx, save, button, H, refresh, F, go, map, info} = env, img = D.images; let back = 'map', flips = {}, drag = null, act = null, word = null, lifted = 0, t0 = 0;
+    const {g, D, C, now, calm, sfx, save, button, H, refresh, F, go, map, info} = env, img = D.images; let back = 'map', flips = {}, drag = null, act = null, word = null, lifted = 0, t0 = 0, card = false;
     const set = () => save().peek().settings, e = () => F.extra(), top = () => e()*.2+148, Y = v => top()+v*(H()-top()-26)/1362;
     const SW = [['sound','Sounds',158],['music','Music',388],['haptics','Buzz',618],['symbols','Symbols',848]], RAIL = [['loud','Sounds',420],['tune','Music',548]], X0 = 330, X1 = 880, LEVER = [['reduced','Gentle'],['system','Like my device'],['full','Lively']], LINKS = [['How to play',186,'guide'],['Every world',448,'atlas'],['Back up',710]], backup = workshopBackup.create(env), PAGES = [['birthday','My birthday',188],['anniversary','Our anniversary',468]];
     // What he says and does.
     const react = (name, text, voice) => { act = {name, t0:now()}; word = {text, t0:now()}; if (voice) sfx(voice); };
-    function enter(_, from) { if (from) back = from; t0 = now(); flips = {}; act = word = null; lifted = 0; F.clear(); }
+    function enter(_, from) { if (from) back = from; t0 = now(); flips = {}; act = word = null; lifted = 0; F.clear(); card = Boolean(from); if (card) queueMicrotask(showCard); }
+    // ----- the front card: the three switches everyone wants, and the way to the whole control board -----
+    const LINKS2 = [['Privacy policy', 'https://gettribune.com/assets/toy-workshop-privacy.html'], ['Support', 'https://gettribune.com/assets/toy-workshop-support.html']];
+    function showCard() {
+      if (!card) return; const dlg = document.getElementById('dialog'), el = (tag, cls, ...kids) => { const e = document.createElement(tag); e.className = cls; e.append(...kids); return e; };
+      const rows = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ['symbols', 'Colorblind assist']].map(([name, label]) => {
+        const b = el('button', 'trow', el('i', 'tico ' + name), el('span', '', label), el('i', 'tog')); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(Boolean(set()[name])));
+        b.onclick = () => { flip(name); b.setAttribute('aria-checked', String(Boolean(set()[name]))); }; return b; });
+      const more = el('button', 'tmore', 'More settings'); more.type = 'button'; more.onclick = () => { sfx('tap'); card = false; dlg.close(); refresh(); };
+      const links = el('p', 'tlinks', ...LINKS2.flatMap(([text, href], i) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return i ? [' · ', a] : [a]; }));
+      info('Settings', '', [['Done', leave, 'go']], false, {parts:[...rows, more, links]});
+      dlg.addEventListener('close', () => { if (card) leave(); }, {once:true});
+    }
     const change = (name, value) => { save().setting(name, value); env.tune(); };
     function flip(name) { const on = !set()[name]; change(name, on); flips[name] = now(); sfx('press'); if (name === 'sound') on ? react('joy', 'Beep boop! I’m back!', 'bot_yay') : react('giggle', 'My lips are sealed.'); else if (name === 'music') on ? react('dance', 'I love this song!', 'bot_dance') : react('giggle', 'I’ll hum to myself then.', 'bot_hum'); else if (name === 'symbols') on ? react('joy', 'A sign for every color!', 'bot_yay') : react('giggle', 'Plain and simple.', 'bot_think'); else { if (on) navigator.vibrate?.(40); on ? react('giggle', 'Bzzz! That tickles!', 'bot_tickle') : react('joy', 'No more buzzing.', 'bot_think'); } refresh(); }
     const LINES = {0:'Shhh… quiet as a sock.', 3:'Nice and gentle.', 6:'Just right.', 9:'Now we’re talking!', 10:'WHAT? I CAN’T HEAR YOU!'};
@@ -38,7 +50,7 @@ const workshopSettings = (() => {
       if (date) { F.fitText(MONTHS[m-1].toUpperCase(), x, y-76, 31, 190, '#fff'); F.ink(String(d), x, y+30, 118, '#4a2208'); } else { F.fitText('TAP TO SET', x, y-76, 29, 190, '#fff'); F.ink('?', x, y+30, 118, '#c9b48c'); } F.fitText(title, x, y+152, 32, 270, '#ffe9bd');
     }
     function draw() {
-      F.backdrop('#12667a'); board(); const s = set(), t = now(); SW.forEach(([name, label, x]) => { const y = Y(176), k = clamp(calm() ? 1 : spring((t-(flips[name] ?? -1e9))/420), 0, 1.2), on = s[name]; lamp(x+98, y-74, on); switchArt(x, y, on, on ? k : 1-k); F.fitText(label, x, y+134, 38, 210, on ? '#ffe9bd' : '#b99b74'); }); RAIL.forEach(railway); lever(); PAGES.forEach(page);
+      if (card) { F.backdrop('#0b3d42'); return; } F.backdrop('#12667a'); board(); const s = set(), t = now(); SW.forEach(([name, label, x]) => { const y = Y(176), k = clamp(calm() ? 1 : spring((t-(flips[name] ?? -1e9))/420), 0, 1.2), on = s[name]; lamp(x+98, y-74, on); switchArt(x, y, on, on ? k : 1-k); F.fitText(label, x, y+134, 38, 210, on ? '#ffe9bd' : '#b99b74'); }); RAIL.forEach(railway); lever(); PAGES.forEach(page);
       // the robot, with his opinion
       const ry = Y(1062), rx = 806, len = {joy:1350, giggle:1300, dance:2300}[act?.name], u = act ? (t-act.t0)/len : 0; if (act && u >= 1) act = null; const idle = calm() ? 0 : (t/4400)%1; act ? map.bot(act.name, calm() ? .4 : u, rx, ry, true, 1.02) : map.bot('idle', idle, rx, ry, true, 1.02); if (word && t-word.t0 < 2600) F.bubble(word.text, rx, ry-236, calm() ? 1 : t-word.t0 > 2440 ? (2600-t+word.t0)/160 : spring((t-word.t0)/420), {size:31, wide:300, side:-1});
       LINKS.forEach(([label, x]) => F.teal(label, x, Y(1168), 250)); cover(Y(1168));
@@ -59,9 +71,9 @@ const workshopSettings = (() => {
       const month = make('Month', MONTHS.map((t, i) => [i+1, t]), m), day = make('Day', Array.from({length:31}, (_, i) => [i+1, String(i+1)]), d), trim = () => { [...day.options].forEach((o, i) => { o.disabled = o.hidden = i >= DAYS[month.value-1]; }); if (+day.value > DAYS[month.value-1]) day.value = DAYS[month.value-1]; }; month.onchange = trim; trim(); row.append(month, day); document.getElementById('extras').append(row);
     }
     // ----- fingers and buttons -----
-    const leave = () => { sfx('close'); go(back); };
+    const leave = () => { sfx('close'); const was = card; card = false; if (was) document.getElementById('dialog').close(); go(back); };
     function place() {
-      button('Back', 64, 16+e()*.2, 108, 108, leave); const s = set(); for (const [name, label, x] of SW) { const b = button(label, x-86, Y(176)-110, 172, 270, () => flip(name)); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(s[name])); }
+      button('Back', 64, 16+e()*.2, 108, 108, leave); if (card) return; const s = set(); for (const [name, label, x] of SW) { const b = button(label, x-86, Y(176)-110, 172, 270, () => flip(name)); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(s[name])); }
       RAIL.forEach(([name, label, v]) => { const r = env.range(label + ' volume', s[name], 0, 10, X0-40, Y(v)-46, X1-X0+80, 92); r.oninput = () => { volume(name, +r.value); said(name); }; }); LEVER.forEach(([v, word], i) => { const b = button('Motion: ' + word, 220+i*292-146, Y(690)-66, 292, 142, () => motion(v)); b.setAttribute('aria-pressed', String(s.motion === v)); });
       PAGES.forEach(p => button(p[1], p[2]-120, Y(928)-140, 240, 316, () => { sfx('tap'); pick(p); })); if (!save().family()) button('Enter a code', 387, Y(1250)-44, 250, 88, () => { sfx('tap'); code(); }); button('The robot', 716, Y(1062)-240, 180, 250, () => react(...[['joy','You found me!','bot_wow'],['giggle','Hee hee! Not the buttons!','bot_giggle'],['dance','Watch this!','bot_dance']][Math.floor(now()/700)%3])); LINKS.forEach(([label, x, to]) => button(label, x-125, Y(1168)-50, 250, 100, () => { sfx('open'); to ? go(to, 'settings') : backup.show(); })); button(lifted ? 'Start over' : 'Lift the cover', 840, Y(1168)-60, 120, 150, startOver);
     }

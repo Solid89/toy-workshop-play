@@ -204,6 +204,16 @@ def main():
         im = Image.open(OUT / "gameplay" / f"{src}.webp").convert("RGBA")
         for mode in ("white", "black"):
             save(recolor(im, mode), "gameplay_bw", f"{mode}_{src.split('_', 1)[1]}_from_{src.split('_')[0]}", 1024); count += 1
+    # popups (assembly Batch 4): panels, plaques, cream cards, buttons, toggles, tray and item icons from the screen-reimagining sheets
+    pop = {}
+    pop.update({"set_" + n: im for n, im in cut("screen-reimagining", "9B4160D1", ["panel_scallop", "plaque_cloud", "gear", "card_cream", "icon_music", "icon_sound", "icon_haptics", "tile_teal", "toggle_on", "toggle_off", "knob", "pill_orange", "pill_green", "pill_dark", "check", "dash"]).items()})
+    for n, im in cut("screen-reimagining", "437C163C", ["panel_quilt", "nameplate", "card_cream", "bar_dark", "bar_gold", "check_circle", "card_dashed", "icon_freeze", "icon_hammer", "icon_hourglass", "pill_orange", "icon_coins", "icon_trophy", "icon_star", "icon_noitems", "_a"]).items():
+        if not n.startswith("_"): pop["day_" + n] = im
+    pop.update({"gen_" + n: im for n, im in cut("screen-reimagining", "33211563", ["panel_big", "nameplate_dots", "tile_teal", "tile_check", "card_cream", "icon_coins", "icon_hammer", "icon_freeze", "icon_gift", "pill_orange", "bar_dark", "bar_gold"]).items()})
+    pop.update({"out_" + n: im for n, im in cut("screen-reimagining", "0D4A534C", ["panel_scallop", "plaque_cloud", "gear", "lamp", "robot_worried", "key", "clock_frame", "plaque_small", "pill_orange", "icon_refresh", "pill_teal", "shelf", "bench", "jar", "horse", "box_gear"]).items()})
+    for n in pop:
+        if n.endswith(("gear", "key")): pop[n] = holes_clear(pop[n])      # the white hole in the middle of a gear or key
+    put("popup", pop)
     # blank plates: lettering removed so the game can print live text (names, numbers, prices)
     for grp, name, caps, strip in (("main", "play", (.13, .87), (.135, .165)), ("main", "title_plaque", (.118, .882), (.113, .123)),
                                    ("main", "coin_pill", (.38, .84), (.375, .395))):

@@ -153,6 +153,8 @@ const workshopCampaign = (() => {
       let place = 0; for (const q of cars) { q.gone = q.got || Boolean(q.price && mine.paid); q.place = q.gone ? -1 : place++; q.top = q.place >= 0 && q.place < 2; q.claim = q.top && q.open && !q.price && !q.got; }
       return {name:TRAINS[day%TRAINS.length], wins:Math.min(mine.wins, WINS[1]), of:WINS[1], cars, ends, ready:cars.some(q => q.claim)};
     }
+    // A one-time offer: true the first time it is asked for a key, false ever after.
+    function offer(key) { const s = state(); if (!mark(s, 'offer-'+key)) return false; commit(s); return true; }
     function claimCar(i) { const q = train()?.cars[i]; if (!q || !q.claim) return null; const s = state(), mine = riding(s); s.train = {...mine, got:mine.got | 1 << i}; const got = grant(s, q.kind, q.amount); commit(s); return got; }
     // Coins, hearts and items, and also minutes in which no heart is spent.
     const grant = (s, kind, amount) => { if (kind !== 'unlimited') return plain(s, kind, amount); s.unlimited = Math.max(s.unlimited, clock().getTime())+amount*6e4; s.hearts = HEARTS; return [{kind, amount}]; };
@@ -294,7 +296,7 @@ const workshopCampaign = (() => {
     function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; return out; }
     function become(sex) { const s = state(); s.look = {...s.look, sex:sex === 'man' ? 'man' : 'woman'}; commit(s); }
     function wear(slot, k) { if (k && /^(hat|face|neck|ears|body|beard|scene|frame)$/.test(slot) && !(k.startsWith(slot+'-') && owns(k) && fits(k, man()))) return false; if (k && slot === 'pal' && !peek().shelf[k]) return false; const s = state(); s.look = {...s.look, [slotOf(slot, isMan(s))]:k ?? ''}; if (slot !== 'pal' && s.fresh[k]) { s.fresh = {...s.fresh}; delete s.fresh[k]; } commit(s); return true; }
-    return {state, peek, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, doubleDare, train, claimCar, unlimited, buyTime, checkIn, makeUp, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
+    return {state, peek, offer, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, doubleDare, train, claimCar, unlimited, buyTime, checkIn, makeUp, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
   }
   // The seventh level of every section is a hard one, from the second world's second section on: marked on the map, and it pays double.
   const hard = n => n > 60 && n % SECTION === 7;
