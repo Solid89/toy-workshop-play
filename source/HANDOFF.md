@@ -187,3 +187,7 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
   made longer or shorter by repeating one 46 px stud period of their flat middle; colours are re-tints of the red master. Wood
   and rainbow are first attempts (the art has no wood brick; rainbow is a diagonal hue sweep). `tests/blocks.test.cjs` checks
   every shape + colour a level uses has a picture.
+- Assembly Batch 2 (gameplay screen): `app/art/screen_frame.webp` (the stitched leather frame with brass corners, from the perimeter
+  sheet) is stretched over the whole phone screen with `workshopUI.nine` in `game.js` `draw()`; the corner gears that used to turn
+  on the gameplay screen are gone on phones (kept on wide/iPad screens). `ui` is now in `tools/build.py`'s script list.
+  `tests/browser/features.js - blocks` can fail under load (intro pictures are timed); run it alone to confirm.
