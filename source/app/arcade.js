@@ -171,7 +171,7 @@ const workshopArcade = (() => {
     function slice(list) { const n = list.length, at = n === 1 ? [[0,0,1]] : [[-52,-42,.64],[52,-42,.64],[0,44,.64]]; list.forEach((p, i) => { const [x, y, k] = at[i]; if (p.kind === 'toy') S.toy(g, p.id, x, y, 146*k); else F.picture(p, x, y, (p.kind === 'coins' ? 124 : p.kind === 'item' ? 140 : 136)*k); if (p.amount > 1) D.text(g, p.kind === 'coins' ? String(p.amount) : '×'+p.amount, x+(p.kind === 'coins' ? 0 : 44), y+(p.kind === 'coins' ? 78 : 56), p.kind === 'coins' ? 48*k : 42); }); }
     function wheelFaces() { if (!faces || stale && !spin && !F.prize) { if (faces) popped = now(); faces = save().slices(); stale = false; } return faces; }
     function drawWheel() {
-      backdrop('#5d2a86'); header('Prize Wheel'); const cy = WY(), spins = save().spins(); let kick = 0;
+      backdrop('#4a2370'); header('Prize Wheel'); const cy = WY(), spins = save().spins(); let kick = 0;
       if (spin) { const k = clamp((now()-spin.t0)/spin.dur), e = 1-(1-k)**3.4; angle = spin.from+(spin.to-spin.from)*e; const peg = Math.floor(angle/SLICE+.5), phase = (angle/SLICE+.5)%1, speed = (1-k)**2.4; if (peg !== spin.peg) { spin.peg = peg; sfx('peg', {rate:.94+.12*speed}); } kick = -.5*Math.max(0, 1-phase*3.2)*Math.min(1, speed*4+.25); if (k >= 1) { const got = spin.got; spin = null; angle %= TAU; sprinkle(512, cy-330, 60, 1000, T.PARTY); F.award(got, 'You won!'); } }
       D.baked1(g, 'wheelshade'+Math.round(cy), [0,cy-512,1024,1024], q => { const v = q.createRadialGradient(512, cy+26, 330, 512, cy+26, 470); v.addColorStop(0, 'rgba(0,0,0,.75)'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(0, cy-512, 1024, 1024); });
       g.save(); g.translate(512, cy); g.rotate(angle); fit('wheel', 0, 0, 824); const pop = calm() ? 1 : T.spring(Math.min(1, (now()-popped)/420)); wheelFaces().forEach((list, i) => { g.save(); g.rotate(-i*SLICE); g.translate(0, -236); g.scale(pop, pop); slice(list); g.restore(); }); g.restore();
@@ -219,7 +219,7 @@ const workshopArcade = (() => {
       const wag = t-shook < 420 && !calm() ? Math.sin((t-shook)/28)*.16*(1-(t-shook)/420) : 0; face(g, q.k%FACES, q.x, q.y, q.size, q.turn+wag, hold || home ? 1 : 0);
     }
     function drawHunt() {
-      backdrop('#125a86'); header('Toy Hunt'); const h = save().hunt(), board = {s:Z, w:4*Z, h:4*Z, x:512-2*Z, y:BY()-2*Z, columns:4, rows:4}, s = scratch, t = now(); D.frame(g, board, false);
+      backdrop('#0e4a63'); header('Toy Hunt'); const h = save().hunt(), board = {s:Z, w:4*Z, h:4*Z, x:512-2*Z, y:BY()-2*Z, columns:4, rows:4}, s = scratch, t = now(); D.frame(g, board, false);
       if (s?.auto) { const k = clamp((t-s.auto)/560), [cx, cy] = cellXY(s.i), zig = k*7, row = Math.floor(zig), f = zig-row; rub(cx+22+(Z-44)*(row%2 ? 1-f : f), cy+22+(Z-44)*k); if (k >= 1 && !s.end) uncover(); }
       for (let i = 0; i < 16; i++) { const [x, y] = cellXY(i), open = h.open >> i & 1, live = s?.i === i;
         D.baked(g, 'well', [0,0,Z,Z], q => { q.fillStyle = '#03191c'; D.round(q, 6, 6, Z-12, Z-12, 20); q.fill(); const v = q.createLinearGradient(0, 0, 0, Z); v.addColorStop(0, '#0a3436'); v.addColorStop(1, '#125054'); q.fillStyle = v; D.round(q, 10, 13, Z-20, Z-21, 17); q.fill(); }, x, y);

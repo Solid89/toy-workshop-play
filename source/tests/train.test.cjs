@@ -24,3 +24,9 @@ test('the train runs toward its front: collected cars leave, and only the first 
   set(3,3,1);t=g.train();a.deepEqual(t.cars.map(q=>q.place),[-1,-1,-1,0,1,2,3,4]);a.deepEqual(t.cars.map(q=>q.claim),[false,false,false,true,true,false,false,false]);
   a.equal(g.claimCar(5),null,'a car behind the top two cannot be claimed yet');a.ok(g.claimCar(3));t=g.train();a.equal(t.cars[5].claim,true);a.equal(t.cars[6].claim,false);
 });
+test('the medals count from the save: first win, stars and perfect levels',()=>{
+  const now=new Date(2026,7,3,12),g=C.open(mem(),{clock:()=>now,random:()=>.5});g.state();
+  let m=g.achievements();a.equal(m.length,6);a.ok(m.every(q=>!q.done&&q.have===0));
+  for(let n=1;n<=10;n++)g.win(n,9,0);m=g.achievements();
+  a.ok(m[0].done);a.ok(m[1].have>0);a.equal(m[1].need,25);a.ok(m[5].have===10&&!m[5].done);
+});

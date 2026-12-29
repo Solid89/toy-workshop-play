@@ -153,6 +153,12 @@ const workshopCampaign = (() => {
       let place = 0; for (const q of cars) { q.gone = q.got || Boolean(q.price && mine.paid); q.place = q.gone ? -1 : place++; q.top = q.place >= 0 && q.place < 2; q.claim = q.top && q.open && !q.price && !q.got; }
       return {name:TRAINS[day%TRAINS.length], wins:Math.min(mine.wins, WINS[1]), of:WINS[1], cars, ends, ready:cars.some(q => q.claim)};
     }
+    // The medals: what she has done so far, counted from the save. Each is [name, what it asks, how many she has, how many it needs].
+    function achievements() {
+      const s = peek(), stars = Object.values(s.stars ?? {}), sum = stars.reduce((n, v) => n+v, 0), threes = stars.filter(v => v >= 3).length, toys = Object.values(s.shelf).filter(Boolean).length;
+      return [['First Win', 'Complete your first level', s.completedThrough, 1, 'star'], ['Star Collector', 'Earn 25 stars', sum, 25, 'star'], ['Toy Hunter', 'Find 10 toys', toys, 10, 'horse'], ['Perfectionist', 'Win 10 levels with all three stars', threes, 10, 'cup'], ['Love Notes', 'Do 10 kind things for him', s.love.total, 10, 'star'], ['Level 50', 'Finish the first 50 levels', s.completedThrough, 50, 'cup']]
+        .map(([name, text, have, need, medal]) => ({name, text, have: Math.min(have, need), need, medal, done: have >= need}));
+    }
     // A one-time offer: true the first time it is asked for a key, false ever after.
     function offer(key) { const s = state(); if (!mark(s, 'offer-'+key)) return false; commit(s); return true; }
     function claimCar(i) { const q = train()?.cars[i]; if (!q || !q.claim) return null; const s = state(), mine = riding(s); s.train = {...mine, got:mine.got | 1 << i}; const got = grant(s, q.kind, q.amount); commit(s); return got; }
@@ -296,7 +302,7 @@ const workshopCampaign = (() => {
     function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; return out; }
     function become(sex) { const s = state(); s.look = {...s.look, sex:sex === 'man' ? 'man' : 'woman'}; commit(s); }
     function wear(slot, k) { if (k && /^(hat|face|neck|ears|body|beard|scene|frame)$/.test(slot) && !(k.startsWith(slot+'-') && owns(k) && fits(k, man()))) return false; if (k && slot === 'pal' && !peek().shelf[k]) return false; const s = state(); s.look = {...s.look, [slotOf(slot, isMan(s))]:k ?? ''}; if (slot !== 'pal' && s.fresh[k]) { s.fresh = {...s.fresh}; delete s.fresh[k]; } commit(s); return true; }
-    return {state, peek, offer, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, doubleDare, train, claimCar, unlimited, buyTime, checkIn, makeUp, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
+    return {state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, doubleDare, train, claimCar, unlimited, buyTime, checkIn, makeUp, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
   }
   // The seventh level of every section is a hard one, from the second world's second section on: marked on the map, and it pays double.
   const hard = n => n > 60 && n % SECTION === 7;

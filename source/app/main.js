@@ -78,7 +78,7 @@ function home(then = () => {}) {
 }
 function play(n) {
   if (map.changing) return map.hurry(); if (map.moving || party.busy) return; if (!save.unlocked(n)) { sfx('bump'); return say('Level ' + n + ' is locked'); } if (stock().hearts < 1) return noHearts(); selected = n; owed = null; map.stop(); party.stop(); sfx('open'); const kind = game.start(n); show('game'); const k = kind && workshopGuide.kind(kind);
-  if (k && n > stock().completedThrough) info(n === 1 ? 'Welcome!' : k.name, k.text, [[n === 1 ? 'Start' : 'Got it', () => {}, 'go']], false, {scene:k.id});
+  if (k && n > stock().completedThrough) info(n === 1 ? 'Welcome!' : k.name, k.text, [[n === 1 ? 'Start' : 'Got it', () => {}, 'go']], false, {scene:k.id, welcome:n === 1, parts:n === 1 ? [put('div', {className:'toys'}, ...['wel_star', 'wel_horse', 'wel_nutcracker', 'wel_ringstack', 'wel_star'].map(f => put('img', {src:'ui/popup/' + f + '.webp', alt:''})))] : []});
 }
 
 // The puzzle of the day costs no hearts, so it can be tried with none left.
@@ -101,7 +101,7 @@ function placeMap() {
   button('Every world', 178, top+8, 400, 113, () => { sfx('open'); go('atlas'); }); button('Settings', 858, top, 128, 130, () => { sfx('open'); go('settings', 'map'); }); button('Hearts: ' + stock().hearts + ' of ' + C.HEARTS, env.apart() ? 172-env.apart()-76 : 66, env.apart() ? 322-40 : top+98, 152, 80, () => { sfx('open'); save.family() ? go('love') : store.store(); });
   button('Coins: ' + stock().coins + '. Outfit shop', 592, top+14, 250, 97, () => { sfx('open'); go('shop', 'map'); }); button('Play level ' + selected + (C.hard(selected) ? ', a hard one' : ''), 112, py, 800, 242, () => play(selected));
   const icon = id => arcade.icons().find(c => c.id === id), say2 = c => c ? arcade.labelOf(c) : '', train = save.train(); if (train) button(say2(icon('train')), 40, top+170, 940, 90, () => { sfx('open'); store.train(); });
-  [[say2(icon('dare')) || 'Daily challenges', () => arcade.showDares()], [say2(icon('event')) || 'Events', () => icon('event') ? go('event') : say('No event is on right now')], ['Workshop store', () => store.store()], ['Achievements, coming soon', () => say('Achievements are coming soon')]].forEach(([label, act], i) => button(label, x1+i*(row.w+row.gap), H-248, row.w, row.h, () => { sfx('open'); act(); }));
+  [[say2(icon('dare')) || 'Daily challenges', () => arcade.showDares()], [say2(icon('event')) || 'Events', () => icon('event') ? go('event') : say('No event is on right now')], ['Workshop store', () => store.store()], ['Achievements', () => achievements()]].forEach(([label, act], i) => button(label, x1+i*(row.w+row.gap), H-248, row.w, row.h, () => { sfx('open'); act(); }));
   if (!map.moving) { portrait.placeBadge(); arcade.placeIcons(); }
 }
 // Only the medals near the screen have a button; more are laid as the track goes by.
@@ -127,6 +127,13 @@ document.addEventListener('visibilitychange', rest); addEventListener('resize', 
 
 // ---------- dialogs ----------
 const put = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+// The medals, as a list of cream cards.
+function achievements() {
+  const list = stock() && save.achievements(), won = list.filter(a => a.done).length;
+  const rows = list.map(a => { const fill = put('i', {}); fill.style.width = a.have/a.need*100+'%';
+    return put('div', {className:'ach' + (a.done ? ' done' : '')}, put('i', {className:'medal ' + (a.done ? 'gold_' + (a.medal === 'star' ? 'star' : 'clock') : 'bronze_' + a.medal)}), put('div', {className:'what'}, put('b', {}, a.name), put('small', {}, a.text), ...a.done ? [] : [put('div', {className:'meter'}, put('div', {className:'track'}, fill), put('span', {}, a.have + '/' + a.need))]), put('span', {className:a.done ? 'mark done' : 'mark'})); });
+  info('Achievements', won + ' of ' + list.length + ' unlocked', [['Close', () => {}, 'go']], false, {parts:rows, fit:true});
+}
 // Stands where the iPhone app will play its ad.
 const ad = (finish, cancel) => info('Advertisement', 'A short ad will play here in the iPhone app.', [['Finish the ad', finish, 'go'], ['Cancel', cancel]]);
 // `actions`: [label, what it does, style, disabled], or two of them side by side. `more`: {stars} for the star show, {hearts, quiet} for the breaking heart, {scene} for a
@@ -134,7 +141,7 @@ const ad = (finish, cancel) => info('Advertisement', 'A short ad will play here 
 function info(title, text, actions, sticky = false, more = {}) {
   game.cancel(); workshopStars.stop(); workshopHearts.stop(); workshopGuide.stop(); workshopStickers.stop(); const sky = $('party'), shelf = $('stars'), hearts = more.hearts !== undefined; sky.hidden = shelf.hidden = !more.stars && !hearts; $('scene').hidden = !more.scene;
   if (more.stars) shelf.setAttribute('aria-label', workshopStage.plural(more.stars, 'star') + ' of 3'); else if (hearts) shelf.setAttribute('aria-label', more.hearts + ' of ' + C.HEARTS + ' hearts left'); else shelf.removeAttribute('aria-label');
-  dialog.classList.toggle('still', calm()); dialog.toggleAttribute('data-long', title.length > 18); dialog.style.setProperty('--tf', title.length >= 17 ? '23px' : title.length >= 15 ? '25px' : '27px'); $('dialog-title').textContent = title; $('dialog-body').textContent = text; $('extras').replaceChildren(...more.parts ?? []); const act = ([label, fn, style = '', off = false]) => { const b = put('button', {type:'button', className:style, disabled:off}, label); b.onclick = () => { sfx('tap'); dialog.close(); fn(); }; return b; };
+  dialog.classList.toggle('still', calm()); dialog.toggleAttribute('data-long', title.length > 18); dialog.toggleAttribute('data-welcome', Boolean(more.welcome)); dialog.style.setProperty('--tf', title.length >= 17 ? '23px' : title.length >= 15 ? '25px' : '27px'); $('dialog-title').textContent = title; $('dialog-body').textContent = text; $('extras').replaceChildren(...more.parts ?? []); const act = ([label, fn, style = '', off = false]) => { const b = put('button', {type:'button', className:style, disabled:off}, label); b.onclick = () => { sfx('tap'); dialog.close(); fn(); }; return b; };
   // a won level leaves by one of two exits: the second button on the left, the first on the right
   $('dialog-actions').replaceChildren(...more.exits ? [workshopGates.make([actions[1], actions[0]].map(a => { const button = act(a); button.autofocus = a[2] === 'go'; return {button, go:() => { dialog.close(); a[1](); }}; }), {D, calm:calm(), sfx})] : actions.map(a => Array.isArray(a[0]) ? put('div', {className:'pair'}, ...a.map(act)) : act(a))); dialog.dataset.sticky = String(sticky); $('save-status').textContent = unsaved ? 'Progress cannot be saved in this browser.' : ''; if (!dialog.open) dialog.showModal(); dialog.scrollTop = 0; rest();
   if (more.stars) workshopStars.start(sky, shelf, more.stars, {calm:calm(), sfx}); if (hearts) workshopHearts.start(sky, shelf, {left:more.hearts, max:C.HEARTS}, D.images, {calm:calm() || more.quiet, sfx:more.quiet ? () => {} : sfx}); if (more.scene) workshopGuide.start($('scene'), more.scene, {calm:calm()}); more.after?.(); fit(Boolean(more.exits || more.fit));

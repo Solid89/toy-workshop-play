@@ -213,6 +213,10 @@ def main():
     pop.update({"out_" + n: im for n, im in cut("screen-reimagining", "0D4A534C", ["panel_scallop", "plaque_cloud", "gear", "lamp", "robot_worried", "key", "clock_frame", "plaque_small", "pill_orange", "icon_refresh", "pill_teal", "shelf", "bench", "jar", "horse", "box_gear"]).items()})
     for n in pop:
         if n.endswith(("gear", "key")): pop[n] = holes_clear(pop[n])      # the white hole in the middle of a gear or key
+    for n, im in cut("screen-reimagining", "CAA3558E", ["cabinet", "trophy", "wreath", "nutcracker", "ringstack", "horse", "drum", "nameplate", "card_cream", "medal_gold_star", "medal_bronze_star", "medal_bronze_horse", "medal_gold_clock", "medal_bronze_cup", "tile_teal", "tile_brown", "check", "bar_empty", "bar_gold", "pill_dashed", "pill_orange", "panel_teal", "star", "finial"]).items():
+        pop["ach_" + n] = im
+    for n, im in cut("screen-reimagining", "BAD12B8E", ["nameplate", "horse", "nutcracker", "ringstack", "star", "card_cream", "frame_dashed", "tile_dot", "block_red", "block_blue", "arrow_r", "arrow_l", "exit_red", "exit_blue", "pill_orange", "panel_teal"], gap=2).items():
+        pop["wel_" + n] = im
     put("popup", pop)
     # blank plates: lettering removed so the game can print live text (names, numbers, prices)
     for grp, name, caps, strip in (("main", "play", (.13, .87), (.135, .165)), ("main", "title_plaque", (.118, .882), (.113, .123)),

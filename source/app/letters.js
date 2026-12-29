@@ -42,7 +42,7 @@ const workshopLetters = (() => {
     const Y0 = () => F.extra()*.2+250, HEAD = 330, at = i => [512+(i%2 ? 1 : -1)*(CELL+GAP)/2, HEAD+CELL/2+Math.floor(i/2)*(CELL+GAP)], view = () => H()-Y0();
     const words = list => { const n = list.filter(q => q.kind === 'note').length, p = list.length-n; return [n && plural(n, 'note'), p && plural(p, 'photo')].filter(Boolean).join(' and '); }, counted = () => words(sealed()), hidden = () => words(closed());
     function draw() {
-      F.backdrop('#b3245c'); scroll.step(); const seen = opened(), y0 = Y0(), t = now(); scroll.max = HEAD+Math.ceil(seen.length/2)*(CELL+GAP)+60-view();
+      F.backdrop('#9a1d4d'); scroll.step(); const seen = opened(), y0 = Y0(), t = now(); scroll.max = HEAD+Math.ceil(seen.length/2)*(CELL+GAP)+60-view();
       g.save(); g.beginPath(); g.rect(-2600, y0-6, 6224, view()+10); g.clip(); g.translate(0, y0-scroll.pos); const wait = counted(); envelope(190, 124+(calm() || !wait ? 0 : Math.sin(t/500)*5), 210, 0);
       F.fitText(wait ? wait + (sealed().length > 1 ? ' are' : ' is') + ' waiting for you' : seen.length ? 'You have opened them all' : 'Nothing is in here yet', 330, 66, 44, 640, '#ffd65c', 'left'); F.wrap(wait || seen.length ? 'One comes out with every treasure chest, every fifth daily puzzle and every world you finish.' : 'He can hide notes and photos in here for you.', 32, 620).forEach((l, i) => D.text(g, l, 330, 118+i*40, 32, '#ffe9ee', 800, 'left')); F.teal('For him: hide something', 512, 262, 480);
       seen.forEach((q, i) => { const [x, y] = at(i); if (y-scroll.pos < -CELL || y-scroll.pos > view()+CELL) return; g.save(); g.translate(x, y); g.rotate(((i*37%7)-3)*.008); piece(q, CELL-26); g.restore(); }); g.restore();
