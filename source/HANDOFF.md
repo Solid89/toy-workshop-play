@@ -171,3 +171,14 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - `app/look.js`: crumpled-leather grain (generated, no drawn lines) for floor, fabric, header and blocks; 1x1 and 2x1 floor pieces; the border is one padded, stitched leather ring with the exit openings cut out of it (`bezel`); block thickness and cast shadows (drawn once per block picture and kept); worn item icons.
 - Exits are the owner's four pictures (`artwork-source/exits`). `python3 tools/exit_art.py && python3 tools/exit_colors.py` cuts them out, removes the arrow and recolors them into `app/art/exit_*`. In `app/draw.js`: the flat part lies in a notch cut through the wall, the raised bar rests on the leather.
 - Exit slide is ease-in-out. No squishing and no gate jaws (owner's choice). Neighbouring holes are drawn as one.
+
+## Design system (assembly Batch 1, Dec 29 2026)
+
+- `tools/slice_ui.py` cuts the sheets in `../design-assets/` into transparent WebP pieces under `app/ui/` (groups: main, map,
+  placards, badges, robot, gameplay, gameplay_bw, blocks_stitched, special, perimeter_ipad, perimeter_iphone). Run from `source/`.
+  `tools/sliceart.py` has the shared cut-out helpers; `tools/uipreview.py` makes a contact sheet of a group.
+- `app/ui.js` is the piece kit (9-slice, progress-track clipping, state looks, fixed-width numerals). Not in `tools/build.py`
+  yet: `app/ui/` and `fonts/fredoka-latin.woff2` are not shipped until a screen uses them (Batch 2).
+- `tools/uiboard.html` draws every piece in every state with live text: `cd source && python3 -m http.server 8765`, open
+  `http://127.0.0.1:8765/tools/uiboard.html`.
+- Blank plates (`*_blank`) have the lettering removed; the game prints live text on them.

@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>Toy Workshop design-system board</title>
+<!-- Dev page, not shipped: draws every kit piece in every state with live text. Serve source/ over http and open tools/uiboard.html. -->
+<style>
+@font-face{font-family:Toy;font-weight:700;src:url(../app/fonts/baloo-700.woff2)}
+@font-face{font-family:Toy;font-weight:800;src:url(../app/fonts/baloo-800.woff2)}
+@font-face{font-family:Fred;font-weight:500 700;src:url(../app/fonts/fredoka-latin.woff2)}
+body{margin:0;background:#16393f}canvas{display:block}
+</style>
+<canvas id="c" width="1400" height="2150"></canvas>
+<script src="../app/ui.js"></script>
+<script>
+const U = n => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = '../app/ui/' + n + '.webp'; });
+const g = document.getElementById('c').getContext('2d');
+const label = (t, x, y) => { g.fillStyle = '#9fd0c8'; g.font = '700 16px Toy'; g.textAlign = 'left'; g.fillText(t, x, y); };
+(async () => {
+  await document.fonts.load('800 20px Toy'); await document.fonts.load('700 20px Fred');
+  const names = {main: ['play_blank','title_plaque_blank','coin_pill_blank','btn_daily_blank','btn_events_blank','btn_shop_blank','btn_achievements_blank','coin','gift','settings_round','profile_frame','bar_empty','bar_progress','badge_hard'],
+    badges: ['check','ribbon','lock','heart_full','gem','key','trophy_gold','snowflake'], placards: ['normal','hard','super_hard','bonus'],
+    map: ['node_0','node_1','node_2','node_3','node_current','node_locked_round','node_hard','node_crown','node_bonus','cart_robot','station_workshop','station_candy','station_snow','station_harbor','station_observatory','station_steamworks','badge_hard'],
+    robot: ['head_front','head_tilt_l','head_tilt_r','torso','arm_bent','arm_fist','hand_open','fist','leg_a','leg_b','pose_idle','pose_peek','pose_cheer','pose_fist','pose_wave','pose_dance','pose_worried','pose_scared','pose_sad','pose_point','pose_climb','pose_run',...[0,1,2,3,4,5,6,7].map(i=>'key_'+i)],
+    gameplay: ['recessed_floor_tile'], gameplay_bw: ['white_vertical_block_from_yellow','white_l_block_from_yellow','white_horizontal_block_from_red','black_vertical_block_from_yellow','black_l_block_from_yellow','black_horizontal_block_from_red']};
+  const I = {};
+  for (const [grp, list] of Object.entries(names)) for (const n of list) I[n] = await U(grp + '/' + n);
+  g.fillStyle = '#16393f'; g.fillRect(0, 0, 1400, 2150);
+  const text = (t, x, y, px, fill, font) => { g.font = `800 ${px}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fill; g.fillText(t, x, y); };
+  let y = 30;
+  label('1  Font: live text on the blank plates, Baloo (current) vs Fredoka', 24, y); y += 16;
+  for (const [i, [font, nm]] of [["'Toy'", 'Baloo 800'], ["'Fred'", 'Fredoka 700']].entries()) {
+    const x0 = 24 + i * 690, py = y;
+    const w = 330, h = I.play_blank.height * w / I.play_blank.width;
+    workshopUI.nine(g, I.play_blank, [h * 1.1 * I.play_blank.height / h * 0.5, 20, h * 1.1 * I.play_blank.height / h * 0.5, 20].map(v => v * 0.5), x0, py, w, h);
+    g.save(); g.shadowColor = 'rgba(80,30,0,.55)'; g.shadowOffsetY = 3; text('PLAY 11', x0 + w / 2, py + h / 2, h * .5, '#fff1cf', font); g.restore();
+    const pw = 340, ph = I.title_plaque_blank.height * pw / I.title_plaque_blank.width;
+    g.drawImage(I.title_plaque_blank, x0 + 340, py, pw, ph); text('TOY WORKSHOP', x0 + 340 + pw / 2, py + ph / 2, ph * .36, '#f4e3bb', font);
+    const cw = 250, ch = I.coin_pill_blank.height * cw / I.coin_pill_blank.width, cy = py + 90;
+    g.drawImage(I.coin_pill_blank, x0, cy, cw, ch); text('1450', x0 + cw * .66, cy + ch / 2, ch * .5, '#fff1cf', font);
+    g.font = `800 34px ${font}`; g.textAlign = 'left'; g.fillStyle = '#fff1cf'; g.fillText('Level 11   0:35   1:11   0:00', x0 + 280, cy + 30); g.font = `700 14px ${font}`; g.fillStyle = '#9fd0c8'; g.fillText(nm, x0 + 280, cy + 62);
+  }
+  y += 200;
+  label('2  Bottom buttons, every state (live labels; lock/check/ribbon badges from the sheets)', 24, y); y += 14;
+  const B = {badges: I}; const bs = {lock: I.lock, check: I.check, ribbon: I.ribbon};
+  const tiles = [['btn_daily_blank', 'Daily'], ['btn_events_blank', 'Events'], ['btn_shop_blank', 'Shop'], ['btn_achievements_blank', 'Achievements']];
+  const states = ['normal', 'pressed', 'disabled', 'locked', 'completed', 'owned', 'soldout', 'short'];
+  const tw = 120;
+  tiles.forEach(([k, t], r) => states.forEach((s, c) => {
+    const x = 24 + c * 168, yy = y + r * 150, th = I[k].height * tw / I[k].width;
+    const box = workshopUI.look(g, I[k], s, x, yy, tw, th, bs);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowOffsetY = 2; text(t, x + tw / 2, yy + th * .84, t.length > 8 ? 17 : 22, s === 'disabled' || s === 'soldout' || s === 'locked' ? '#9aa9a4' : '#f4e3bb', "'Toy'"); g.restore();
+    if (box) text(box.text, box.x + box.w / 2, box.y + box.h / 2, 13, '#fff', "'Toy'");
+    if (r === 0) { g.font = '700 13px Toy'; g.fillStyle = '#9fd0c8'; g.textAlign = 'center'; g.fillText(s, x + tw / 2, y - 4); }
+  }));
+  y += 4 * 150 + 20;
+  label('3  Plaques (normal, hard, super-hard, bonus) stretched to 3 sizes, and progress tracks empty / 35% / 70% / full', 24, y); y += 14;
+  ['normal', 'hard', 'super_hard', 'bonus'].forEach((k, i) => { const im = I[k], w = 300 + (i % 2) * 40, h = im.height * w / im.width; g.drawImage(im, 24 + i * 345, y, w, h); text('Level ' + (11 + i), 24 + i * 345 + w / 2, y + h * .52, h * .22, '#f4e3bb', "'Toy'"); });
+  y += 170;
+  [0, .35, .7, 1].forEach((f, i) => workshopUI.fill(g, I.bar_empty, I.bar_progress, 24 + i * 345, y, 320, 320 * I.bar_empty.height / I.bar_empty.width, f)); y += 70;
+  label('4  Map nodes: stars + number (never a checkmark), current, locked, hard, super-hard, bonus', 24, y); y += 14;
+  ['node_0', 'node_1', 'node_2', 'node_3', 'node_current', 'node_locked_round', 'node_hard', 'node_crown', 'node_bonus'].forEach((k, i) => {
+    const im = I[k], w = 110, h = im.height * w / im.width, x = 24 + i * 150;
+    g.drawImage(im, x, y, w, h);
+    if (/^node_[0-3]$/.test(k) || k === 'node_current') text(String(11 + i), x + w / 2, y + h * .3, 30, '#6b4a14', "'Toy'");
+    if (k === 'node_hard' || k === 'node_crown') {}
+  });
+  y += 150;
+  label('5  World stations, robot cart (waits in the cart on the map)', 24, y); y += 14;
+  ['station_workshop', 'station_candy', 'station_snow', 'station_harbor', 'station_observatory', 'station_steamworks', 'cart_robot'].forEach((k, i) => { const im = I[k], w = 170, h = im.height * w / im.width; g.drawImage(im, 24 + i * 190, y + 20, w, h); });
+  y += 230;
+  label('6  Robot rig: parts assembled, winding key at 8 angles; poses behind them', 24, y); y += 14;
+  // Peek rig: torso + head + two hands over a placard edge; key rotates on his back.
+  const rig = (x, yy, s, head, keyIdx) => {
+    const t = I.torso, h = I[head], k = I['key_' + keyIdx];
+    g.drawImage(k, x + t.width * s * .72, yy + 60 * s, k.width * s * .6, k.height * s * .6);
+    g.drawImage(t, x, yy + h.height * s * .72, t.width * s * .95, t.height * s * .95);
+    g.drawImage(h, x - 10 * s, yy, h.width * s, h.height * s);
+    g.drawImage(I.fist, x + 20 * s, yy + h.height * s * 1.4, 70 * s, 70 * s * I.fist.height / I.fist.width);
+    g.drawImage(I.hand_open, x + t.width * s * .7, yy + h.height * s * 1.4, 70 * s, 70 * s * I.hand_open.height / I.hand_open.width);
+  };
+  [['head_front', 0], ['head_tilt_l', 2], ['head_tilt_r', 5]].forEach(([hd, k], i) => rig(40 + i * 200, y + 10, .32, hd, k));
+  for (let i = 0; i < 8; i++) { const k = I['key_' + i], s = 60 / Math.max(k.width, k.height); g.drawImage(k, 660 + i * 80, y + 20, k.width * s, k.height * s); }
+  ['pose_idle', 'pose_peek', 'pose_cheer', 'pose_fist', 'pose_wave', 'pose_dance', 'pose_worried', 'pose_scared', 'pose_sad', 'pose_point', 'pose_climb', 'pose_run'].forEach((k, i) => { const im = I[k], s = 150 / im.height; g.drawImage(im, 40 + i * 112, y + 190, im.width * s * .75, im.height * s * .75 + 0); });
+  y += 360;
+  label('7  White and black plastic for the crowded boards, on the floor tile (recoloured from the studded art)', 24, y); y += 14;
+  for (let xx = 0; xx < 1400; xx += 110) for (let yy = y; yy < y + 230; yy += 110) g.drawImage(I.recessed_floor_tile, xx, yy, 110, 110);
+  ['white_vertical_block_from_yellow', 'white_l_block_from_yellow', 'white_horizontal_block_from_red', 'black_vertical_block_from_yellow', 'black_l_block_from_yellow', 'black_horizontal_block_from_red'].forEach((k, i) => { const im = I[k], s = 200 / Math.max(im.width, im.height); g.drawImage(im, 40 + i * 215, y + 15 + (200 - im.height * s) / 2, im.width * s, im.height * s); });
+  document.title = 'done';
+})();
+</script>
