@@ -76,7 +76,7 @@ const workshopMap = (() => {
     const {g, D, now, calm} = env, img = D.images;
     let hurtAt = -1e9;                                         // when a heart was last lost by walking away
     let cam = 0, speed = 0, glide = null, finger = null, movedAt = -1e9, ride = null, burst = null, settled = 0, turned = 0, last = 0, gears = null, view = null, stars = {};
-    const hud = () => { const extra = env.H() - 1536; return {top:extra*.2, play:extra*.88, extra}; };
+    const hud = () => { const extra = env.H() - 1536; return {top:extra*.2, play:extra-245, extra}; };
     // Where the camera's own height sits on screen: low, so the climb ahead is what you see.
     const base = () => { const s = hud(), y0 = s.top+150, y1 = 1262+s.play; return y0 + (y1-y0)*.66; };
     const limit = h => Math.max(0, Math.min(height(LAST)+GAP*.7, h));
@@ -207,11 +207,12 @@ const workshopMap = (() => {
       g.save(); g.translate(x, y); g.scale(k, k);
       D.baked(g, 'under', [-120,-100,240,230], q => { const v = q.createRadialGradient(0, 12, 50, 0, 12, 100); v.addColorStop(0, 'rgba(0,0,0,.75)'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(-120, -100, 240, 230); });
       if (current) { g.save(); g.globalAlpha = calm() ? .85 : .72 + .28*Math.sin(now()/330); D.baked(g, 'halo', [-170,-170,340,340], q => { const v = q.createRadialGradient(0, 0, 60, 0, 0, 168); v.addColorStop(0, 'rgba(255,170,50,.95)'); v.addColorStop(.35, 'rgba(255,140,30,.4)'); v.addColorStop(1, 'rgba(255,120,20,0)'); q.fillStyle = v; q.fillRect(-170, -170, 340, 340); }); g.restore(); }
-      g.drawImage(done ? L.medal(img, worldOf(n)) : img[current ? 'node_now' : 'node_locked'], -110, -110);
-      D.text(g, String(n), 0, current ? -2 : -17, (current ? 76 : 58)*(n > 999 ? .66 : n > 99 ? .8 : 1), done || current ? '#fdf0d4' : '#cfc5b0');
-      if (done) { const won = stars[n] ?? 0; D.baked(g, 'won'+won, [-78,46,156,76], q => { q.fillStyle = 'rgba(3,24,28,.88)'; D.round(q, -72, 57, 144, 54, 27); q.fill(); q.lineWidth = 2.5; q.strokeStyle = '#c99a48'; q.stroke(); workshopStars.row(q, 0, 79, 20, won, 2.05, -.42); }); }
-      // a hard one wears a red ribbon with a flame, and says what it pays
-      if (workshopCampaign.hard(n) && !done) D.baked(g, 'hardone', [-96,38,192,64], q => { q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 10; q.shadowOffsetY = 5; q.fillStyle = '#ffd88a'; D.round(q, -74, 46, 148, 44, 22); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(0, 48, 0, 88); v.addColorStop(0, '#e8492f'); v.addColorStop(1, '#a3170f'); q.fillStyle = v; D.round(q, -70, 50, 140, 36, 18); q.fill(); D.text(q, 'HARD', 0, 69, 27, '#fff3d4'); });
+      // the new node art: a finished one carries its stars (0 to 3) and the number in its window, never a tick; a locked one is a padlock; the one to play is the glowing octagon
+      const hardNow = workshopCampaign.hard(n) && !done, won = stars[n] ?? 0, node = (name, w) => { const i = img['uim_'+name]; return [i, w, w*i.height/i.width]; };
+      if (done) { const [i, w, h] = node('node_'+Math.min(3, won), 230); g.drawImage(i, -w/2, -h/2, w, h); D.text(g, String(n), 0, -h/2+h*.3, (n > 999 ? .62 : n > 99 ? .78 : 1)*58, '#5a3a14'); }
+      else if (current) { const [i, w, h] = node(hardNow ? 'node_hard' : 'node_current', hardNow ? 236 : 262); g.drawImage(i, -w/2, -h/2, w, h); D.text(g, String(n), 0, hardNow ? -h*.1 : -2, (hardNow ? 72 : 84)*(n > 999 ? .66 : n > 99 ? .8 : 1), '#fff3d4'); if (hardNow) D.text(g, 'HARD', 0, h*.26, 26, '#7a3a12'); }
+      else { const [i, w, h] = node('node_locked_round', 200); g.drawImage(i, -w/2, -h/2, w, h); }
+      if (workshopCampaign.hard(n) && !done && !current) D.baked(g, 'hardone', [-96,38,192,64], q => { q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 10; q.shadowOffsetY = 5; q.fillStyle = '#ffd88a'; D.round(q, -74, 46, 148, 44, 22); q.fill(); q.shadowColor = 'transparent'; const v = q.createLinearGradient(0, 48, 0, 88); v.addColorStop(0, '#e8492f'); v.addColorStop(1, '#a3170f'); q.fillStyle = v; D.round(q, -70, 50, 140, 36, 18); q.fill(); D.text(q, 'HARD', 0, 69, 27, '#fff3d4'); });
       // what waits here: a toy for all three stars, a wheel spin at the end of a neighbourhood, a trophy at the end of a world
       const toy = workshopCampaign.squareLevel(n) && !env.marks()['toy-'+n], spin = !done && n%10 === 0; if (toy || spin) { const bob = calm() ? 0 : Math.sin(now()/520+n)*4; g.save(); g.translate(86, -70+bob); g.rotate(.1); g.globalAlpha = done || current ? 1 : .9;
         if (n%WORLD === 0) S.toy(g, 'tr'+String(worldOf(n)).padStart(2, '0'), 4, -22, 128); else if (spin) env.F.fit('wheel', 0, 0, 78); else { workshopStage.card(g, D.images, 66); } g.restore(); }
@@ -387,18 +388,54 @@ const workshopMap = (() => {
         v = q.createLinearGradient(0, 1200+s.play, 0, H); v.addColorStop(0, 'rgba(3,12,14,0)'); v.addColorStop(.4, 'rgba(3,12,14,.6)'); v.addColorStop(1, 'rgba(3,12,14,.9)'); q.fillStyle = v; q.fillRect(0, 1200+s.play, 1024, H); });
     }
     const away = () => { const d = height(env.current()) - cam; return Math.abs(d) > GAP*2.4 ? Math.sign(d) : 0; };
+    // ----- the main page, from the new art (app/ui/main): header, event bar, big Play button and the bottom row -----
+    // Layout in stage units; text is always drawn over the blank pieces, so nothing here is baked into a picture.
+    const PAGE = {head:22, bottom:248, play:{w:800, h:242}, row:{w:218, h:213, gap:18}};
+    const ui = n => img['ui_'+n];
+    // The progress track: the art's two caps and one clear stretch of its middle, so a long bar never stretches a rivet.
+    function trackPiece(w, h) {
+      return D.memo('track'+w+'x'+h, () => {
+        const a = ui('bar_empty'), k = h/a.height, c = D.canvas(w, h), q = c.getContext('2d'), cap = 62;
+        q.drawImage(a, 0, 0, cap, a.height, 0, 0, cap*k, h); q.drawImage(a, a.width-cap, 0, cap, a.height, w-cap*k, 0, cap*k, h);
+        q.save(); q.beginPath(); q.rect(cap*k, 0, w-2*cap*k, h); q.clip(); for (let x = cap*k-1; x < w-cap*k; x += 70*k) q.drawImage(a, 160, 0, 70, a.height, x, 0, 70*k+1, h); q.restore(); return c;
+      });
+    }
+    function rivet(q, x, y, k) { const a = ui('bar_empty'); q.save(); q.beginPath(); q.arc(x, y, 14*k, 0, 7); q.clip(); q.drawImage(a, 261-16, 45-16, 32, 32, x-16*k, y-16*k, 32*k, 32*k); q.restore(); }
+    function eventBar(x, y, w, h, frac, n) {
+      const k = h/88, t = trackPiece(Math.round(w), h); g.drawImage(t, x, y, w, h);
+      const L = x+40*k, R = x+w-40*k, T = y+25*k, B = y+65*k, f = Math.max(0, Math.min(1, frac));
+      if (f > 0) { g.save(); g.beginPath(); D.round(g, L, T, R-L, B-T, (B-T)/2); g.clip(); const e = L+(R-L)*f, v = g.createLinearGradient(0, T, 0, B); v.addColorStop(0, '#ff9a3a'); v.addColorStop(.55, '#f4720f'); v.addColorStop(1, '#c4520a'); g.fillStyle = v; D.round(g, L, T, e-L, B-T, (B-T)/2); g.fill(); g.fillStyle = 'rgba(255,230,170,.35)'; g.fillRect(L, T+3*k, e-L-6*k, 4*k); g.restore(); }
+      for (let i = 1; i <= n; i++) rivet(g, L+(R-L)*i/(n+1), y+45*k, k);
+    }
+    function mainPage(s, current) {
+      const H = env.H(), top = PAGE.head+s.top, hard = workshopCampaign.hard(env.selected()), mid = levelAt(cam);
+      // header: portrait in its ring, the world's plaque, the coins, settings
+      g.save(); g.translate(0, top);
+      shadowed('plaque', 178, 8, 400, 113, q => q.drawImage(ui('title_plaque_blank'), 178, 8, 400, 113)); env.F.fitText(LOOK.world(mid).name, 378, 66, 40, 276);
+      g.fillStyle = '#ffc93d'; g.beginPath(); g.moveTo(360, 100); g.lineTo(396, 100); g.lineTo(378, 114); g.fill();   // tap for every world
+      shadowed('pill', 592, 14, 250, 97, q => q.drawImage(ui('coin_pill_blank'), 592, 14, 250, 97)); D.text(g, String(env.coins()), 748, 64, 36);
+      shadowed('gear', 858, 0, 128, 130, q => q.drawImage(ui('settings_round'), 858, 0, 128, 130));
+      // hearts: a small chip on the ring's corner
+      const left = env.hearts(), beat = left > 0 && !calm() ? .05*Math.max(0, Math.sin(now()/240))*(now()%2400 < 760 ? 1 : 0) : 0, cut = calm() ? 9e3 : now()-hurtAt, shown = cut < 1230 ? left+1 : left, free = env.unlimited(), word = free > 0 ? Math.ceil(free/6e4)+'m' : shown >= 5 ? 'Full' : String(shown);
+      g.save(); { const w = env.apart(); g.translate(w ? 172-w : 118, w ? 322-top : 140); } D.baked(g, 'heartchip', [-70,-30,140,60], q => { q.shadowColor = 'rgba(0,0,0,.55)'; q.shadowBlur = 10; q.shadowOffsetY = 4; q.fillStyle = '#d6a43c'; D.round(q, -66, -26, 132, 52, 26); q.fill(); q.shadowColor = 'transparent'; q.fillStyle = '#0a3a3c'; D.round(q, -61, -21, 122, 42, 21); q.fill(); });
+      workshopHearts.heart(g, img, -34, 0, 36*(1+beat), shown < 1); g.font = '800 28px '+D.FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fbefd2'; g.fillText(word, -10, 2); if (cut < 2600) workshopHearts.broken(g, img, -34, 0, 52, cut); g.restore();
+      g.restore();
+      // the event bar, only while a train event is on
+      const train = env.save().train(); if (train) { g.save(); g.translate(0, top+172); eventBar(40, 0, 880, 84, train.wins/train.of, 4); g.save(); g.translate(940, 44); g.rotate(-.12); g.drawImage(ui('gift'), -50, -48, 100, 96); g.restore(); g.restore(); }
+      // the bottom row, on a darker floor so the map's own props never show through
+      { const v = g.createLinearGradient(0, H-PAGE.bottom-40, 0, H-PAGE.bottom+30); v.addColorStop(0, 'rgba(8,20,22,0)'); v.addColorStop(1, 'rgba(8,20,22,.9)'); g.fillStyle = v; g.fillRect(-env.side(), H-PAGE.bottom-40, 1024+2*env.side(), PAGE.bottom+40); }
+      const r = PAGE.row, x1 = (1024-(4*r.w+3*r.gap))/2, y = H-PAGE.bottom;
+      for (const [i, [id, word]] of [['btn_daily_blank', 'Daily'], ['btn_events_blank', 'Events'], ['btn_shop_blank', 'Shop'], ['btn_achievements_blank', 'Achievements']].entries()) { const x = x1+i*(r.w+r.gap); shadowed('row'+id, x, y, r.w, r.h, q => q.drawImage(ui(id), x, y, r.w, r.h)); env.F.fitText(word, x+r.w/2, y+r.h*.83, 32, r.w-34); }
+      // Play
+      const p = PAGE.play, py = H-PAGE.bottom-p.h-34;
+      shadowed('play', (1024-p.w)/2, py, p.w, p.h, q => q.drawImage(ui('play_blank'), (1024-p.w)/2, py, p.w, p.h));
+      const say = 'PLAY '+env.selected(); g.font = `800 ${hard ? 78 : 88}px ${D.FONT}`; const tw = g.measureText(say).width, bw = hard ? 190 : 0, x0 = 512-(tw+(hard ? bw+24 : 0))/2;
+      env.F.fitText(say, x0+tw/2, py+p.h/2+4, hard ? 78 : 88, 560); if (hard) g.drawImage(img.uim_badge_hard, x0+tw+24, py+p.h/2-38, bw, bw*154/421);
+    }
     function controls(s, current) {
-      g.save(); g.translate(0, s.top); shadowed('title', 290, 6, 432, 134, q => q.drawImage(img.map_title, 290, 6)); shadowed('coin', 744, 28, 166, 72, q => q.drawImage(img.map_coin, 744, 28)); g.drawImage(img.map_gear, 916, 18);
-      D.text(g, String(env.coins()), 848, 63, 30); env.F.fitText(district(levelAt(cam)).name, 494, 110, 27, 196); g.fillStyle = '#ffc93d'; g.beginPath(); g.moveTo(616, 104); g.lineTo(634, 104); g.lineTo(625, 116); g.fill(); g.restore();   // the arrow: tap for every world
-      // hearts, on a pill of their own under the coins
-      // the very pill the coins sit in, with a clean stretch of it laid over the coin
-      g.save(); g.translate(0, s.top); D.baked(g, 'heartpill', [744,101,166,72], q => { q.drawImage(img.map_coin, 744, 101); const k = img.map_coin.width/166; q.drawImage(img.map_coin, 82*k, 12*k, 46*k, 48*k, 762, 113, 46, 48); });
-      const left = env.hearts(), beat = left > 0 && !calm() ? .05*Math.max(0, Math.sin(now()/240))*(now()%2400 < 760 ? 1 : 0) : 0; const cut = calm() ? 9e3 : now()-hurtAt, shown = cut < 1230 ? left+1 : left; // the heart and the word together in the middle of the pill, the word by the ink of its letters, which phones place differently
-      const free = env.unlimited(), word = free > 0 ? Math.ceil(free/6e4)+'m' : shown >= 5 ? 'Full' : String(shown); g.font = '800 30px '+D.FONT; g.textBaseline = 'alphabetic'; const ink = g.measureText(word), from = 827-(42+9+ink.width)/2, hx = from+21;
-      workshopHearts.heart(g, img, hx, 137, 42*(1+beat), shown < 1); g.textAlign = 'left'; const base = 137+(ink.actualBoundingBoxAscent-ink.actualBoundingBoxDescent)/2; g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(word, from+51, base+2); g.fillStyle = '#fbefd2'; g.fillText(word, from+51, base); if (cut < 2600) workshopHearts.broken(g, img, hx, 137, 62, cut); g.restore();
+      mainPage(s, current);
       const dir = away(); if (dir && !ride) { g.save(); g.translate(512, 1226+s.play); D.baked(g, 'recall', [-150,-44,300,88], q => { q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 16; q.shadowOffsetY = 8; q.fillStyle = '#a56d22'; D.round(q, -126, -30, 252, 60, 30); q.fill(); q.shadowColor = 'transparent'; q.fillStyle = '#0a3a3c'; D.round(q, -122, -26, 244, 52, 26); q.fill(); });
         D.text(g, 'Back to ' + current, 14, 1, 28); g.fillStyle = '#ffc93d'; g.beginPath(); g.moveTo(-100, dir*8); g.lineTo(-78, dir*8); g.lineTo(-89, -dir*9); g.fill(); g.restore(); }
-      g.save(); g.translate(0, s.play); shadowed('play', 130, 1256, 762, 230, q => q.drawImage(img.map_play, 130, 1256)); const hard = workshopCampaign.hard(env.selected()); env.F.fitText('Play Level ' + env.selected(), 512, hard ? 1348 : 1366, hard ? 68 : 76, 600); if (hard) env.F.fitText('Hard level. Pays double!', 512, 1406, 32, 560, '#ffe9a8'); g.restore();
     }
 
     // ----- scrolling -----

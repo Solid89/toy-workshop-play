@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP, DIST = ROOT / "app", ROOT / "dist"
 SCRIPTS = ["geometry.js", "session.js", "saves.js", *(f"app/{n}.js" for n in (
     "route files levels events deeds campaign sound draw look mech fittings robot stars hearts glide gears worlds sheets ui avatar stage land map arcade unpack toyplay bookcase love letters calendar portrait shop store party gates jar guide backup settings frost game main").split())]
-FOLDERS = {"art": "*.webp", "audio": "*.mp3", "toys": "*.webp", "avatar": "*.webp", "scenes": "*.webp", "cars": "*.webp", "ui/blocks": "*.webp"}
+FOLDERS = {"art": "*.webp", "audio": "*.mp3", "toys": "*.webp", "avatar": "*.webp", "scenes": "*.webp", "cars": "*.webp", "ui/blocks": "*.webp", "ui/main": "*.webp", "ui/map": "*.webp"}
 
 
 def uri(path, mime):
@@ -31,6 +31,8 @@ def game_html():
     # small pictures travel inside the page; the others lie beside it, so an update of the program does not bring them all again
     art = {p.stem: uri(p, "image/webp") if tiny(p) else f"art/{p.name}" for p in sorted((APP / "art").glob("*.webp"))}
     art.update({f"blk_{p.stem}": f"ui/blocks/{p.name}" for p in sorted((APP / "ui/blocks").glob("*.webp"))})   # the studded brick art, one file per shape and colour
+    art.update({f"ui_{p.stem}": f"ui/main/{p.name}" for p in sorted((APP / "ui/main").glob("*.webp"))})   # the main page pieces
+    art.update({f"uim_{p.stem}": f"ui/map/{p.name}" for p in sorted((APP / "ui/map").glob("*.webp"))})   # the map pieces
     fonts = "".join(f"@font-face{{font-family:Toy;font-weight:{w};src:url({uri(APP / f'fonts/baloo-{w}.woff2', 'font/woff2')})}}" for w in (700, 800))
     lit = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
     table = lambda name: lit(json.loads((APP / name).read_text(encoding="utf-8")))

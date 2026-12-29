@@ -9,11 +9,12 @@ const workshopArcade = (() => {
     // ----- icons on the map -----
     // Left: her portrait (portrait.js), love, a wheel only while she has a spin to use, and the gift until it is opened. Right: what is on, the toy hunt, the bookcase.
     const ICONS = () => {
-      const s = save().peek(), y = extra()*.2+(extra() > 200 ? 330 : 300), events = save().running(), event = events[0], toys = save().waiting().toys.length, left = save().family() ? [{id:'love', label:'Love notes: win back hearts', ready:s.hearts < 1}] : [], right = [];
+      const s = save().peek(), y = extra()*.2+(extra() > 200 ? 410 : 380), events = save().running(), event = events[0], toys = save().waiting().toys.length, left = save().family() ? [{id:'love', label:'Love notes: win back hearts', ready:s.hearts < 1}] : [], right = [];
       if (save().spins()) left.push({id:'wheel', label:'Prize wheel', n:save().spins(), hot:true}); const month = save().month(); left.push({id:'gift', label:'Calendar, '+month.visits+' visits this month', hot:month.ready, n:month.ready ? 1 : 0});
-      const dare = save().dares(), done = dare.list.map(q => q.done >= q.goal), met = done.filter(Boolean).length; left.push({id:'dare', label:'Daily challenges, '+met+' of 3 done', met, ticks:done, ready:dare.ready}); left.push({id:'store', label:'Workshop store'});
-      const train = save().train(); if (train) right.push({id:'train', label:train.name+', '+train.wins+' of '+train.of+' wins', part:train.wins/train.of, ready:train.ready}); if (event || retired) right.push({id:'event', label:events.map(e => e.name).join(' and ') || retired.e.name, events}); right.push({id:'hunt', label:'Toy hunt', n:s.hunt.plays, ready:save().chestReady(), stamps:s.stamps}, {id:'shelf', label:'Bookcase', n:toys, hot:toys > 0}); const day = save().puzzle(); if (day) right.push({id:'daily', label:day.done ? 'Daily puzzle, solved' : 'Daily puzzle', done:day.done, ready:!day.done});
-      left.forEach((c, i) => { c.x = 94; c.y = y+(extra() > 200 ? 150 : 110)+i*(left.length > 4 ? 174 : 206); }); right.forEach((c, i) => { c.x = 930; c.y = y+i*(right.length > 4 ? 174 : 206); }); const out = env.apart(), all = [...left, ...right];
+      const dare = save().dares(), done = dare.list.map(q => q.done >= q.goal), met = done.filter(Boolean).length; left.push({id:'dare', label:'Daily challenges, '+met+' of 3 done', met, ticks:done, ready:dare.ready, low:true}); left.push({id:'store', label:'Workshop store', low:true});
+      const train = save().train(); if (train) right.push({id:'train', label:train.name+', '+train.wins+' of '+train.of+' wins', part:train.wins/train.of, ready:train.ready, low:true}); if (event || retired) right.push({id:'event', label:events.map(e => e.name).join(' and ') || retired.e.name, events, low:true}); right.push({id:'hunt', label:'Toy hunt', n:s.hunt.plays, ready:save().chestReady(), stamps:s.stamps}, {id:'shelf', label:'Bookcase', n:toys, hot:toys > 0}); const day = save().puzzle(); if (day) right.push({id:'daily', label:day.done ? 'Daily puzzle, solved' : 'Daily puzzle', done:day.done, ready:!day.done});
+      const hidden = [...left, ...right].filter(c => c.low); for (const side of [left, right]) for (let i = side.length-1; i >= 0; i--) if (side[i].low) side.splice(i, 1);   // Daily, Events, Shop and the train are the main page's own buttons now; they stay in the list, undrawn
+      left.forEach((c, i) => { c.x = 94; c.y = y+i*(left.length > 4 ? 174 : 206); }); right.forEach((c, i) => { c.x = 930; c.y = y+i*(right.length > 4 ? 174 : 206); }); const out = env.apart(), all = [...left, ...right, ...hidden];
       if (out) { left.forEach((c, i) => { c.x = 94-out; c.y = (left.length > 4 ? 330 : 460)+i*(left.length > 4 ? 225 : 270); }); right.forEach((c, i) => { c.x = 930+out; c.y = 300+i*(right.length > 4 ? 225 : 270); }); } for (const c of all) c.k = out ? 1.3 : 1; return all;   // a wide screen: out beside the track, and larger
     };
     // Everything that is on lies fanned out like a hand of cards: what ends first on top, the rest peeking out behind it. `retired` is the card
@@ -30,9 +31,10 @@ const workshopArcade = (() => {
       box(-52, 38, 104, 15, 7, '#06282a'); if (part > 0) box(-49, 41, 98*Math.min(1, part), 9, 4, '#ffc93d');
     }
     function drawIcons() {
+      if (retired && now()-retired.t0 >= LEAVE) { retired = null; refresh(); }   // the event card is the main page's Events button now, so nothing else lets go of it
       const t = now(), list = ICONS(), bump = {}; for (const q of guests) if (t > q.t0+820 && t < q.t0+1150) bump[HOME[q.p.kind]] = Math.sin((t-q.t0-820)/330*Math.PI);
       for (const [i, c] of list.entries()) {
-        const live = c.hot || c.ready || c.n > 0, beat = calm() || !live ? 0 : Math.max(0, Math.sin(((t+i*900)%3600)/3600*TAU*3))*((t+i*900)%3600 < 1200 ? 1 : 0); g.save(); g.translate(c.x, c.y); const up = c.k*(1+.22*(bump[c.id] ?? 0)); g.scale(up, up);
+        if (c.low) continue; const live = c.hot || c.ready || c.n > 0, beat = calm() || !live ? 0 : Math.max(0, Math.sin(((t+i*900)%3600)/3600*TAU*3))*((t+i*900)%3600 < 1200 ? 1 : 0); g.save(); g.translate(c.x, c.y); const up = c.k*(1+.22*(bump[c.id] ?? 0)); g.scale(up, up);
         if (c.hot && !calm()) rays(0, 0, 150, .5); shadowed('tray', [-82,-82,164,164], q => q.drawImage(img.tile, -82, -82, 164, 164), 12, 7);
         if (c.id === 'event') groove(c.events);
         g.save(); g.translate(0, -4-beat*7); g.rotate(beat*.07*Math.sin(t/45));
@@ -153,7 +155,8 @@ const workshopArcade = (() => {
         else { const a = spot(i, n), b = retired ? spot(i-1, n-1) : a, [x, y, turn, z] = a.map((v, k) => v+(b[k]-v)*up); g.translate(x, y); g.rotate(turn); g.scale(z, z); eventCard(e); } g.restore(); }
     }
     function stamp(x, y, r, on) { if (on) workshopStars.star(g, x, y, r*1.05); else { g.save(); g.fillStyle = 'rgba(3,24,28,.85)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,214,130,.65)'; g.setLineDash([5, 4]); g.stroke(); g.restore(); } }
-    const placeIcons = () => { for (const c of ICONS()) button(c.label + (c.n ? ', ' + c.n : '') + (c.events?.[0] && !retired ? ', ' + workshopEvents.short(Math.min(...c.events.map(e => e.end))-Date.now()) + ' left' : ''), c.x-90*c.k, c.y-90*c.k, 180*c.k, 196*c.k, () => { sfx('open'); c.id === 'daily' ? env.daily() : c.id === 'train' ? env.store.train() : c.id === 'dare' ? showDares() : c.id === 'gift' ? env.store.calendar() : c.id === 'store' ? env.store.store() : go(c.id); }); };
+    const labelOf = c => c.label + (c.n ? ', ' + c.n : '') + (c.events?.[0] && !retired ? ', ' + workshopEvents.short(Math.min(...c.events.map(e => e.end))-Date.now()) + ' left' : '');
+    const placeIcons = () => { for (const c of ICONS()) if (!c.low) button(labelOf(c), c.x-90*c.k, c.y-90*c.k, 180*c.k, 196*c.k, () => { sfx('open'); c.id === 'daily' ? env.daily() : c.id === 'train' ? env.store.train() : c.id === 'dare' ? showDares() : c.id === 'gift' ? env.store.calendar() : c.id === 'store' ? env.store.store() : go(c.id); }); };
 
     // ----- daily gift: the map stays behind it -----
     let gift = {};
@@ -291,7 +294,7 @@ const workshopArcade = (() => {
       if (shut(c.over) && c.far > 14 && c.path.length) { hold = c; start(c.over, c.path); hold = null; } else if (quarter) quarter.back = true;      // laid down on a square, or let go beside the board
     }
     function draw() { if (name === 'gift') drawGift(); else if (name === 'wheel') drawWheel(); else drawHunt(); if (chest) drawChest(); }
-    return {enter, place, draw, drawIcons, placeIcons, fly, retire, icons:ICONS, down, move, up, get state() { return {name, spinning:Boolean(spin), faces, scratching:scratch?.i ?? null, off:scratch ? scratch.done.size/GRID/GRID : null, quarter:quarter && {k:quarter.k, x:quarter.x, y:quarter.y}, pile:name === 'hunt' ? pile() : null, stack:[spot(pile()-1, pile()), PY()], flying:flying.length, chest:Boolean(chest), guests:guests.length, retired:retired?.e.id ?? null}; }, cell:cellXY, S:Z};
+    return {enter, place, draw, drawIcons, placeIcons, showDares, labelOf, fly, retire, icons:ICONS, down, move, up, get state() { return {name, spinning:Boolean(spin), faces, scratching:scratch?.i ?? null, off:scratch ? scratch.done.size/GRID/GRID : null, quarter:quarter && {k:quarter.k, x:quarter.x, y:quarter.y}, pile:name === 'hunt' ? pile() : null, stack:[spot(pile()-1, pile()), PY()], flying:flying.length, chest:Boolean(chest), guests:guests.length, retired:retired?.e.id ?? null}; }, cell:cellXY, S:Z};
   }
   return {create};
 })();

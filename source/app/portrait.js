@@ -8,9 +8,16 @@ const workshopPortrait = (() => {
     const look = () => save().look(), extra = () => F.extra();
 
     // ----- on the map -----
-    const SPOT = () => env.apart() ? [122-env.apart(), 180, 200] : [122, 150+extra()*.2, 150];   // further out and larger where there is room beside the track
-    function badge() { const [x, y, w] = SPOT(), l = look(), t = now(), fresh = save().waiting().items.length; g.save(); A.draw(g, l, x, y, w, {now:t, calm:calm(), mood:t-cheer < 1600 ? 1 : .45, cache:'map'}); if (fresh) D.badge(g, x+w*.56, y-w*.62, fresh); g.restore(); }
-    const placeBadge = () => { const [x, y, w] = SPOT(), h = w*A.ratio; button('Your portrait: dress up' + (save().waiting().items.length ? ', ' + save().waiting().items.length + ' new' : ''), x-w/2-14, y-h/2-14, w+28, h+28, () => { sfx('curtain'); go('portrait'); }); };
+    const SPOT = () => env.apart() ? [140-env.apart(), 200, 200] : [90, 89+extra()*.2, 132];   // the ring's middle and width; further out and larger where there is room beside the track
+    // The ring from the new art with her picture inside it (its own frame left off): a mint disc covers the sample face, her portrait fills the opening.
+    function badge() {
+      const [x, y, w] = SPOT(), l = look(), t = now(), fresh = save().waiting().items.length, ring = D.images.ui_profile_frame, h = w*ring.height/ring.width, r = w*.435;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.drawImage(ring, x-w/2, y-h/2, w, h); g.restore();
+      g.save(); g.beginPath(); g.arc(x, y+h*.0, r, 0, 7); g.clip(); g.fillStyle = '#bfdcd0'; g.fillRect(x-r, y-r, 2*r, 2*r);
+      const pw = 2.15*r/A.ratio; A.draw(g, l, x, y+r*.04, pw, {now:t, calm:calm(), mood:t-cheer < 1600 ? 1 : .45, frame:false, cache:'ring'}); g.restore();
+      if (fresh) D.badge(g, x+w*.38, y-w*.38, fresh);
+    }
+    const placeBadge = () => { const [x, y, w] = SPOT(); button('Your portrait: dress up' + (save().waiting().items.length ? ', ' + save().waiting().items.length + ' new' : ''), x-w/2, y-w/2, w, w*1.02, () => { sfx('curtain'); go('portrait'); }); };
 
     // ----- the dressing room -----
     const W = 372, PH = W*A.ratio, PY = () => extra()*.2+168+PH/2, GRID = () => PY()+PH/2+64+156, COLS = 4, CELL = 236, top = () => GRID()+86, view = () => H()-top();

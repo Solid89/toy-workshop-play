@@ -97,8 +97,12 @@ function placeMap() {
   if (party.busy) return party.place(); const s = map.hud(), here = save.current(); road = document.createElement('div'); road.id = 'road'; hits.append(road); laid = new Map(); pave();
   if (!map.riding) { const [x, , flip] = map.home(here), b = button('The robot', x-78, -map.height(here)-128, 156, 196, chat); b.dataset.flip = flip; road.append(b); }
   road.recall = button('Back to level ' + here, 372, 1186+s.play, 280, 76, () => { sfx('tap'); map.goTo(save.current(), 900); });
-  button('Every world', 290, 6+s.top, 432, 134, () => { sfx('open'); go('atlas'); }); button('Settings', 915, 18+s.top, 92, 92, () => { sfx('open'); go('settings', 'map'); }); button('Hearts: ' + stock().hearts + ' of ' + C.HEARTS, 744, 98+s.top, 166, 80, () => { sfx('open'); save.family() ? go('love') : store.store(); });
-  button('Coins: ' + stock().coins + '. Outfit shop', 744, 20+s.top, 166, 76, () => { sfx('open'); go('shop', 'map'); }); button('Play level ' + selected + (C.hard(selected) ? ', a hard one' : ''), 150, 1268+s.play, 724, 200, () => play(selected)); if (!map.moving) { portrait.placeBadge(); arcade.placeIcons(); }
+  const top = 22+s.top, H = env.H(), row = {w:218, h:213, gap:18}, x1 = (1024-(4*row.w+3*row.gap))/2, py = H-248-242-34;
+  button('Every world', 178, top+8, 400, 113, () => { sfx('open'); go('atlas'); }); button('Settings', 858, top, 128, 130, () => { sfx('open'); go('settings', 'map'); }); button('Hearts: ' + stock().hearts + ' of ' + C.HEARTS, env.apart() ? 172-env.apart()-76 : 66, env.apart() ? 322-40 : top+98, 152, 80, () => { sfx('open'); save.family() ? go('love') : store.store(); });
+  button('Coins: ' + stock().coins + '. Outfit shop', 592, top+14, 250, 97, () => { sfx('open'); go('shop', 'map'); }); button('Play level ' + selected + (C.hard(selected) ? ', a hard one' : ''), 112, py, 800, 242, () => play(selected));
+  const icon = id => arcade.icons().find(c => c.id === id), say2 = c => c ? arcade.labelOf(c) : '', train = save.train(); if (train) button(say2(icon('train')), 40, top+170, 940, 90, () => { sfx('open'); store.train(); });
+  [[say2(icon('dare')) || 'Daily challenges', () => arcade.showDares()], [say2(icon('event')) || 'Events', () => icon('event') ? go('event') : say('No event is on right now')], ['Workshop store', () => store.store()], ['Achievements, coming soon', () => say('Achievements are coming soon')]].forEach(([label, act], i) => button(label, x1+i*(row.w+row.gap), H-248, row.w, row.h, () => { sfx('open'); act(); }));
+  if (!map.moving) { portrait.placeBadge(); arcade.placeIcons(); }
 }
 // Only the medals near the screen have a button; more are laid as the track goes by.
 function pave() {

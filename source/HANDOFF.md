@@ -196,3 +196,10 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
   new files with the same names in that folder (regenerate with `tools/studs.py` or overwrite by hand), rebuild and test.** Bricks with an
   emblem (arrows, signs, shells, screws, drivers) use the same art with the studs smoothed out under the emblem (`plain()`); a shape or
   colour without a file falls back to the old code-drawn brick. The art is ~93 px per cell, so it is slightly soft on 3x screens.
+- Assembly Batch 3 (main page): `map.js` `mainPage()` draws the header (portrait ring, world plaque, coin pill, settings), the train-event
+  progress bar (only on a train day; `trackPiece`/`eventBar` build it from the art's caps and a clear stretch of its middle so rivets never
+  stretch), the big PLAY button with a HARD tag, and the bottom row Daily / Events / Shop / Achievements. Pieces load as `ui_<name>`
+  (app/ui/main) and `uim_<name>` (app/ui/map). Hit boxes are in `main.js` `placeMap()` and must match the drawing. Daily, Events, Shop
+  and the train are no longer side icons (`low:true` in `arcade.js` keeps them in `icons()`, undrawn). Nodes: finished = `node_0..3` (stars
+  built in, number in the window, no tick), locked = padlock only, current = glowing octagon (`node_hard` when hard). The Achievements
+  button only says "coming soon" until that screen exists.

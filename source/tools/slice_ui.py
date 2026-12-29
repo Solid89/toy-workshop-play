@@ -143,6 +143,13 @@ def grid_cut(folder, prefix, rows, per_row, gap=3):
         sys.exit(f"{prefix}: row counts {[len(r) for r in bands]}, expected {per_row} each")
     return [[crop_tight(rg, b) for b in sorted(r, key=lambda b: b[0])] for r in bands]
 
+def orange_glow(img):
+    """Pale pixels in the outer 14 px of a piece (its glow, cut from a light page) become a soft orange, so no state looks whitish."""
+    a = np.asarray(img.convert("RGBA")).copy(); inner = np.asarray(Image.fromarray(((a[..., 3] > 128) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(29))) > 0
+    pale = (a[..., 3] > 0) & ~inner & (a[..., 2] > 100)
+    a[..., 0][pale], a[..., 1][pale], a[..., 2][pale] = 255, 150, 40; a[..., 3][pale] = (a[..., 3][pale] * .55).astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
 def main():
     count = 0
     def put(group, pieces_):
@@ -208,6 +215,8 @@ def main():
     for name in ("btn_daily", "btn_events", "btn_shop", "btn_achievements"):
         im = Image.open(OUT / "main" / f"{name}.webp").convert("RGBA")
         save(blank(im, (.02, .73, .98, .96)), "main", f"{name}_blank"); count += 1
+    # the glowing "play this one" octagon: its soft outer glow was cut out pale; make it orange (no whitish wash anywhere)
+    save(orange_glow(Image.open(OUT / "map" / "node_current.webp")), "map", "node_current")
     print(f"{count} pieces written to {OUT.relative_to(ROOT)}")
 
 if __name__ == "__main__":
