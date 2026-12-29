@@ -191,3 +191,8 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
   sheet) is stretched over the whole phone screen with `workshopUI.nine` in `game.js` `draw()`; the corner gears that used to turn
   on the gameplay screen are gone on phones (kept on wide/iPad screens). `ui` is now in `tools/build.py`'s script list.
   `tests/browser/features.js - blocks` can fail under load (intro pictures are timed); run it alone to confirm.
+- Blocks now draw from the studded art (Batch 2b): `draw.js` `artBlock()` reads the shape from the cells and uses
+  `app/ui/blocks/<colour>_<shape>.webp` (loaded as `blk_<colour>_<shape>`; `tools/build.py` ships the folder). **To replace the art, drop
+  new files with the same names in that folder (regenerate with `tools/studs.py` or overwrite by hand), rebuild and test.** Bricks with an
+  emblem (arrows, signs, shells, screws, drivers) use the same art with the studs smoothed out under the emblem (`plain()`); a shape or
+  colour without a file falls back to the old code-drawn brick. The art is ~93 px per cell, so it is slightly soft on 3x screens.

@@ -63,7 +63,31 @@ const workshopDraw = (() => {
   }
   // Glossy raised block: shadow, side wall, lit top face, rim light and four studs per cell.
   // `bare`: areas [x0,y0,x1,y1] in cells that are moulded without studs, to carry an emblem.
+  // The studded brick art: one picture per shape and colour (app/ui/blocks/<colour>_<shape>.webp, loaded as `blk_<colour>_<shape>`), so a
+  // replacement is a file swap. The shape is read from the cells; `null` means there is no art, and the brick is drawn in code instead.
+  const BRICKS={'0,0':'o','0,0;1,0':'h2','0,0;0,1':'v2','0,0;1,0;2,0':'h3','0,0;0,1;0,2':'v3','0,0;1,0;0,1;1,1':'q','0,0;0,1;1,1':'a','1,0;0,1;1,1':'b','0,0;1,0;0,1':'c','0,0;1,0;1,1':'d'};
+  function brickShape(cells){const x0=Math.min(...cells.map(c=>c[0])),y0=Math.min(...cells.map(c=>c[1]));return BRICKS[cells.map(c=>[c[0]-x0,c[1]-y0]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]).map(c=>c.join(',')).join(';')]??null;}
+  // Without studs under an emblem: the art there is smoothed over (shrunk and enlarged) in the colour of the plastic.
+  function plain(c,rects,s,inset){
+    const q=c.getContext('2d'),d=q.getImageData(0,0,c.width,c.height).data;let r=0,g2=0,b=0,n=0;for(let i=0;i<d.length;i+=16)if(d[i+3]>250){r+=d[i];g2+=d[i+1];b+=d[i+2];n++;}
+    const base=n?`rgb(${r/n|0},${g2/n|0},${b/n|0})`:'#888';
+    for(const [x0,y0,x1,y1] of rects){const rx=Math.max(0,Math.floor(x0*s-inset)),ry=Math.max(0,Math.floor(y0*s-inset)),rw=Math.min(c.width,Math.ceil(x1*s-inset))-rx,rh=Math.min(c.height,Math.ceil(y1*s-inset))-ry;if(rw<2||rh<2)continue;
+      const k=Math.max(2,Math.round(s*.2)),sm=canvas(Math.ceil(rw/k),Math.ceil(rh/k)),z=sm.getContext('2d'),big=canvas(rw,rh),y=big.getContext('2d');
+      y.fillStyle=base;y.fillRect(0,0,rw,rh);y.drawImage(c,rx,ry,rw,rh,0,0,rw,rh);z.imageSmoothingQuality='high';z.drawImage(big,0,0,sm.width,sm.height);y.imageSmoothingQuality='high';y.drawImage(sm,0,0,rw,rh);
+      q.save();q.globalCompositeOperation='source-atop';q.drawImage(big,rx,ry);q.restore();}
+  }
+  function artBlock(cells,color,s,bare){
+    const shape=brickShape(cells),img=shape&&images['blk_'+color+'_'+shape];if(!img)return null;
+    return memo('B'+color+s+cells.join(';')+'|'+bare.join(';'),()=>{
+      const w=(Math.max(...cells.map(c=>c[0]))+1)*s,h=(Math.max(...cells.map(c=>c[1]))+1)*s,M=16,W=w+2*M,H=h+2*M,c=canvas(W,H),g=c.getContext('2d'),inset=s*.035;
+      const art=canvas(w-2*inset,h-2*inset),a=art.getContext('2d');a.imageSmoothingQuality='high';a.drawImage(img,0,0,art.width,art.height);
+      if(bare.length)plain(art,bare,s,inset);
+      g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=s*.1;g.shadowOffsetY=s*.09;g.drawImage(art,M+inset,M+inset);g.restore();g.drawImage(art,M+inset,M+inset);
+      return {c,M};
+    });
+  }
   function block(cells,color,s,bare=[]){
+    const art=artBlock(cells,color,s,bare);if(art)return art;
     return memo('b'+color+s+cells.join(';')+'|'+bare.join(';'),()=>{
       const p=PAINT[color]??color,w=(Math.max(...cells.map(c=>c[0]))+1)*s,h=(Math.max(...cells.map(c=>c[1]))+1)*s,M=16;
       const W=w+2*M,H=h+2*M,c=canvas(W,H),g=c.getContext('2d'),inset=s*.035,rad=s*.19,depth=s*.085;
