@@ -9,7 +9,7 @@ to match the colour of each native brick in the art (blue, green, yellow, purple
 import colorsys, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 G = ROOT / "app/ui/gameplay"
@@ -61,6 +61,23 @@ def resize_studs(img, axis, k):
     if axis == 0: out = out.transpose(1, 0, 2)
     return Image.fromarray(np.ascontiguousarray(out), "RGBA")
 
+def clean(img, shadow_lift=False):
+    """Edge clean-up: the art's outer 2 px carry a pale (pink after tinting) fringe on top edges and a dark rim below, so the
+    outline is pulled in by 2 px and softened. `shadow_lift` brightens the red L's heavy notch shadow."""
+    a = np.asarray(img).astype(np.float32); al = Image.fromarray((a[..., 3] > 128).astype(np.uint8) * 255)
+    inner = al.filter(ImageFilter.MinFilter(5)); soft = inner.filter(ImageFilter.GaussianBlur(.7))
+    if shadow_lift:
+        hole = Image.fromarray((a[..., 3] < 128).astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(14))
+        k = np.clip(np.asarray(hole).astype(np.float32) / 255 * 2.4, 0, 1)[..., None]
+        a[..., :3] = np.clip(a[..., :3] * (1 + .7 * k), 0, 255)
+    if shadow_lift:   # the red L's bevel has a white rim on its top and left: pale pixels near the outline become plain plastic
+        ring = (np.asarray(al.filter(ImageFilter.MinFilter(13))) == 0) & (a[..., 3] > 0)
+        hsv = np.asarray(Image.fromarray(a[..., :3].astype(np.uint8)).convert("HSV")).astype(np.float32) / 255
+        pale = ring & (hsv[..., 1] < .55)
+        a[..., :3] = np.where(pale[..., None], np.array([226, 66, 70], np.float32) * (.82 + .3 * hsv[..., 2:3]), a[..., :3])
+    a[..., 3] = np.asarray(soft)
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+
 def paint_out_cane(candy, plain):
     """The candy L's cane sits on its top-left studs: copy those studs from the plain yellow L (same corner)."""
     c = candy.copy(); c.paste(plain.crop((6, 6, 80, 98)), (6, 6)); return c
@@ -99,6 +116,7 @@ def main():
     cl = paint_out_cane(yel_cl, yel_l)
     red_rgb, yel_rgb = median_rgb(red_h2), median_rgb(load("yellow_vertical_block"))
     masters["c"] = tint(cl, yel_rgb, red_rgb); masters["d"] = ImageOps.mirror(masters["c"])
+    masters = {k: clean(v, shadow_lift=k in ("a", "b")) for k, v in masters.items()}
     natives = {"red": red_h2, "blue": load("blue_vertical_block"), "green": load("green_horizontal_block"),
                "yellow": load("yellow_vertical_block"), "purple": load("purple_candy_block")}
     targets = {k: median_rgb(v) for k, v in natives.items()}
