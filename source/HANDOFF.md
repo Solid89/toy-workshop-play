@@ -264,3 +264,8 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 ## Plus brick art (Dec 30)
 - `make_blocks.py` now also builds the plus `x` (3x3 cross, 20 studs): red, yellow, blue, green, purple from the red single (arms get the single's own edge on the sides that face a cleared corner), wood and rainbow from Kelly's sheets (stretched ~3% to 309x309). Faint tone patches at the inner corners of the solid ones.
 - No level uses the plus yet. Rule found: a piece leaves through a gate only if its whole cross-section fits the gate span, so a plus (3 wide) needs a span-3 gate (579 of the 4,671 campaign gates are span 3); a span-2 gate makes the level unsolvable (checked with the solver). Test level (red plus, 7x7) solves in 5 drags, proven.
+
+## Plus blocks earlier (Dec 30)
+- Seven early levels now carry a plus: 41 (first, "New block shape: the cross!"), 52, 58, 68, 74, 84, 95. Before this the first plus was level 102. Same level numbers and ids, so saves and stars are untouched.
+- Made with `node tools/enrich.cjs plus 41 52 …` (then `node tools/enrich.cjs news`, build). A plus grows from a plain bar or takes the place of up to two small plain blocks (`growPlus`); the level is solved again, played through by the engine, and the gentlest solution is kept. Block ids are renumbered p1, p2 … because packing needs no gaps.
+- Checked: 208 unit tests, real-pointer playthrough of levels 38-100 (all won with three stars). Not on the private page yet.

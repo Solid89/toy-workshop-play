@@ -62,7 +62,7 @@ function widen(level,gate,need){
     if(others.every(g=>start+need<=g.start||start>=g.start+g.span)){gate.start=start;gate.span=need;return true;}
   return false;
 }
-const GROW={t:{h3:[['t',0,0],['i',0,-1]]},z:{h2:[['z',0,0],['s',-1,0]]},x:{h3:[['x',0,-1]]}};
+const GROW={t:{h3:[['t',0,0],['i',0,-1]]},z:{h2:[['z',0,0],['s',-1,0]]},x:Object.fromEntries(['h3','v3','q','a','b','c','d'].map(k=>[k,[-1,0,1].flatMap(ox=>[-1,0,1].map(oy=>['x',ox,oy]))]))};   // a plus may take the place of a small plain block, near where it stood
 function grow(entry,kind){
   let searches=0;
   for(const p of shuffle(entry.level.pieces.filter(p=>PLAIN(p)&&GROW[kind][p.shape]))){
@@ -74,12 +74,35 @@ function grow(entry,kind){
       const run=play(level,entry.replay.moves);
       if(run&&!run.board.snapshot().length){const replay={...entry.replay,moves:run.moves};if(ok(level,replay)){entry.level=level;entry.replay=replay;return true;}}
       // the old solution no longer fits round the bigger block: search for another
-      if(searches++>=4||level.lift)continue;
+      if(searches++>=(kind==='x'?14:4)||level.lift)continue;
       try{G.create(level,shapes);const found=solveDrags(level,shapes,{ms:1500});if(!found)continue;const replay={...entry.replay,moves:found.drags.flat()};if(ok(level,replay)){entry.level=level;entry.replay=replay;entry.drags=found.drags.map(d=>d.length);entry.par=found.drags.length;return true;}}catch{}
     }
   }
   return false;
 }
+// A plus where the board is crowded: it takes the place of the plain blocks it would cover (at most two), the level is solved again, and the engine plays it through.
+function growPlus(entry){
+  const L=entry.level,C=L.columns,R=L.rows,spots=[];
+  for(let c=0;c+3<=C;c++)for(let r=0;r+3<=R;r++)spots.push([c,r]);
+  let solves=0,best=null;
+  for(const [c,r] of shuffle(spots)){
+    const cover=new Set(['1,0','0,1','1,1','2,1','1,2'].map(k=>{const [x,y]=k.split(',').map(Number);return key([c+x,r+y]);}));
+    const hit=L.pieces.filter(p=>cellsOf(p).some(q=>cover.has(key(q))));
+    if(!hit.length||hit.length>2||!hit.every(PLAIN)||hit.some(p=>cellsOf(p).some(q=>q[0]<c-1||q[0]>c+3||q[1]<r-1||q[1]>r+3)))continue;     // only small plain blocks beside it
+    const color=hit[0].color,level=copy(L),at=Math.min(...hit.map(p=>L.pieces.indexOf(p)));
+    level.pieces=level.pieces.filter(p=>!hit.some(h=>h.id===p.id));
+    if(![...new Set(L.pieces.map(p=>p.color))].every(k=>level.pieces.some(p=>p.color===k||p.inner===k)))continue;     // no colour may vanish from the board
+    level.pieces.splice(Math.min(at,level.pieces.length),0,{id:hit[0].id,shape:'x',color,column:c,row:r});
+    const gate=level.gates.find(g=>g.color===color&&!g.swap);if(!gate||!(extent('x',gate.side)<=gate.span||widen(level,gate,3)))continue;
+    for(const g of level.gates)if(level.pieces.some(p=>p.color===g.color&&p.shape!=='x'))g.span=Math.max(g.span,needed3(level,g));
+    if(solves++>=24)break;
+    try{G.create(level,shapes);const found=solveDrags(level,shapes,{ms:2500});if(!found)continue;const replay={...entry.replay,moves:found.drags.flat()};
+      if(ok(level,replay)&&(!best||found.drags.length<best.drags.length))best={level,replay,drags:found.drags.map(d=>d.length)};}catch{}
+  }
+  if(best){const was=entry.drags.length;entry.level=best.level;entry.replay=best.replay;entry.drags=best.drags;entry.par=best.drags.length;entry.level.countdownSeconds+=Math.max(0,4*(best.drags.length-was));return true;}
+  return false;
+}
+const needed3=(level,g)=>Math.max(...level.pieces.filter(p=>p.color===g.color||p.inner===g.color).map(p=>extent(p.shape,g.side)));
 function rest(entry,count){
   let added=0;
   for(const g of shuffle(entry.level.gates.filter(g=>!g.swap&&!g.lockId&&!g.opens).map(g=>g.id))){
@@ -187,6 +210,21 @@ if(require.main===module&&process.argv[2]==='news'){ // the first level to have 
   const days=path.join(root,'content/daily');let changed=0;
   for(const name of fs.readdirSync(days).filter(f=>/^\d+\.json$/.test(f))){const e=JSON.parse(fs.readFileSync(path.join(days,name)));if(earn(e)){changed++;fs.writeFileSync(path.join(days,name),JSON.stringify(e)+'\n');}}
   console.log('daily',changed);
+}else if(require.main===module&&process.argv[2]==='plus'){ // node tools/enrich.cjs plus 41 52 ...: put one plus on each of these levels, whatever else they already have
+  for(const n of process.argv.slice(3).map(Number)){
+    const name=String(n).padStart(3,'0')+'.json',file=path.join(dir,name),base=fs.existsSync(file)?file:path.join(root,'content/campaign',name),was=JSON.parse(fs.readFileSync(base)),e=copy(was);
+    e.has=e.has??[];seed=(n*7919+31)%2147483646+1;for(let i=0;i<5;i++)rand();
+    if(e.level.pieces.some(p=>p.shape==='x')){console.log(n,'already has a plus');continue;}
+    const before=e.drags.length;let made=grow(e,'x')||growPlus(e);            // only a block that grows: a platform would bring in a mechanic before its time
+    if(!made){console.log(n,'NO PLUS: no plain 3-bar could grow');continue;}
+    if(!e.level.pieces.some(p=>p.shape==='x')){console.log(n,'NO PLUS: the change did not add one');continue;}
+    {const map=new Map(e.level.pieces.map((p,i)=>[p.id,'p'+(i+1)]));      // the packed form numbers blocks p1, p2 ... in order, so the numbers must have no gaps
+     e.level.pieces.forEach(p=>{p.id=map.get(p.id);});for(const m of e.replay.moves)if(m.pieceId)m.pieceId=map.get(m.pieceId);}
+    if(!ok(e.level,e.replay))throw Error('level '+n+' does not play through');
+    const dr=e.drags.length-before;    // a longer solution gets a little more time
+    e.has=[...new Set([...e.has,'x'])];fs.writeFileSync(file,JSON.stringify(e)+'\n');
+    console.log(n,'plus added;',before,'->',e.drags.length,'drags; clock',was.level.countdownSeconds,'->',e.level.countdownSeconds,'s; pieces',was.level.pieces.length,'->',e.level.pieces.length);
+  }
 }else if(require.main===module){
   const [from=1,to=1000,step=1]=process.argv.slice(2).map(Number),count={};fs.mkdirSync(dir,{recursive:true});
   for(let n=from;n<=to;n+=step){ // levels 1-9 only get the ice and crate rule
