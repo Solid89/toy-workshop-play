@@ -282,3 +282,7 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 ## T, I, Z, S brick art (Dec 30)
 - 28 new files `ui/blocks/<colour>_{t,i,z,s}.webp` (red, yellow, blue, green, purple, wood, rainbow), all 3 x 2 cells; `BRICKS` in `draw.js` maps them. Made by `tools/make_blocks.py` (`carve()` takes a rectangle of cells, clears the missing ones and gives the cells beside them the single's own edge). Wood: Kelly's 3-bar stacked twice, then carved. Rainbow: bands read from her plus (they run along x+y) laid over the red brick's shading (`python3 tools/make_blocks.py rainbow` rebuilds only these). The generator's stud check flags many of the new solid shapes: false positives, looked at.
 - The build is now 558 files; the private page is capped at 512 files, so these are not on it.
+
+## White fringe on the bottom tiles and PLAY (Dec 30)
+- `tools/defringe.py` pulls the alpha in 2 px and repaints the rim colour from just inside, for pieces cut from a white sheet. Applied to `ui/main/btn_{daily,events,shop,achievements}` (+ `_blank`) and `play`/`play_blank`. Pale rim pixels fell from ~125-170 per piece to under 10. Run it again on any new piece cut from white. Kelly's own background-removed sheet had lost the Achievements tile, so the old cut was kept and cleaned instead.
+- Not changed: the web copy (top level) still has the old pieces until Kelly approves a release.
