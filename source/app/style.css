@@ -8,15 +8,15 @@ body{font-family:Toy,'Trebuchet MS',sans-serif;-webkit-user-select:none;user-sel
 #loading::before{content:'';position:absolute;inset:-6%;background:var(--splash) center/cover;filter:blur(22px) brightness(.7) saturate(1.1)}
 #loading.gone{opacity:0;pointer-events:none}
 .splash{position:relative;container-type:size;aspect-ratio:941/1671;height:min(100dvh,calc(100vw*1671/941));max-width:100vw;background:var(--splash) center/100% 100% no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 2.5%,#000 97.5%,transparent);mask-composite:intersect}
-.splash i{position:absolute;left:17.5%;top:89.95%;width:65.3%;height:3.4%;border-radius:999px;overflow:hidden}
+.splash i{position:absolute;left:19.3%;top:90.5%;width:59.6%;height:2.75%;border-radius:999px;overflow:hidden}
 #bar{display:block;width:4%;height:100%;border-radius:999px;background:linear-gradient(#ffb84a,#e8791a 60%,#c75a0a);box-shadow:inset 0 2px 2px #fff8,inset 0 -2px 3px #7c3900a0;transition:width .3s}
-.splash p,#loading #start{position:absolute;left:17.5%;top:89.95%;width:65.3%;height:3.4%;margin:0;display:flex;align-items:center;justify-content:center;font:800 4.4cqw Toy,'Trebuchet MS',sans-serif;color:#4a2608;text-shadow:0 1px 0 #fff7;letter-spacing:.02em;white-space:nowrap}
+.splash p,#loading #start{position:absolute;left:19.3%;top:90.5%;width:59.6%;height:2.75%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font:800 3.7cqw Toy,'Trebuchet MS',sans-serif;color:#4a2608;text-shadow:0 1px 0 #fff7;letter-spacing:.02em;white-space:nowrap}
 #loading #start{border:0;border-radius:999px;background:none;padding:0;cursor:pointer;box-shadow:none;animation:call 1.6s ease-in-out infinite}
 #loading #start:focus{outline:none}#loading #start:focus-visible{outline:.6cqw solid #fff8;outline-offset:.4cqw}
 #loading #start::after{content:'';position:absolute;left:-14%;right:-14%;top:-60%;bottom:-70%}
 #loading.ready i,#loading.ready p{display:none}
 #loading #start:not([hidden]){background:linear-gradient(#ffb84a,#e8791a 60%,#c75a0a);color:#fff;text-shadow:0 2px #7c3900;box-shadow:inset 0 2px 2px #fff8,inset 0 -2px 3px #7c3900a0}
-#loading.failed i{display:none}
+#loading.failed i{display:none}#loading.failed .splash p{font-size:3.1cqw}
 #loading .splash>button:not(#start){position:absolute;left:50%;top:80%;translate:-50% 0;padding:2.2cqw 7cqw;border:.5cqw solid #ffd88a;border-radius:3cqw;background:linear-gradient(#ffad35,#dd6c00);color:#fff;font:800 5cqw Toy,'Trebuchet MS',sans-serif;text-shadow:0 2px #0006;box-shadow:0 .8cqw 0 #7c3900}
 @keyframes call{50%{box-shadow:inset 0 2px 2px #fff8,inset 0 -2px 3px #7c3900a0,0 0 2.5cqw 1cqw #ffc15a}}
 @media(prefers-reduced-motion:reduce){#start{animation:none}#loading{transition:none}}

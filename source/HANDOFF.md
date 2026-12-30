@@ -274,3 +274,7 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - Workshop store: cards are squares, three across (`.goods` grid in `app/store.js`, CSS at the end of `style.css`); price hangs off the bottom edge, tag ("Once", "Soon", "N days left") off the top; the month's tree card stays full width. One-word card names via `short:`. The "Prices in dollars…" line is gone. Store nameplate text sits 7px lower.
 - Calendar: a visited day shows only a check mark, centred (`ui/popup/gen_tile_check.webp` redrawn); no numeral. Orange pill: padding 12px, 25px so "Come back tomorrow" is one line.
 - Daily button: `ui/main/btn_daily_blank.webp` is now the tile without the clipboard; `btn_daily_clip.webp` is the clipboard alone, drawn in `map.js mainPage`. While `dares().ready` (all three done, prize not taken) it turns on its centre and jiggles for ~1.1s every 4.2s; not with reduced motion.
+
+## Opening page fix (Dec 30)
+- A file removed from the private Claude page (to stay at 512) while the build still listed it made loading fail ("The workshop could not open"): the loader asks for every picture in the art folders. Rule: never drop a page file the build still lists; delete it from `app/` too (`ui/main/play_hard.webp` was unused and is gone).
+- The splash slot now matches the plaque's cream recess (left 19.3%, top 90.5%, width 59.6%, height 2.75%); the error line is smaller (3.1cqw) and centred.
