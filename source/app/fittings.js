@@ -2,7 +2,7 @@
    Marks are moulded, wrapped or cut into the block itself, in the same light as the rest. */
 const workshopFittings = (() => {
   const D = workshopDraw, {mix, round, canvas, baked, memo, PAINT, FONT} = D, K = D.kit, TAU = Math.PI*2;
-  const RAIN = ['#e8474d','#f76d0c','#fbb414','#22a955','#0f63d8','#94339a'], BRASS = '#d9a441', WOODEN = '#e3b06e';
+  const RAIN = ['#d52f29','#ee8024','#f2cb22','#2a954a','#1b6baf','#7d3e90'], BRASS = '#d9a441', WOODEN = '#e3b06e';
   const grad = (q, x0, y0, x1, y1, stops) => { const v = q.createLinearGradient(x0, y0, x1, y1); stops.forEach(([t, c]) => v.addColorStop(t, c)); return v; };
   const disc = (q, x, y, r, fill) => { q.fillStyle = fill; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); };
   const base = (q, cells, color, s, bare) => { const b = D.block(cells, color, s, bare); q.drawImage(b.c, -b.M, -b.M); };

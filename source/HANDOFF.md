@@ -246,3 +246,9 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - Ads are gone from the code: `doubleDare()`, `makeUp()` (calendar), the `ad` stand-in popup and `env.ad` are removed; their unit tests updated.
 - Store: Starter Bundle = 5 hearts + 250 coins + 2 of each tool; a $5.99 "Bonus Pack" card marked Soon (button says "Coming soon", no contents yet).
 - Kept as ruled: Bookcase / Events layouts until Kelly's phone check.
+
+## Brick art rebuilt (Dec 30)
+- Source pictures in `design-assets/bricks/`: `red_block_1024.png` (Kelly's transparent red single), `wood_sheet.png`, `rainbow_sheet.png` (Kelly's own Gemini bricks, one of every shape on a sheet).
+- `python3 tools/make_blocks.py` (run from `source/`) rebuilds all 72 files in `app/ui/blocks/`: the solid colours are made from the red single (cut between studs, lengthened with plate for bars and square, corners from the square), recoloured so each brick averages exactly its palette hex (red D52F29, yellow F2CB22, green 2A954A, blue 1B6BAF, purple 7D3E90, white EBE6DF, black 2B2E35); wood and rainbow are cut from the sheets with no recolouring. It prints a report (stud counts vs expected, spacing, colour match). A few corner bricks show "CHECK" there: the detector finds extra matches on the plate; the pictures were inspected by eye and are fine.
+- Orange (new in the palette) is not built: no level uses it. The plus brick is on both sheets but no level uses it, so it is not shipped.
+- `PAINT` in `app/draw.js` and `RAIN` in `app/fittings.js` use the same hexes, so gates and fittings match the bricks.
