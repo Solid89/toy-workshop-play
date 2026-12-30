@@ -303,3 +303,6 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - Bottom buttons: `tools/bottom_buttons.py` sets each icon (cut from the old button pictures kept in `design-assets/main-buttons-old/`) on the clean tile of the side buttons (`art/tile.webp`, where the daily gift sits). Writes `ui/main/btn_*_blank.webp`. Daily is the bare tile; its clipboard is `btn_daily_clip`.
 - PLAY, world plaque and coin pill: `tools/erase_text.py` rubs out only the letters, painting from the nearest clean pixels of the same row. This replaces the flat middle strip that showed as a lighter "overlay" with a seam behind the text. Plaque, coin pill, gear and portrait frame also defringed.
 - Not yet in the web copy.
+
+## Cart knobs (Dec 30)
+- `tools/brass_knobs.py` repaints the small white round knobs on the block carts (`app/cars/car2..5.webp`) in rail brass; they read as stray white dots on the map. Run once on the originals (backup of the old sheets is not kept in the repo; git history has them).
