@@ -59,6 +59,17 @@ def solid_shapes(src):
         w, h = len(mask[0]), len(mask)
         out[n] = corner(a, mask) if n in "abcd" else bar(a, w, h)
     return out
+def exact(im, mask):
+    """Kelly's own bars come out a few pixels short of N:1. Cut between two studs and widen the plate there (a band of plain plate stretched) until the length is exactly N cells."""
+    w, h = len(mask[0]), len(mask)
+    if w*h < 2 or (w > 1 and h > 1): return im
+    a = np.array(im); axis = 1 if w > 1 else 0; n = max(w, h); cell = a.shape[1-axis]; want = n*cell; have = a.shape[axis]
+    if have >= want: return im
+    a = np.moveaxis(a, axis, 0); cut = int(round(have/n))             # the boundary between the first two cells: plain plate, no stud
+    lo, hi = cut-int(.07*cell), cut+int(.07*cell); band = Image.fromarray(np.moveaxis(a[lo:hi], 0, 0)).resize((a.shape[1], (hi-lo)+(want-have)), Image.LANCZOS) if False else None
+    strip = np.array(Image.fromarray(a[lo:hi].swapaxes(0, 1) if False else a[lo:hi]).resize((a.shape[1], hi-lo+(want-have)), Image.LANCZOS))
+    out = np.concatenate([a[:lo], strip, a[hi:]], axis=0)
+    return Image.fromarray(np.moveaxis(out, 0, axis))
 def to_img(a): return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
 
 def mean_rgb(arr): m = arr[..., 3] > 250; return arr[..., :3][m].mean(axis=0)/255
@@ -107,7 +118,7 @@ def main():
         for i, b in zip(ids, bx):
             im = sheet.crop(b)
             if i == "x": continue                             # the plus: no level uses it, so it is not shipped
-            im = crop_body(im); mask = SHAPES[i]; cells = (len(mask[0]), len(mask))
+            im = exact(crop_body(im), SHAPES[i]); mask = SHAPES[i]; cells = (len(mask[0]), len(mask))
             ar = im.width/im.height; want = cells[0]/cells[1]
             if abs(ar/want-1) > .05: report.append(f"FAIL {name}_{i}: shape {im.size} is not {cells[0]}x{cells[1]} cells")
             if i in "abcd":
