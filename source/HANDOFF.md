@@ -290,3 +290,6 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 ## Kelly's transparent Achievements pieces (Dec 30)
 - `design-assets/transparent-assets-dec30/` holds her background-removed zip. `source/tools/place_transparent.py <that folder>` writes the 24 `ui/popup/ach_*.webp` from it: leftover pure white is cleared, the rim is defringed (`tools/defringe.py`), pieces cropped tight. Her cut of the rocking horse had see-through patches in the cream body and legs, so the horse is the earlier whole piece (`ach_horse_intact.webp`) cleaned the same way.
 - The `wel_*` and `gen_*` copies of the same art (Welcome and other popups) were not replaced.
+
+## Other popup pieces defringed (Dec 30)
+- Kelly asked to replace "the other popup copies" with her transparent pieces, but `wel_*`, `gen_*`, `day_*`, `out_*`, `set_*` are different art from her zip (other horse, ring stack, pills, icons), not copies. So all 75 of them were defringed in place instead (`tools/defringe.py`, pull 2 px) and the see-through gaps under the two rocking horses (`wel_horse`, `out_horse`) were cleared. Swapping to her art would change the look: needs her yes. Not yet in the web copy.
