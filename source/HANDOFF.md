@@ -278,3 +278,7 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 ## Opening page fix (Dec 30)
 - A file removed from the private Claude page (to stay at 512) while the build still listed it made loading fail ("The workshop could not open"): the loader asks for every picture in the art folders. Rule: never drop a page file the build still lists; delete it from `app/` too (`ui/main/play_hard.webp` was unused and is gone).
 - The splash slot now matches the plaque's cream recess (left 19.3%, top 90.5%, width 59.6%, height 2.75%); the error line is smaller (3.1cqw) and centred.
+
+## T, I, Z, S brick art (Dec 30)
+- 28 new files `ui/blocks/<colour>_{t,i,z,s}.webp` (red, yellow, blue, green, purple, wood, rainbow), all 3 x 2 cells; `BRICKS` in `draw.js` maps them. Made by `tools/make_blocks.py` (`carve()` takes a rectangle of cells, clears the missing ones and gives the cells beside them the single's own edge). Wood: Kelly's 3-bar stacked twice, then carved. Rainbow: bands read from her plus (they run along x+y) laid over the red brick's shading (`python3 tools/make_blocks.py rainbow` rebuilds only these). The generator's stud check flags many of the new solid shapes: false positives, looked at.
+- The build is now 558 files; the private page is capped at 512 files, so these are not on it.

@@ -65,7 +65,7 @@ const workshopDraw = (() => {
   // `bare`: areas [x0,y0,x1,y1] in cells that are moulded without studs, to carry an emblem.
   // The studded brick art: one picture per shape and colour (app/ui/blocks/<colour>_<shape>.webp, loaded as `blk_<colour>_<shape>`), so a
   // replacement is a file swap. The shape is read from the cells; `null` means there is no art, and the brick is drawn in code instead.
-  const BRICKS={'0,0':'o','0,0;1,0':'h2','0,0;0,1':'v2','0,0;1,0;2,0':'h3','0,0;0,1;0,2':'v3','0,0;1,0;0,1;1,1':'q','0,0;0,1;1,1':'a','1,0;0,1;1,1':'b','0,0;1,0;0,1':'c','0,0;1,0;1,1':'d','1,0;0,1;1,1;2,1;1,2':'x'};
+  const BRICKS={'0,0':'o','0,0;1,0':'h2','0,0;0,1':'v2','0,0;1,0;2,0':'h3','0,0;0,1;0,2':'v3','0,0;1,0;0,1;1,1':'q','0,0;0,1;1,1':'a','1,0;0,1;1,1':'b','0,0;1,0;0,1':'c','0,0;1,0;1,1':'d','1,0;0,1;1,1;2,1;1,2':'x','0,0;1,0;2,0;1,1':'t','1,0;0,1;1,1;2,1':'i','0,0;1,0;1,1;2,1':'z','1,0;2,0;0,1;1,1':'s'};
   function brickShape(cells){const x0=Math.min(...cells.map(c=>c[0])),y0=Math.min(...cells.map(c=>c[1]));return BRICKS[cells.map(c=>[c[0]-x0,c[1]-y0]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]).map(c=>c.join(',')).join(';')]??null;}
   // Without studs under an emblem: the art there is smoothed over (shrunk and enlarged) in the colour of the plastic.
   function plain(c,rects,s,inset){
