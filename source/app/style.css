@@ -69,7 +69,7 @@ dialog h2{margin:0 0 6px;font-size:30px;line-height:1.1;text-shadow:0 2px 0 #000
 #dialog-actions button:active,#dialog-actions a:active{transform:translateY(2px);box-shadow:0 1px 0 #03191c}
 #dialog-actions .go{background:linear-gradient(#ffad35,#dd6c00);border-color:#ffd88a;text-shadow:0 2px #0006;box-shadow:0 3px 0 #7c3900,inset 0 1px 0 #ffffff66}
 #dialog-actions button:disabled{opacity:.45}
-#dialog :focus-visible{outline:3px solid #ffd65c;outline-offset:2px}
+#dialog :focus-visible{outline:none}
 #dialog-actions a{display:grid;place-items:center;text-decoration:none}
 #dialog-actions .pair{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 .pick{display:flex;gap:10px;margin-top:12px}
@@ -195,9 +195,9 @@ dialog.still .wagon .lock.falls{animation:none;opacity:0}
 dialog{--gold:#e8c36a;border:22px solid transparent;border-image:url(ui/popup/gen_panel_big.webp) 45 fill / 22px stretch;border-radius:30px;padding:6px 14px 4px;width:min(372px,calc(100vw - 16px));max-height:calc(100dvh - 20px);
  background:none;
  box-shadow:0 20px 60px #000a}
-dialog h2{margin:-18px 6px 12px;height:66px;line-height:64px;padding:0 6px;border:0;border-image:url(ui/popup/day_nameplate.webp) 0 75 0 75 fill / 0 37px 0 37px stretch;font-size:var(--tf,27px);color:#fff4d6;white-space:nowrap;text-shadow:0 2px 0 #2a1a08,0 0 8px #0006}
+dialog h2{margin:0 6px 12px;height:66px;line-height:64px;padding:0 6px;border:0;border-image:url(ui/popup/day_nameplate.webp) 0 75 0 75 fill / 0 37px 0 37px stretch;font-size:var(--tf,27px);color:#fff4d6;white-space:nowrap;text-shadow:0 2px 0 #2a1a08,0 0 8px #0006}
 dialog[data-long] h2{height:auto;line-height:1.1;padding:4px 0;border-image:none;white-space:normal;margin:-6px 0 8px;font-size:28px}
-#dialog-actions{margin:6px 0 0;padding:8px 0 6px;bottom:-4px;background:linear-gradient(#0d4a4f00,#0d4a4f 12px);gap:12px}
+#dialog-actions{margin:6px 0 0;padding:8px 0 6px;bottom:-4px;background:none;gap:12px}
 #dialog-actions button,#dialog-actions a{display:grid;place-items:center;min-height:52px;padding:0 26px;border:0;border-image:url(ui/popup/out_pill_teal.webp) 53 fill / 26px stretch;border-radius:0;background:none;box-shadow:none;color:#fbefd2;font:700 20px Toy,'Trebuchet MS',sans-serif;text-shadow:0 2px 0 #06262a;text-decoration:none}
 #dialog-actions .go{min-height:62px;background:none;box-shadow:none;border-image:url(ui/popup/out_pill_orange.webp) 71 fill / 31px stretch;font-size:26px;color:#fff8e6;text-shadow:0 2px 0 #7a2f05}
 #dialog-actions button:active,#dialog-actions a:active{transform:translateY(2px);filter:brightness(.92)}
@@ -242,7 +242,7 @@ dialog[data-long] h2{height:auto;line-height:1.1;padding:4px 0;border-image:none
 #extras .bundle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;padding:12px 14px;border:0;border-image:url(ui/popup/set_card_cream.webp) 62 fill / 22px stretch;background:none;border-radius:0;color:#4a2208;text-align:left}
 #extras .bundle b{display:block;font-size:17px}#extras .bundle small{display:block;font-size:12px;opacity:.85;line-height:1.2}#extras .bundle i{flex:none;font-style:normal;font-weight:800;font-size:15px;color:#a3232b}
 #extras #peek{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:none;color:#cfe3d8;font:600 14px Toy,'Trebuchet MS',sans-serif;text-decoration:underline}
-dialog :focus-visible{outline:0;filter:drop-shadow(0 0 6px #ffe28a)}
+dialog :focus-visible{outline:0;filter:none}
 /* level complete: the plaque on top, the stars under it, the breakdown on cream cards */
 dialog.fit[open]{display:flex;flex-direction:column}
 dialog.fit h2{order:-2}dialog.fit #stars{order:-1}
