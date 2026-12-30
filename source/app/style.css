@@ -192,8 +192,8 @@ dialog[open].peek::backdrop{background:transparent;backdrop-filter:none}
 dialog.still .wagon .lock.falls{animation:none;opacity:0}
 
 /* ---- assembly Batch 4: the popups are built from the new pieces (app/ui/popup): quilted panel, nameplate title, pill buttons, cream cards ---- */
-dialog{--gold:#e8c36a;border:22px solid transparent;border-image:url(ui/popup/gen_panel_big.webp) 45 stretch;border-radius:30px;padding:6px 14px 4px;width:min(372px,calc(100vw - 16px));max-height:calc(100dvh - 20px);
- background:repeating-linear-gradient(45deg,#0000 0 17px,#0a35384d 17px 19px),repeating-linear-gradient(-45deg,#0000 0 17px,#0a35384d 17px 19px),radial-gradient(120% 70% at 50% 0,#1a6c70,#0d4a4f 70%) padding-box;
+dialog{--gold:#e8c36a;border:22px solid transparent;border-image:url(ui/popup/gen_panel_big.webp) 45 fill / 22px stretch;border-radius:30px;padding:6px 14px 4px;width:min(372px,calc(100vw - 16px));max-height:calc(100dvh - 20px);
+ background:none;
  box-shadow:0 20px 60px #000a}
 dialog h2{margin:-18px 6px 12px;height:66px;line-height:64px;padding:0 6px;border:0;border-image:url(ui/popup/day_nameplate.webp) 0 75 0 75 fill / 0 37px 0 37px stretch;font-size:var(--tf,27px);color:#fff4d6;white-space:nowrap;text-shadow:0 2px 0 #2a1a08,0 0 8px #0006}
 dialog[data-long] h2{height:auto;line-height:1.1;padding:4px 0;border-image:none;white-space:normal;margin:-6px 0 8px;font-size:28px}

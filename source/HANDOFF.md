@@ -293,3 +293,8 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 
 ## Other popup pieces defringed (Dec 30)
 - Kelly asked to replace "the other popup copies" with her transparent pieces, but `wel_*`, `gen_*`, `day_*`, `out_*`, `set_*` are different art from her zip (other horse, ring stack, pills, icons), not copies. So all 75 of them were defringed in place instead (`tools/defringe.py`, pull 2 px) and the see-through gaps under the two rocking horses (`wel_horse`, `out_horse`) were cleared. Swapping to her art would change the look: needs her yes. Not yet in the web copy.
+
+## White under the popup art, quilt overlay (Dec 30)
+- `tools/whiteshadow.py`: the grey-to-white drop shadow baked under/beside pieces cut from white sheets is turned into a soft dark shadow (only grey pixels that touch the outside, in the lower half, at most 12 px in). Applied once to every `ui/popup` piece except `ach_*`. Do not run it twice on the same piece. White gaps inside the horses, the trophy handles, the speaker waves, haptics and the worried robot were cleared. The hourglass glass and the no-items sign keep their white on purpose.
+- The popup panel now uses the quilt art for its whole inside (`border-image ... fill`); the CSS diamond lines and gradient drawn over it (the "overlay") are gone. The doubled title placard was the baked shadow of `day_nameplate`.
+- `features.js` check "level 901 explains Steamed-up exits" fails here and failed before this change too: not looked into.
