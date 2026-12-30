@@ -19,7 +19,7 @@ OUT = ROOT / "app/ui/blocks"
 CELL = 192                      # pixels per cell for the solid colours (sheet bricks keep the size they came in)
 PALETTE = {"red":"D52F29", "yellow":"F2CB22", "green":"2A954A", "blue":"1B6BAF", "purple":"7D3E90", "white":"EBE6DF", "black":"2B2E35"}
 SPREAD = {"white":.55, "black":.35}      # how much of the shading is kept for the pale and the dark brick
-SHAPES = {"o":["X"], "h2":["XX"], "v2":["X","X"], "h3":["XXX"], "v3":["X","X","X"], "q":["XX","XX"], "a":["X.","XX"], "b":[".X","XX"], "c":["XX","X."], "d":["XX",".X"]}
+SHAPES = {"o":["X"], "h2":["XX"], "v2":["X","X"], "h3":["XXX"], "v3":["X","X","X"], "q":["XX","XX"], "a":["X.","XX"], "b":[".X","XX"], "c":["XX","X."], "d":["XX",".X"], "x":[".X.","XXX",".X."]}
 A_, B_ = .088, .912            # plate just after a cell's studs / just before them, as a share of one cell (the cut points)
 
 def rgb_to_hsv(rgb):
@@ -53,11 +53,28 @@ def corner(a, mask):
     if cy == 0: Q[h:B, cx*B:(cx+1)*B] = H[h:B, cx*B:(cx+1)*B]
     else: Q[B:B+h, cx*B:(cx+1)*B] = H[0:h, cx*B:(cx+1)*B]
     return Q
+def plus(a):
+    """The cross: the 3x3 square with its four corners cleared; each arm cell gets the brick's own edge (a half cell strip of the single) on every side that faces a cleared corner."""
+    B = a.shape[0]; h = B//2; Q = bar(a, 3, 3); mask = SHAPES["x"]; has = lambda x, y: 0 <= x < 3 and 0 <= y < 3 and mask[y][x] == "X"
+    for y in range(3):
+        for x in range(3):
+            if mask[y][x] == "X": continue
+            Q[y*B:(y+1)*B, x*B:(x+1)*B] = 0
+    e = int(.12*B)                                           # the single's own bevel at its ends must not be copied where the arm joins the centre
+    for y in range(3):
+        for x in range(3):
+            if mask[y][x] != "X": continue
+            y0, x0 = y*B, x*B; r0, r1 = (e if has(x, y-1) else 0), (e if has(x, y+1) else 0); c0, c1 = (e if has(x-1, y) else 0), (e if has(x+1, y) else 0)
+            if not has(x-1, y): Q[y0+r0:y0+B-r1, x0:x0+h] = a[r0:B-r1, :h]
+            if not has(x+1, y): Q[y0+r0:y0+B-r1, x0+B-h:x0+B] = a[r0:B-r1, B-h:]
+            if not has(x, y-1): Q[y0:y0+h, x0+c0:x0+B-c1] = a[:h, c0:B-c1]
+            if not has(x, y+1): Q[y0+B-h:y0+B, x0+c0:x0+B-c1] = a[B-h:, c0:B-c1]
+    return Q
 def solid_shapes(src):
     a = np.array(crop_body(src)).astype(float); out = {}
     for n, mask in SHAPES.items():
         w, h = len(mask[0]), len(mask)
-        out[n] = corner(a, mask) if n in "abcd" else bar(a, w, h)
+        out[n] = plus(a) if n == "x" else corner(a, mask) if n in "abcd" else bar(a, w, h)
     return out
 def exact(im, mask):
     """Kelly's own bars come out a few pixels short of N:1. Cut between two studs and widen the plate there (a band of plain plate stretched) until the length is exactly N cells."""
@@ -117,13 +134,14 @@ def main():
         assert len(bx) == 11, (name, len(bx))
         for i, b in zip(ids, bx):
             im = sheet.crop(b)
-            if i == "x": continue                             # the plus: no level uses it, so it is not shipped
             im = exact(crop_body(im), SHAPES[i]); mask = SHAPES[i]; cells = (len(mask[0]), len(mask))
             ar = im.width/im.height; want = cells[0]/cells[1]
             if abs(ar/want-1) > .05: report.append(f"FAIL {name}_{i}: shape {im.size} is not {cells[0]}x{cells[1]} cells")
-            if i in "abcd":
-                a = np.array(im)[..., 3]; h2, w2 = a.shape[0]//2, a.shape[1]//2; q = [[a[y*h2:(y+1)*h2, x*w2:(x+1)*w2].mean() > 128 for x in range(2)] for y in range(2)]
-                if [[("X" if c else ".") for c in r] for r in q] != [list(r) for r in mask]: report.append(f"FAIL {name}_{i}: outline does not match the {mask} corner")
+            if i in "abcdx":
+                a = np.array(im)[..., 3]; ch, cw_ = a.shape[0]/len(mask), a.shape[1]/len(mask[0])
+                q = [["X" if a[int((y+.5)*ch), int((x+.5)*cw_)] > 128 else "." for x in range(len(mask[0]))] for y in range(len(mask))]
+                if q != [list(r) for r in mask]: report.append(f"FAIL {name}_{i}: outline does not match the {mask} shape")
+            if i == "x": im = im.resize((309, 309), Image.LANCZOS)      # the sheet plus is 2-3% short of 3x3 cells; no clean place to cut it, so it is stretched that little
             im.save(OUT/f"{name}_{i}.webp", "WEBP", quality=92, method=6)
     for color in list(PALETTE)+["wood", "rainbow"]:
         for n, mask in SHAPES.items():

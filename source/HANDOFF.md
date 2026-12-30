@@ -260,3 +260,7 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - Web icons (`offline/icon-512/192/180.png`, `icon-mask-512.png`) now come from the final App Store icon `design-assets/app-icon-1024.jpg`; the maskable one is the same full-bleed picture. Manifest `background_color` is now #04161d to match the splash edges.
 - `ios/` is Alfred's and was not touched: its AppIcon and launch screen should use `app-icon-1024.jpg` and the splash picture.
 - `blocks` and `lose` browser checks are timing-flaky (fail the same way without this change).
+
+## Plus brick art (Dec 30)
+- `make_blocks.py` now also builds the plus `x` (3x3 cross, 20 studs): red, yellow, blue, green, purple from the red single (arms get the single's own edge on the sides that face a cleared corner), wood and rainbow from Kelly's sheets (stretched ~3% to 309x309). Faint tone patches at the inner corners of the solid ones.
+- No level uses the plus yet. Rule found: a piece leaves through a gate only if its whole cross-section fits the gate span, so a plus (3 wide) needs a span-3 gate (579 of the 4,671 campaign gates are span 3); a span-2 gate makes the level unsolvable (checked with the solver). Test level (red plus, 7x7) solves in 5 drags, proven.
