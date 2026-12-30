@@ -298,3 +298,8 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - `tools/whiteshadow.py`: the grey-to-white drop shadow baked under/beside pieces cut from white sheets is turned into a soft dark shadow (only grey pixels that touch the outside, in the lower half, at most 12 px in). Applied once to every `ui/popup` piece except `ach_*`. Do not run it twice on the same piece. White gaps inside the horses, the trophy handles, the speaker waves, haptics and the worried robot were cleared. The hourglass glass and the no-items sign keep their white on purpose.
 - The popup panel now uses the quilt art for its whole inside (`border-image ... fill`); the CSS diamond lines and gradient drawn over it (the "overlay") are gone. The doubled title placard was the baked shadow of `day_nameplate`.
 - `features.js` check "level 901 explains Steamed-up exits" fails here and failed before this change too: not looked into.
+
+## Main page header and bottom row (Dec 30)
+- Bottom buttons: `tools/bottom_buttons.py` sets each icon (cut from the old button pictures kept in `design-assets/main-buttons-old/`) on the clean tile of the side buttons (`art/tile.webp`, where the daily gift sits). Writes `ui/main/btn_*_blank.webp`. Daily is the bare tile; its clipboard is `btn_daily_clip`.
+- PLAY, world plaque and coin pill: `tools/erase_text.py` rubs out only the letters, painting from the nearest clean pixels of the same row. This replaces the flat middle strip that showed as a lighter "overlay" with a seam behind the text. Plaque, coin pill, gear and portrait frame also defringed.
+- Not yet in the web copy.

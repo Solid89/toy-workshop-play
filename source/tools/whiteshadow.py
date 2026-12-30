@@ -7,7 +7,7 @@ import sys
 import numpy as np, cv2
 from PIL import Image
 
-def whiteshadow(im, sat_max=24, lum_min=140, strength=.55, reach=12):
+def whiteshadow(im, sat_max=24, lum_min=140, strength=.55, reach=12, lower=True):
     a = np.array(im.convert("RGBA")).astype(np.float32); h, w = a.shape[:2]
     rgb = a[..., :3]; sat = rgb.max(-1) - rgb.min(-1); lum = rgb.mean(-1)
     cand = ((a[..., 3] > 0) & (sat <= sat_max) & (lum >= lum_min)).astype(np.uint8)
@@ -16,7 +16,8 @@ def whiteshadow(im, sat_max=24, lum_min=140, strength=.55, reach=12):
     seed = cand & ((nb > 0) | (np.pad(np.zeros((h - 2, w - 2), np.uint8), 1, constant_values=1) > 0))
     # grow inward from the outside through grey pixels for at most `reach` steps, and only in the lower part
     # (the shadows hang below): pale metal or glass in the picture itself is then left alone
-    allowed = cand.copy(); allowed[: int(h * .5)] = 0
+    allowed = cand.copy()
+    if lower: allowed[: int(h * .5)] = 0
     cur = (seed & allowed).astype(np.uint8); k3 = np.ones((3, 3), np.uint8)
     for _ in range(reach): cur = cv2.dilate(cur, k3) & allowed
     sh = cur > 0
