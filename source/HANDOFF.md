@@ -286,3 +286,7 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 ## White fringe on the bottom tiles and PLAY (Dec 30)
 - `tools/defringe.py` pulls the alpha in 2 px and repaints the rim colour from just inside, for pieces cut from a white sheet. Applied to `ui/main/btn_{daily,events,shop,achievements}` (+ `_blank`) and `play`/`play_blank`. Pale rim pixels fell from ~125-170 per piece to under 10. Run it again on any new piece cut from white. Kelly's own background-removed sheet had lost the Achievements tile, so the old cut was kept and cleaned instead.
 - Not changed: the web copy (top level) still has the old pieces until Kelly approves a release.
+
+## Kelly's transparent Achievements pieces (Dec 30)
+- `design-assets/transparent-assets-dec30/` holds her background-removed zip. `source/tools/place_transparent.py <that folder>` writes the 24 `ui/popup/ach_*.webp` from it: leftover pure white is cleared, the rim is defringed (`tools/defringe.py`), pieces cropped tight. Her cut of the rocking horse had see-through patches in the cream body and legs, so the horse is the earlier whole piece (`ach_horse_intact.webp`) cleaned the same way.
+- The `wel_*` and `gen_*` copies of the same art (Welcome and other popups) were not replaced.
