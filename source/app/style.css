@@ -307,3 +307,24 @@ dialog[data-store] #dialog-body:empty{display:none}
 #extras .sign{padding:30px 24px 12px;line-height:1.2}
 #dialog button.good .price.off{filter:grayscale(.6) brightness(.8)}
 #extras .medal.bronze_clock::after{background-image:url(ui/popup/ach_medal_bronze_cup.webp)}
+
+/* Round 24: the store's cards are squares, three across, the price hanging off the bottom edge; the month's tree keeps the full width. A visited calendar day shows its check mark alone, centred (the tile art carries it). The store's nameplate text sits lower, in the plate's body. */
+#extras .goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 7px;padding-bottom:12px}
+#extras .goods button.good{position:relative;flex-direction:column;justify-content:center;align-items:center;aspect-ratio:1;min-height:0;margin:0 0 12px;padding:9px 4px 14px;gap:2px;text-align:center;width:auto;min-width:0}
+#extras .goods button.good .what{flex:none;align-items:center;text-align:center;line-height:1.08}
+#extras .goods button.good .what>b{font-size:12.5px}
+#extras .goods button.good .tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);margin:0;padding:1px 7px;font-size:10px;line-height:1.25;width:max-content;white-space:nowrap}
+#extras .goods button.good:not(.big) .what>span:not(.track){display:none}
+#extras .goods button.good .price,#extras .goods button.good .price.later{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);min-width:0;padding:4px 11px 6px;font-size:13px;white-space:nowrap}
+#extras .goods button.good .tile{width:36px;height:34px;flex:none}
+#extras .goods button.good:not(.big) .tile canvas{width:32px!important;height:32px!important}
+#extras .goods button.good:not(.big){justify-content:flex-start;padding-top:12px}
+#extras .goods button.good:not(.big) .what{flex:1;justify-content:center}
+#extras .goods button.good.big .tag{position:static;transform:none;margin:2px 0 0}
+#extras .goods button.good.big{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;justify-content:flex-start;text-align:left;padding:14px 16px 14px 12px;min-height:112px;gap:8px;margin-bottom:6px}
+#extras .goods button.good.big .what{flex:1;align-items:flex-start;text-align:left}
+#extras .goods button.good.big .what>b{font-size:15px}
+#extras .goods button.good.big .price{position:static;transform:none}
+dialog[data-store] h2{padding-top:7px}
+#dialog-actions button,#dialog-actions a{line-height:1.1;text-align:center;text-wrap:balance}
+#dialog-actions .go{padding:0 12px;font-size:25px}

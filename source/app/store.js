@@ -19,7 +19,7 @@ const workshopStore = (() => {
     function calendar(note) {
       const m = save().month(), today = new Date(), name = MONTHS[today.getMonth()], count = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate(), first = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
       const grid = el('div', 'cal', ...[...'SMTWTFS'].map(d => el('b', '', d)), ...Array.from({length:first}, () => el('span')));
-      for (let d = 1; d <= count; d++) { const came = m.seen & 2**(d-1), now = d === m.day, cell = el('div', 'day' + (now && m.ready ? ' now' : came ? ' got' : d < m.day ? ' miss' : ''), String(d));
+      for (let d = 1; d <= count; d++) { const came = m.seen & 2**(d-1), now = d === m.day, cell = el('div', 'day' + (now && m.ready ? ' now' : came ? ' got' : d < m.day ? ' miss' : ''), came && !(now && m.ready) ? '' : String(d));   // a visited day shows only its check mark, in the middle of the tile
         cell.append(now && m.ready ? art('gift', 22) : el('i', '', came ? '✓' : '')); cell.setAttribute('aria-label', name+' '+d+(came ? ', visited' : '')); grid.append(cell); }
       const fill = el('i'); fill.style.width = Math.min(100, m.visits/m.miles.at(-1).days*100)+'%';
       const miles = m.miles.map(q => { const [pic, say] = WON[q.kind]; return el('div', 'mile' + (q.won ? ' won' : ''), art(pic, 30), el('span', '', say(q.amount)), el('b', '', q.days+' days'), el('em', '', q.won ? '✓ won' : Math.max(0, q.days-m.visits)+' to go')); });
@@ -55,8 +55,8 @@ const workshopStore = (() => {
     // Locked prices (Dec 28/29): no ads, no cosmetic carts. What a pack holds is provisional until it is ruled on.
     function goods() {
       const s = save().peek(), list = [], on = save().live().find(e => e.token), tree = save().tree();
-      list.push({id:'starter', pic:() => art('gift'), name:'Starter Bundle', line:'A good beginning', tag:'Once', price:'$1.99', holds:[['heart', 'All 5 hearts'], ['coins', '250 coins'], ...each(2)]});
-      if (on) list.push({id:'season', pic:() => sticker(on, 46), name:on.name+' Special', line:'A holiday bundle, only while the event is on', tag:workshopEvents.left(on.end-Date.now())+' left', price:'$4.99', holds:[['coins', '1,000 coins'], ['heart', '1 hour of unlimited lives'], ['hammer', '1 hammer'], ['sand', '1 hourglass'], ['freezeIcon', '2 freezes'], ['bulb', '3 hints']]});
+      list.push({id:'starter', pic:() => art('gift'), name:'Starter Bundle', short:'Starter', line:'A good beginning', tag:'Once', price:'$1.99', holds:[['heart', 'All 5 hearts'], ['coins', '250 coins'], ...each(2)]});
+      if (on) list.push({id:'season', pic:() => sticker(on, 46), name:on.name+' Special', short:'Holiday', line:'A holiday bundle, only while the event is on', tag:workshopEvents.left(on.end-Date.now())+' left', price:'$4.99', holds:[['coins', '1,000 coins'], ['heart', '1 hour of unlimited lives'], ['hammer', '1 hammer'], ['sand', '1 hourglass'], ['freezeIcon', '2 freezes'], ['bulb', '3 hints']]});
       list.push({id:'tools', pic:() => art('hammer'), name:'Tool Pack', line:'Hammers, freezes, hourglasses and hints', price:'$1.99', holds:[...each(2), ['bulb', '2 hints']]});
       for (const [n, price] of [[100, '$0.99'], [350, '$2.99'], [800, '$5.99']]) list.push({id:'coins'+n, pic:() => art('coins'), name:n+' coins', line:n === 100 ? 'A handful' : n === 350 ? 'A good stack' : 'The big pile', price, holds:[['coins', n+' coins']]});
       list.push({id:'pro', pic:() => art('gift'), name:'Bonus Pack', line:'A bonus chapter, coming soon', tag:'Soon', price:'$5.99', soon:true, holds:[['gift', 'What is inside will be shown here before it opens']]});
@@ -90,7 +90,7 @@ const workshopStore = (() => {
     }
     const money = g => g.buy ? g.price : g.price + ' · soon';
     function card(g) {
-      const name = el('b', '', g.name); if (g.tag) name.append(el('small', 'tag', g.tag));
+      const name = el('b', '', g.short ?? g.name); if (g.tag) name.append(el('small', 'tag', g.tag));
       const words = el('span', 'what', name, el('span', '', g.line)); if (g.part !== undefined) { const fill = el('i'); fill.style.width = Math.min(100, g.part*100)+'%'; words.append(el('span', 'track', fill)); }
       const b = button('good' + (g.id === 'tree' ? ' big' : ''), '', () => g.id === 'tree' ? treeDetail(save().tree(), open) : detail(g)); b.append(g.id === 'tree' ? g.pic() : tile(g.pic()), words, el('span', 'price' + (g.buy ? ' coins' : '') + (g.off ? ' off' : ''), g.price)); return b;
     }
@@ -102,8 +102,8 @@ const workshopStore = (() => {
       const {list, tree} = goods(), coins = save().peek().coins, pill = el('span', 'coinpill', el('img', 'coin'), el('b', '', coins.toLocaleString('en-US')));
       pill.firstChild.src = 'ui/main/coin.webp'; pill.firstChild.alt = ''; pill.setAttribute('aria-label', coins + ' coins');
       const top = el('div', 'shop-top', piece('counter', 'counter'), pill);
-      const sign = el('p', 'sign', 'Tap a card to see what is inside.', el('small', '', 'Prices in dollars arrive with the iPhone app.'));
-      info('Workshop Store', '', [['Close', () => {}, 'go']], false, {store:season(), parts:[top, sign, ...tree ? [card(treeCard(tree))] : [], ...list.map(card)]});
+      const sign = el('p', 'sign', 'Tap a card to see what is inside.');
+      info('Workshop Store', '', [['Close', () => {}, 'go']], false, {store:season(), parts:[top, sign, el('div', 'goods', ...tree ? [card(treeCard(tree))] : [], ...list.map(card))]});
     }
     // Out of hearts, for those without love notes: once a day with an offer.
     function noHearts(puzzle) {

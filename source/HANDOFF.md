@@ -269,3 +269,8 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 - Seven early levels now carry a plus: 41 (first, "New block shape: the cross!"), 52, 58, 68, 74, 84, 95. Before this the first plus was level 102. Same level numbers and ids, so saves and stars are untouched.
 - Made with `node tools/enrich.cjs plus 41 52 …` (then `node tools/enrich.cjs news`, build). A plus grows from a plain bar or takes the place of up to two small plain blocks (`growPlus`); the level is solved again, played through by the engine, and the gentlest solution is kept. Block ids are renumbered p1, p2 … because packing needs no gaps.
 - Checked: 208 unit tests, real-pointer playthrough of levels 38-100 (all won with three stars). Not on the private page yet.
+
+## Round 24: store squares, calendar, Daily clipboard (Dec 30)
+- Workshop store: cards are squares, three across (`.goods` grid in `app/store.js`, CSS at the end of `style.css`); price hangs off the bottom edge, tag ("Once", "Soon", "N days left") off the top; the month's tree card stays full width. One-word card names via `short:`. The "Prices in dollars…" line is gone. Store nameplate text sits 7px lower.
+- Calendar: a visited day shows only a check mark, centred (`ui/popup/gen_tile_check.webp` redrawn); no numeral. Orange pill: padding 12px, 25px so "Come back tomorrow" is one line.
+- Daily button: `ui/main/btn_daily_blank.webp` is now the tile without the clipboard; `btn_daily_clip.webp` is the clipboard alone, drawn in `map.js mainPage`. While `dares().ready` (all three done, prize not taken) it turns on its centre and jiggles for ~1.1s every 4.2s; not with reduced motion.

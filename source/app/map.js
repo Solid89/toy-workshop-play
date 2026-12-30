@@ -425,7 +425,11 @@ const workshopMap = (() => {
       // the bottom row, on a darker floor so the map's own props never show through
       { const v = g.createLinearGradient(0, H-PAGE.bottom-40, 0, H-PAGE.bottom+30); v.addColorStop(0, 'rgba(8,20,22,0)'); v.addColorStop(1, 'rgba(8,20,22,.9)'); g.fillStyle = v; g.fillRect(-env.side(), H-PAGE.bottom-40, 1024+2*env.side(), PAGE.bottom+40); }
       const r = PAGE.row, x1 = (1024-(4*r.w+3*r.gap))/2, y = H-PAGE.bottom;
-      for (const [i, [id, word]] of [['btn_daily_blank', 'Daily'], ['btn_events_blank', 'Events'], ['btn_shop_blank', 'Shop'], ['btn_achievements_blank', 'Achievements']].entries()) { const x = x1+i*(r.w+r.gap); shadowed('row'+id, x, y, r.w, r.h, q => q.drawImage(ui(id), x, y, r.w, r.h)); env.F.fitText(word, x+r.w/2, y+r.h*.83, 32, r.w-34); }
+      for (const [i, [id, word]] of [['btn_daily_blank', 'Daily'], ['btn_events_blank', 'Events'], ['btn_shop_blank', 'Shop'], ['btn_achievements_blank', 'Achievements']].entries()) { const x = x1+i*(r.w+r.gap); shadowed('row'+id, x, y, r.w, r.h, q => q.drawImage(ui(id), x, y, r.w, r.h));
+        if (i === 0) { // the clipboard is its own piece: once the three tasks are done it turns on its centre and jiggles, now and again, until the prize is taken
+          const c = ui('btn_daily_clip'), k = r.w/240, cx = x+121*k, cy = y+93*k, ph = (now()%4200)/1000, wob = !calm() && ph < 1.1 && env.save().dares().ready ? Math.sin(ph*TAU*3.2)*(1-ph/1.1)*.2 : 0;
+          g.save(); g.translate(cx, cy); g.rotate(wob); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; g.shadowOffsetY = 4; g.drawImage(c, (57-121)*k, (18-93)*k, c.width*k, c.height*k); g.restore(); }
+        env.F.fitText(word, x+r.w/2, y+r.h*.83, 32, r.w-34); }
       // Play
       const p = PAGE.play, py = H-PAGE.bottom-p.h-34;
       shadowed('play', (1024-p.w)/2, py, p.w, p.h, q => q.drawImage(ui('play_blank'), (1024-p.w)/2, py, p.w, p.h));
