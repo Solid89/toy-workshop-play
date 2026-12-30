@@ -46,7 +46,8 @@ def game_html():
             code = re.sub(rf"/\*{word}\*/.*?/\*END\*/", lambda _: table(source), code, count=1)
         scripts.append(code)
     html = (APP / "index.html").read_text(encoding="utf-8")
-    html = html.replace("/*CSS*/", fonts + (APP / "style.css").read_text())
+    css = (APP / "style.css").read_text().replace("SPLASH_URL", uri(ROOT / "assets/splash.webp", "image/webp"))   # the opening picture travels inside the page: it must be there before anything else
+    html = html.replace("/*CSS*/", fonts + css)
     return html.replace("<!--SCRIPTS-->", "\n".join(f"<script>{s}</script>" for s in scripts))
 
 

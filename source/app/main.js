@@ -238,7 +238,7 @@ function frame(t = now()) {
   if (screen === 'gift') map.draw(); current().draw(); if (F.prize) F.drawPrize(); if (screen !== 'game') F.dust(); follow();
 }
 Promise.all([D.load(workshopArt, k => { $('bar').style.width = 4+96*k+'%'; }), document.fonts?.load('800 40px Toy')]).then(() => { applySound(); layout(); openMap(); frame(); keepDraft(); whoPlays(); sound.wake(); opening(); document.body.dataset.ready = 'true'; dispatchEvent(new Event('workshop-ready')); setTimeout(workshopFiles.fill, 1500); })
-  .catch(() => { const again = put('button', {type:'button'}, 'Try again'); again.onclick = () => location.reload(); $('loading-words').textContent = 'The workshop could not open.'; $('loading').append(again); });
+  .catch(() => { const again = put('button', {type:'button'}, 'Try again'); again.onclick = () => location.reload(); $('loading-words').textContent = 'The workshop could not open.'; $('loading').classList.add('failed'); $('loading').querySelector('.splash').append(again); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('loading') && (!navigator.webdriver || location.hash === '#start')) setTimeout(checkIn, 400); });
 // Read-only hook for automated browser checks.
 globalThis.workshopDebug = {get play() { return game.play; }, get screen() { return screen; }, get prize() { return F.prize; }, toClient:(col, row) => { const [x, y] = game.toStage(col, row); return [offX+x*scale, y*scale]; }, at:(x, y) => [offX+x*scale, y*scale], save:() => structuredClone(stock()), rules:() => save, go, map, party, game, arcade, bookcase, love, letters, shop, calendar, portrait, settings, atlas, sound, get shown() { return shown; }};
