@@ -29,7 +29,7 @@ function strip(y0) { const clip = document.createElement('div'), inner = documen
 function refresh() { measure(); const at = document.activeElement?.getAttribute?.('aria-label'), had = hits.contains(document.activeElement); hits.replaceChildren(); strips = []; road = null; if (F.prize) F.placePrize(); else screens[screen].place(); if (had && at) [...hits.querySelectorAll('button,input')].find(b => b.getAttribute('aria-label') === at)?.focus({preventScroll:true}); follow(); }
 
 // ---------- what every screen shares ----------
-const env = {g, D, C, now, calm, sfx, say, button, range, strip, refresh, info, save:() => { stock(); return save; }, H:() => H, view:() => ({scale, dpr, offX}), side:() => offX/scale, wide:sideways, apart:() => offX/scale > 180 ? Math.min(300, offX/scale*.5) : 0, go, home, daily:() => playDaily(), anew:() => { owed = null; openMap(); }, write:writeToHim, tune:applySound, music:sound.music, status, pep:() => pep(), won, lost, warm:() => map.warm(), expired:(p, offer) => expired(p, offer), ad:(finish, cancel) => ad(finish, cancel),
+const env = {g, D, C, now, calm, sfx, say, button, range, strip, refresh, info, save:() => { stock(); return save; }, H:() => H, view:() => ({scale, dpr, offX}), side:() => offX/scale, wide:sideways, apart:() => offX/scale > 180 ? Math.min(300, offX/scale*.5) : 0, go, home, daily:() => playDaily(), anew:() => { owed = null; openMap(); }, write:writeToHim, tune:applySound, music:sound.music, status, pep:() => pep(), won, lost, warm:() => map.warm(), expired:(p, offer) => expired(p, offer),
   frames:workshopFrames, hearts:() => stock().hearts, unlimited:() => { stock(); return save.unlimited(); }, current:() => save.current(), selected:() => selected, coins:() => stock().coins, through:() => stock().completedThrough, marks:() => stock().marks, stars:starTable};
 const F = env.F = workshopStage.create(env); workshopStickers.use(F, () => save.look()); let selected = 1, road = null, laid = null;
 let counted = {}; function starTable() { const all = stock().stars; if (counted.of !== all) { counted = {of:all, by:{}}; for (const id in all) counted.by[+id.slice(6)] = all[id]; } return counted.by; }
@@ -131,11 +131,9 @@ const put = (tag, props, ...kids) => { const e = Object.assign(document.createEl
 function achievements() {
   const list = stock() && save.achievements(), won = list.filter(a => a.done).length;
   const rows = list.map(a => { const fill = put('i', {}); fill.style.width = a.have/a.need*100+'%';
-    return put('div', {className:'ach' + (a.done ? ' done' : '')}, put('i', {className:'medal ' + (a.done ? 'gold_' + (a.medal === 'star' ? 'star' : 'clock') : 'bronze_' + a.medal)}), put('div', {className:'what'}, put('b', {}, a.name), put('small', {}, a.text), ...a.done ? [] : [put('div', {className:'meter'}, put('div', {className:'track'}, fill), put('span', {}, a.have + '/' + a.need))]), put('span', {className:a.done ? 'mark done' : 'mark'})); });
+    return put('div', {className:'ach' + (a.done ? ' done' : '')}, put('i', {className:'medal ' + (a.done ? 'gold_' + (a.medal === 'clock' ? 'clock' : 'star') : 'bronze_' + a.medal)}), put('div', {className:'what'}, put('b', {}, a.name), put('small', {}, a.text), ...a.done ? [] : [put('div', {className:'meter'}, put('div', {className:'track'}, fill), put('span', {}, a.have + '/' + a.need))]), put('span', {className:a.done ? 'mark done' : 'mark'})); });
   info('Achievements', won + ' of ' + list.length + ' unlocked', [['Close', () => {}, 'go']], false, {parts:rows, fit:true});
 }
-// Stands where the iPhone app will play its ad.
-const ad = (finish, cancel) => info('Advertisement', 'A short ad will play here in the iPhone app.', [['Finish the ad', finish, 'go'], ['Cancel', cancel]]);
 // `actions`: [label, what it does, style, disabled], or two of them side by side. `more`: {stars} for the star show, {hearts, quiet} for the breaking heart, {scene} for a
 // block kind at play, {parts} for more under the text, {after} once it is on screen.
 function info(title, text, actions, sticky = false, more = {}) {

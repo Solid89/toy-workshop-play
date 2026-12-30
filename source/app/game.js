@@ -189,7 +189,7 @@ const workshopGame = (() => {
 
     // ----- won and lost -----
     function finish(round) {
-      const p = play; p.result = 'won'; sfx('win'); env.warm(); let got = {coins:0, bonus:0, first:false, stars:C.rate(p.uses), stamp:null, prizes:[]}, saved = true; try { got = p.daily ? save().winPuzzle(round.moves, p.uses, p.found) : save().win(p.n, round.moves, p.uses, p.gold, p.found); } catch { saved = false; }
+      const p = play; p.result = 'won'; sfx('win'); env.warm(); let got = {coins:0, bonus:0, first:false, stars:C.rate(p.uses), stamp:null, prizes:[]}, saved = true; try { got = p.daily ? save().winPuzzle(round.moves, p.uses, p.found, round.remainingMs >= 30000) : save().win(p.n, round.moves, p.uses, p.gold, p.found, round.remainingMs >= 30000); } catch { saved = false; }
       tween(1500, () => { if (play === p) env.won(p, got, round, saved); });
     }
     // The stars go one by one, the last hanging on longest while the robot watches. Then he drops out of sight, and only then the dialog.

@@ -115,13 +115,14 @@ const workshopCampaign = (() => {
     // Only the next unfinished level advances and pays, in one commit, so nothing is awarded twice.
     // The bonus for finishing without items is also paid once per level, on any play. `gold`: coins from golden blocks sent home.
     // `found`: tokens on the blocks sent home; a level already won gives one at most.
-    function win(n, moves, items = 0, gold = 0, found = 0) {
+    function win(n, moves, items = 0, gold = 0, found = 0, quick = false) {
       if (!unlocked(n) || !Number.isSafeInteger(moves) || moves < 1) throw Error('Level is locked');
       const s = state(), key = id(n), first = n === s.completedThrough + 1, best = s.practiceBestMoves[key], stars = rate(items), had = s.stars[key] ?? 0, perfect = !items, prizes = [];
       const bonus = perfect && !s.perfect[key] ? BONUS : 0, coins = (first ? pay(n) : 0) + (had ? 0 : gold);
       if (first) { s.completedThrough = n; s.stuck = {n:0, count:0}; }
       s.coins += coins + bonus;
       if (perfect) s.perfect = {...s.perfect, [key]:1};
+      if (quick) s.feats = {...s.feats, quick:s.feats.quick+1};
       if (best === undefined || moves < best) s.practiceBestMoves = {...s.practiceBestMoves, [key]:moves};
       if (stars > had) s.stars = {...s.stars, [key]:stars};
       // the square that waits on a level ending in 5 is hers once she has all three stars there (the mark's name is from when they were toys)
@@ -156,7 +157,7 @@ const workshopCampaign = (() => {
     // The medals: what she has done so far, counted from the save. Each is [name, what it asks, how many she has, how many it needs].
     function achievements() {
       const s = peek(), stars = Object.values(s.stars ?? {}), sum = stars.reduce((n, v) => n+v, 0), threes = stars.filter(v => v >= 3).length, toys = Object.values(s.shelf).filter(Boolean).length;
-      return [['First Win', 'Complete your first level', s.completedThrough, 1, 'star'], ['Star Collector', 'Earn 25 stars', sum, 25, 'star'], ['Toy Hunter', 'Find 10 toys', toys, 10, 'horse'], ['Perfectionist', 'Win 10 levels with all three stars', threes, 10, 'cup'], ['Love Notes', 'Do 10 kind things for him', s.love.total, 10, 'star'], ['Level 50', 'Finish the first 50 levels', s.completedThrough, 50, 'cup']]
+      return [['First Win', 'Complete your first level', s.completedThrough, 1, 'star'], ['Star Collector', 'Earn 25 stars', sum, 25, 'star'], ['Toy Hunter', 'Find 10 toys', toys, 10, 'horse'], ['Perfectionist', 'Win 10 levels with all three stars', threes, 10, 'cup'], ['Love Notes', 'Do 10 kind things for him', s.love.total, 10, 'star'], ['Level 50', 'Finish the first 50 levels', s.completedThrough, 50, 'cup'], ['Quick Finish', 'Win with 30 seconds left on the clock', s.feats.quick, 1, 'clock'], ['Workshop Regular', 'Finish all three daily challenges on 5 days', s.feats.dares, 5, 'horse']]
         .map(([name, text, have, need, medal]) => ({name, text, have: Math.min(have, need), need, medal, done: have >= need}));
     }
     // A one-time offer: true the first time it is asked for a key, false ever after.
@@ -170,15 +171,15 @@ const workshopCampaign = (() => {
 
     // ----- the daily challenges -----
     function dares() { const s = peek(), day = today(), mine = s.dare.day === day ? s.dare : {a:0, b:0, c:0, paid:0}; const list = daresOf(day).map(([, goal, text], i) => ({text, goal, done:Math.min(goal, mine['abc'[i]])})); return {paid:mine.paid, ready:!mine.paid && list.every(q => q.done >= q.goal), list}; }
-    // All three done: the prize is whatever the arrow is stopped on. Watching an ad pays the same again, once.
-    let won = null;
-    function claimDare(i) { const s = state(), prize = WINDFALL[i]; if (!prize || !dares().ready) return null; s.dare = {...s.dare, paid:1}; const got = plain(s, ...prize); won = {day:today(), prize}; commit(s); return got; }
-    function doubleDare() { if (!won || won.day !== today()) return false; const s = state(); plain(s, ...won.prize); won = null; commit(s); return true; }
+    // All three done: the prize is whatever the arrow is stopped on.
+    function claimDare(i) { const s = state(), prize = WINDFALL[i]; if (!prize || !dares().ready) return null; s.dare = {...s.dare, paid:1}; const got = plain(s, ...prize); commit(s); return got; }
     // Only new levels count (and the day's puzzle), except for three stars, which can also be won on a level that had one or two.
     // Once every level is won, replays count. The round that completes today's three brings an item.
     function dared(s, {stars, items, fresh, better}) {
       const day = today(), now = s.dare.day === day ? {...s.dare} : {day, a:0, b:0, c:0, paid:0}, list = daresOf(day), counts = fresh || s.completedThrough >= LAST, add = {wins:counts ? 1 : 0, stars:counts ? stars : 0, full:stars === 3 && better ? 1 : 0, clean:counts && !items ? 1 : 0};
+      const was = list.every(([, goal], i) => now['abc'[i]] >= goal);
       list.forEach(([kind, goal], i) => { const k = 'abc'[i]; now[k] = Math.min(goal, now[k]+add[kind]); }); s.dare = now;
+      if (!was && list.every(([, goal], i) => now['abc'[i]] >= goal)) s.feats = {...s.feats, dares:s.feats.dares+1};
       return [];
     }
     // ----- the daily puzzle: a board of its own every day, only with kinds of blocks she has met. Trying costs nothing; solving it pays once. -----
@@ -187,9 +188,9 @@ const workshopCampaign = (() => {
       if (s.puzzle.day !== today()) { s = state(); const all = puzzles.length; let k = 0; while (k < all && puzzles[(s.puzzle.at+k)%all] > s.completedThrough) k++; const id = (s.puzzle.at+k%all)%all; s.puzzle = {...s.puzzle, day:today(), id, at:(id+1)%all, done:0}; s = keep(s); }
       return {...s.puzzle};
     }
-    function winPuzzle(moves, items = 0, found = 0) {
+    function winPuzzle(moves, items = 0, found = 0, quick = false) {
       const q = puzzle(); if (!q || !Number.isSafeInteger(moves) || moves < 1) throw Error('No puzzle today'); const stars = rate(items); if (q.done) return {coins:0, bonus:0, first:false, stars, stamp:null, prizes:[], total:q.total};
-      const s = state(), prizes = []; s.puzzle = {...s.puzzle, done:1, total:s.puzzle.total+1}; s.coins += PUZZLE; prizes.push(...plain(s, 'scratch', s.puzzle.total%PUZZLE_BIG ? 1 : 2)); haul(s); prizes.push(...dared(s, {stars, items, fresh:true, better:true}), ...cheer(s, stars), ...gather(s, Math.min(5, found))); commit(s); return {coins:PUZZLE, bonus:0, first:true, stars, stamp:null, prizes:heap(prizes), total:s.puzzle.total};
+      const s = state(), prizes = []; if (quick) s.feats = {...s.feats, quick:s.feats.quick+1}; s.puzzle = {...s.puzzle, done:1, total:s.puzzle.total+1}; s.coins += PUZZLE; prizes.push(...plain(s, 'scratch', s.puzzle.total%PUZZLE_BIG ? 1 : 2)); haul(s); prizes.push(...dared(s, {stars, items, fresh:true, better:true}), ...cheer(s, stars), ...gather(s, Math.min(5, found))); commit(s); return {coins:PUZZLE, bonus:0, first:true, stars, stamp:null, prizes:heap(prizes), total:s.puzzle.total};
     }
 
     // ----- the shop: a few outfits a day, never the ones only an event brings -----
@@ -243,9 +244,8 @@ const workshopCampaign = (() => {
     function came(s) { const month = today().slice(0, 7), bit = 2**(+today().slice(8)-1); if (s.cal.month !== month) s.cal = {...s.cal, month, seen:0, won:0}; if (s.cal.seen & bit) return false; s.cal = {...s.cal, seen:s.cal.seen+bit}; return true; }
     // The last prize is for every day of the month, however many days that month has.
     const miles = () => { const [y, m] = today().split('-').map(Number), all = new Date(y, m, 0).getDate(); return MILES.map((q, i) => i === MILES.length-1 ? [all, q[1], q[2]] : q); };
-    // A missed day is one before today without a visit; watching an ad brings back the latest of them.
+    // A missed day is one before today without a visit.
     const missed = (seen, day) => { for (let d = day-1; d > 0; d--) if (!(seen & 2**(d-1))) return d; return 0; };
-    function makeUp() { const s = state(); came(s); const d = missed(s.cal.seen, +today().slice(8)); if (!d) return null; s.cal = {...s.cal, seen:s.cal.seen+2**(d-1)}; const got = reached(s); commit(s); return {day:d, got}; }
     const reached = s => miles().flatMap(([days, kind, amount], i) => { if (visits(s.cal.seen) < days || s.cal.won & 1 << i) return []; s.cal = {...s.cal, won:s.cal.won | 1 << i}; return kind === 'toy' ? anyToy(s) : kind === 'tools' ? TOOLS.flatMap(t => plain(s, t, amount)) : plain(s, kind, amount); });
     function checkIn() { const s = state(); if (!came(s)) return false; commit(s); return true; }
     function month() { const s = peek(), now = s.cal.month === today().slice(0, 7), seen = now ? s.cal.seen : 0, won = now ? s.cal.won : 0;
@@ -302,7 +302,7 @@ const workshopCampaign = (() => {
     function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; return out; }
     function become(sex) { const s = state(); s.look = {...s.look, sex:sex === 'man' ? 'man' : 'woman'}; commit(s); }
     function wear(slot, k) { if (k && /^(hat|face|neck|ears|body|beard|scene|frame)$/.test(slot) && !(k.startsWith(slot+'-') && owns(k) && fits(k, man()))) return false; if (k && slot === 'pal' && !peek().shelf[k]) return false; const s = state(); s.look = {...s.look, [slotOf(slot, isMan(s))]:k ?? ''}; if (slot !== 'pal' && s.fresh[k]) { s.fresh = {...s.fresh}; delete s.fresh[k]; } commit(s); return true; }
-    return {state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, doubleDare, train, claimCar, unlimited, buyTime, checkIn, makeUp, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
+    return {state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
   }
   // The seventh level of every section is a hard one, from the second world's second section on: marked on the map, and it pays double.
   const hard = n => n > 60 && n % SECTION === 7;

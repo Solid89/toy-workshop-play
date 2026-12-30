@@ -55,10 +55,11 @@ const workshopStore = (() => {
     // Locked prices (Dec 28/29): no ads, no cosmetic carts. What a pack holds is provisional until it is ruled on.
     function goods() {
       const s = save().peek(), list = [], on = save().live().find(e => e.token), tree = save().tree();
-      list.push({id:'starter', pic:() => art('gift'), name:'Starter Bundle', line:'A good beginning', tag:'Once', price:'$1.99', holds:[['heart', 'All 5 hearts'], ['coins', '1,000 coins'], ...each(2)]});
+      list.push({id:'starter', pic:() => art('gift'), name:'Starter Bundle', line:'A good beginning', tag:'Once', price:'$1.99', holds:[['heart', 'All 5 hearts'], ['coins', '250 coins'], ...each(2)]});
       if (on) list.push({id:'season', pic:() => sticker(on, 46), name:on.name+' Special', line:'A holiday bundle, only while the event is on', tag:workshopEvents.left(on.end-Date.now())+' left', price:'$4.99', holds:[['coins', '1,000 coins'], ['heart', '1 hour of unlimited lives'], ['hammer', '1 hammer'], ['sand', '1 hourglass'], ['freezeIcon', '2 freezes'], ['bulb', '3 hints']]});
       list.push({id:'tools', pic:() => art('hammer'), name:'Tool Pack', line:'Hammers, freezes, hourglasses and hints', price:'$1.99', holds:[...each(2), ['bulb', '2 hints']]});
       for (const [n, price] of [[100, '$0.99'], [350, '$2.99'], [800, '$5.99']]) list.push({id:'coins'+n, pic:() => art('coins'), name:n+' coins', line:n === 100 ? 'A handful' : n === 350 ? 'A good stack' : 'The big pile', price, holds:[['coins', n+' coins']]});
+      list.push({id:'pro', pic:() => art('gift'), name:'Bonus Pack', line:'A bonus chapter, coming soon', tag:'Soon', price:'$5.99', soon:true, holds:[['gift', 'What is inside will be shown here before it opens']]});
       list.push({id:'refill', pic:() => art('heart', 40), name:'Refill hearts', line:'All five, right now', price:C.REFILL+' coins', holds:[['heart', s.hearts >= C.HEARTS ? 'Your hearts are full' : 'Fills all 5 hearts'], ['coins', 'You have '+s.coins.toLocaleString('en-US')+' coins']], buy:() => save().refill(), off:s.hearts >= C.HEARTS || s.coins < C.REFILL, why:s.hearts >= C.HEARTS ? 'Hearts are full' : s.coins < C.REFILL ? 'Not enough coins' : ''});
       return {list, tree};
     }
@@ -95,7 +96,7 @@ const workshopStore = (() => {
     }
     function detail(g, back = open) {
       const lines = g.holds.map(([pic, text]) => el('li', '', pic ? art(pic, 34) : g.on ? sticker(g.on, 34) : el('span'), el('span', '', text)));
-      info(g.name, g.line, [[g.off && g.why ? g.why : g.buy ? 'Buy for '+g.price : money(g), () => { if (g.buy?.()) { sfx('coin'); refresh(); } back(); }, 'go', !g.buy || Boolean(g.off)], ['Back', back]], false, {store:season(), parts:[el('div', 'shown', g.pic()), el('ul', 'holds', ...lines)]});
+      info(g.name, g.line, [[g.soon ? 'Coming soon' : g.off && g.why ? g.why : g.buy ? 'Buy for '+g.price : money(g), () => { if (g.buy?.()) { sfx('coin'); refresh(); } back(); }, 'go', !g.buy || Boolean(g.off)], ['Back', back]], false, {store:season(), parts:[el('div', 'shown', g.pic()), el('ul', 'holds', ...lines)]});
     }
     function open() {
       const {list, tree} = goods(), coins = save().peek().coins, pill = el('span', 'coinpill', el('img', 'coin'), el('b', '', coins.toLocaleString('en-US')));

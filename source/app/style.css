@@ -304,3 +304,4 @@ dialog[data-store] #dialog-body:empty{display:none}
 #dialog button.good:focus,#dialog button.good:focus-visible{outline:none}#dialog button.good:focus-visible{filter:brightness(1.07)}
 #extras .sign{padding:30px 24px 12px;line-height:1.2}
 #dialog button.good .price.off{filter:grayscale(.6) brightness(.8)}
+#extras .medal.bronze_clock::after{background-image:url(ui/popup/ach_medal_bronze_cup.webp)}

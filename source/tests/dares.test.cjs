@@ -5,7 +5,7 @@ test('three challenges a day; all three done pays one item, once, and the next d
   let now=new Date(2026,7,3,12);const m=mem(),g=C.open(m,{clock:()=>now,random:()=>0}),tools=()=>{const v=g.peek().inventory;return v.freeze+v.hammer+v.sand;};
   a.equal(g.dares().list.length,3);a.ok(g.dares().list.every(q=>q.done===0&&q.goal>=1));
   g.state();a.equal(g.claimDare(2),null);for(let k=1;k<=12;k++)g.win(k,9,0);
-  a.ok(g.dares().ready);const had=tools();a.equal(g.claimDare(2)[0].kind,'hammer');a.equal(tools(),had+1);a.equal(g.claimDare(2),null);a.equal(g.doubleDare(),true);a.equal(tools(),had+2);a.equal(g.doubleDare(),false);a.ok(g.dares().list.every(q=>q.done===q.goal));a.equal(g.state().dare.paid,1);
+  a.ok(g.dares().ready);const had=tools();a.equal(g.claimDare(2)[0].kind,'hammer');a.equal(tools(),had+1);a.equal(g.claimDare(2),null);a.equal(tools(),had+1);a.ok(g.dares().list.every(q=>q.done===q.goal));a.equal(g.state().dare.paid,1);
   now=new Date(2026,7,4,12);g.forget();a.equal(g.dares().paid,0);a.ok(g.dares().list.every(q=>q.done===0));
 });
 test('every challenge can be counted, and an older save without them opens',()=>{

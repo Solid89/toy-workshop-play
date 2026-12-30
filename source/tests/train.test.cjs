@@ -26,7 +26,8 @@ test('the train runs toward its front: collected cars leave, and only the first 
 });
 test('the medals count from the save: first win, stars and perfect levels',()=>{
   const now=new Date(2026,7,3,12),g=C.open(mem(),{clock:()=>now,random:()=>.5});g.state();
-  let m=g.achievements();a.equal(m.length,6);a.ok(m.every(q=>!q.done&&q.have===0));
+  let m=g.achievements();a.equal(m.length,8);a.ok(m.every(q=>!q.done&&q.have===0));
   for(let n=1;n<=10;n++)g.win(n,9,0);m=g.achievements();
-  a.ok(m[0].done);a.ok(m[1].have>0);a.equal(m[1].need,25);a.ok(m[5].have===10&&!m[5].done);
+  a.ok(m[0].done);a.ok(m[1].have>0);a.equal(m[1].need,25);a.ok(m[5].have===10&&!m[5].done);a.equal(m[6].name,'Quick Finish');a.equal(m[6].have,0);a.equal(m[7].name,'Workshop Regular');a.ok(m[7].have<=5);
+  g.win(11,9,0,0,0,true);m=g.achievements();a.ok(m[6].done&&m[6].have===1,'a win with 30 seconds left');g.win(12,9,0,0,0,false);a.equal(g.achievements()[6].have,1,'a slow win adds nothing');
 });

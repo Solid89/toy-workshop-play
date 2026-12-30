@@ -15,7 +15,6 @@ test('hearts for coins, one offer a day, and the bonus pile grows with the token
   a.equal(g.offer(),true);a.equal(g.offer(),false);to(2026,11,11);a.equal(g.offer(),true);
   g.win(101,9,0,0,3);const t=g.tree();a.equal(t.canes,3);a.equal(t.have,3);a.equal(t.lots.length,0);for(let n=102;n<=108;n++)g.win(n,9,0,0,3);a.equal(g.tree().canes,24);a.equal(g.tree().lots.length,1);
 });
-test('the last prize takes every day of the month, and an ad makes up a missed one',()=>{
+test('the last prize takes every day of the month',()=>{
   a.equal(at(2026,1,3).g.month().miles.at(-1).days,28);a.equal(at(2026,3,3).g.month().miles.at(-1).days,30);a.equal(at(2026,11,3).g.month().miles.at(-1).days,31);
-  const {g}=at(2026,11,5);g.checkIn();a.equal(g.month().missed,4);for(const d of [4,3,2])a.equal(g.makeUp().day,d);const last=g.makeUp();a.equal(last.day,1);a.ok(last.got.length);a.equal(g.month().visits,5);a.equal(g.month().missed,0);a.equal(g.makeUp(),null);
 });
