@@ -34,7 +34,7 @@ test('a gift reminder tomorrow, a miss-you after three and after seven days, the
 });
 test('never more than one a day; an ending event wins over the others and is the day before its last day',()=>{
   const end=new Date(2026,11,14).getTime(),p=N.plan(on(),at(10),[{name:'Winter Fair',end}]),days=p.map(q=>new Date(q.at).getDate());
-  a.equal(new Set(days).size,days.length);a.ok(days.includes(12));const e=p.find(q=>q.kind==='event');a.equal(new Date(e.at).getDate(),12);a.match(e.title,/Winter Fair ends tomorrow/);
+  a.equal(new Set(days).size,days.length);a.ok(days.includes(12));const e=p.find(q=>q.kind==='event');a.equal(new Date(e.at).getDate(),12);a.match(e.title,/^⏳ Winter Fair ends tomorrow$/);
   a.equal(p.filter(q=>new Date(q.at).getDate()===12).length,1);
 });
 test('an event that ends today or tomorrow gets no reminder, and none ever lands in the past',()=>{

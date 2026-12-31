@@ -14,10 +14,10 @@ const workshopNative = (() => {
   const fresh = (items, sent, field) => items.filter(q => q[field] > 0 && sent[q.id] !== q[field]);
   // ----- reminders: at most one a day, between 10:00 and 20:00, only the next week, nothing after the last 'miss you' -----
   const LINES = {   // DRAFT wording, waiting for Kelly's yes before it ships
-    gift:[`Your daily gift is ready`, `Something small is waiting in the workshop.`],
-    miss3:[`The workshop misses you`, `The robot saved your spot. Come and play a level.`],
-    miss7:[`Still here, whenever you are`, `Your toys are waiting. No rush.`],
-    event:name => [`${name} ends tomorrow`, `One more day to collect the special toys.`]};
+    gift:[`🎁 Your daily gift is ready`, `Something small is waiting in the workshop.`],
+    miss3:[`🤖 The workshop misses you`, `The robot saved your spot. Come and play a level.`],
+    miss7:[`🧸 Still here, whenever you are`, `Your toys are waiting. No rush.`],
+    event:name => [`⏳ ${name} ends tomorrow`, `One more day to collect the special toys.`]};
   const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n, 10, 30);
   // events: [{name, end}] with end in ms (the first moment it is over). Returns [{id, at, kind, title, body}], earliest first.
   function plan(s, now, events = []) {
