@@ -344,3 +344,6 @@ She does not want anything to reward holding items back. `BONUS` in `app/campaig
 - Main page: the words under Daily, Events, Shop and Achievements are gone (the buttons keep their spoken labels). The stray white specks in `ui/main/btn_shop_blank.webp` and `btn_achievements_blank.webp` are painted out.
 - "Who is playing?" now comes after the opening page's tap, not behind it; the daily calendar waits until it is answered.
 
+## Worlds 2-6 themed to their stations (Drizzle's ruling 14:46 EST Dec 31: keep the scrolling map, the pictures are reference only)
+`app/worlds.js` rows for Candy Factory (green and red, gold stripes, sprinkles), Frosty Orbit (night blues, icing-white edge like snow, glitter), Dino Jungle (jungle greens, leaves, petals), Screwdriver Bay (sea blue, wave foam, bubbles) and Layer Cake Peaks (frosting pinks, dripping edge, sprinkles): new cloth colours, patterns, trim and air, and new beside-the-track toys. The toy sheets `app/scenes/t02..t06.webp` are made by `tools/make_props.py` from the toy shelves (`app/toys/*.webp`), in the same order as each world's `toys` list; change both together. The reference pictures stay in `design-assets/world-backgrounds/`, unused by the game.
+
