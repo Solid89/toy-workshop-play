@@ -42,7 +42,16 @@ const workshopGame = (() => {
     const setUp = p => { p.engine = GEO.create(p.level, shapes); p.below = p.engine.lifted().length > 0; p.glide = workshopGlide.create(p.engine, shapes, GEO.occupiedCells); p.knots = knots(p.engine); };
     function start(n) {
       const {level, intro} = workshopLevels.decode(workshopCampaignData.lines[n-1], n), s = save().peek(), first = n === s.completedThrough+1, hard = C.hard(n); begin_({n, level, title:'Level ' + n, sub:hard ? 'HARD · DOUBLE COINS' : workshopWorlds.world(n).name.toUpperCase(), hard}, first || s.completedThrough === C.LAST ? 3 : 1);
-      say((hard ? 'Hard level ' : 'Level ') + n + '. ' + play.world.name + '. Drag blocks to the exit of their color.'); if (hard && first) { play.robot.poke('jump', now()); play.word = {text:'A hard one! It pays double.', t0:now(), ms:3200}; sfx('bot_wow', {wait:.35}); } if (n <= s.completedThrough) welcome(play); else if (level.news && NEWS[level.news]) { play.robot.poke('wave', now()); play.word = {text:NEWS[level.news], t0:now(), ms:5200}; sfx('bot_wow', {wait:.35}); say(NEWS[level.news]); } return n === 1 ? 'move' : intro;
+      say((hard ? 'Hard level ' : 'Level ') + n + '. ' + play.world.name + '. Drag blocks to the exit of their color.'); if (hard && first) { play.robot.poke('jump', now()); play.word = {text:'A hard one! It pays double.', t0:now(), ms:3200}; sfx('bot_wow', {wait:.35}); } if (first && n <= 3 && !hard) play.coach = {left:[0, 99, 1, 0][n], since:now(), said:0, line:COACH[n]}; if (n <= s.completedThrough) welcome(play); else if (level.news && NEWS[level.news]) { play.robot.poke('wave', now()); play.word = {text:NEWS[level.news], t0:now(), ms:5200}; sfx('bot_wow', {wait:.35}); say(NEWS[level.news]); } return n === 1 ? 'move' : intro;
+    }
+    // The first three levels, played for the first time: a finger shows the first moves (level 1 every move, level 2 the first), and the robot says what the level is about. It never stops her; any touch carries on as usual.
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), COACH = [null, null, 'Blocks get in each other’s way. Slide one aside!', 'Clear every block before the clock runs out. Fewer moves earn more stars.'];
+    function coaching(p) {
+      const c = p.coach; if (!c) return; if (!running()) { c.since = now(); return; }
+      if (c.line && !c.said && now()-c.since > 700 && !(p.word && now()-p.word.t0 < p.word.ms)) { c.said = 1; p.robot.poke('wave', now()); p.word = {text:c.line, t0:now(), ms:5200}; say(c.line); }
+      if (p.hint || c.left <= 0 || now()-c.since < 1500) return;
+      const found = followRoute(p) ?? p.engine.hint(); if (!found) return; const q = find(found.id); c.left--; p.hint = {...found, cells:cellsOf(q), column:q.column, row:q.row, t0:now(), coach:true};
+      if (!c.line) { const text = found.turn ? 'Tap the glowing block to turn it.' : found.out ? 'Take the glowing block out through the door of its color!' : 'Drag the glowing block where the arrow points.'; p.robot.poke('wave', now()); p.word = {text, t0:now(), ms:4200}; say(text); }
     }
     const NEWS = {shape:'New: some squares are blocked. Go around them!', t:'New block shape: the T!', z:'New block shape: the zigzag!', x:'New block shape: the cross!', rest:'New: an exit rests after use. Use another to wake it.', bomb:'New: a bomb! Get it out in time or lose a star.', lift:'New: clear the brass square and more blocks come up!'};
     // A level she has already finished: he is glad to see it again.
@@ -182,7 +191,7 @@ const workshopGame = (() => {
     }
     // Counts the move, then the alarms.
     function record(p, result) {
-      if (result.exited || result.peeled || result.destroyed || result.dx || result.dy) p.hint = null;
+      if (result.exited || result.peeled || result.destroyed || result.dx || result.dy) { p.hint = null; if (p.coach) p.coach.since = now(); }
       const counts = result.exited || result.peeled || result.destroyed || result.dx || result.dy, round = p.session.record(result, p.engine.snapshot().length); if (round.state === 'won') return finish(round); if (!counts || result.destroyed) return;
       p.engine.countDrag(); const rung = p.engine.ringing(); if (rung.length) return fail(rung); if (p.engine.snapshot().some(q => p.engine.alarmLeft(q.id) <= 2 && q.alarm)) sfx('warn', {gain:.6});
     }
@@ -222,7 +231,7 @@ const workshopGame = (() => {
     function useSand() { const p = play; if (!running() || shop('sand', 'Hourglass') || p.gain) return; begin(p); if (p.session.addTime(SAND, () => save().spend('sand'))) { useItem(p); sfx('sand'); note('+' + SAND + ' seconds'); p.gain = {ms:SAND*1000, text:'+' + SAND + 's', a:tween(1000, () => { p.gain = null; })}; } }
     // The lightbulb shows a move that works from where the blocks stand now. Nothing is charged when there is none to show.
     function useHint() {
-      const p = play; if (!running() || p.hint || shopHint()) return; const found = followRoute(p) ?? p.engine.hint(); if (!found) { sfx('bump'); return note('No easy move from here. Try starting the board over.'); }
+      const p = play; if (!running() || (p.hint && !p.hint.coach) || shopHint()) return; const found = followRoute(p) ?? p.engine.hint(); if (!found) { sfx('bump'); return note('No easy move from here. Try starting the board over.'); }
       begin(p); if (!p.session.canCommit() || !save().spend('hint')) return; const q = find(found.id); p.hint = {...found, cells:cellsOf(q), column:q.column, row:q.row, t0:now()}; useItem(p); sfx('sand'); note(found.turn ? 'Tap the shining block to turn it' : found.out ?? found.gateId ? 'Take the shining block out' : 'Move the shining block here', 4000);
     }
     // The next drag of the solved way, while the board still stands somewhere along it.
@@ -242,6 +251,11 @@ const workshopGame = (() => {
       if (ax || ay) { g.setLineDash([9, 8]); shape(ax, ay); g.stroke(); g.setLineDash([]); }
       const path = [mid(0, 0), ...(h.path ?? [[ax, ay]]).map(([x, y]) => mid(x, y))]; if (h.way) { const [x, y] = mid(ax, ay); path.push([x+h.way[0]*b.s*1.6, y+h.way[1]*b.s*1.6]); }
       g.lineWidth = 8; g.beginPath(); path.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+      if (h.coach) { // the finger: it presses at the block, slides along the way, lets go, and starts again
+        const ends = h.way ? [...path] : path, seg = ends.slice(1).map((q, i) => Math.hypot(q[0]-ends[i][0], q[1]-ends[i][1])), all = seg.reduce((a, c) => a+c, 0), f = calm() ? .6 : ((now()-h.t0) % 2600)/2600, m = clamp((f-.2)/.55, 0, 1), e = m*m*(3-2*m);
+        let d = all*e, i = 0; while (i < seg.length-1 && d > seg[i]) d -= seg[i++]; const A = ends[i], B = ends[i+1] ?? A, u = seg[i] ? d/seg[i] : 0, fx = A[0]+(B[0]-A[0])*u, fy = A[1]+(B[1]-A[1])*u, alpha = f < .12 ? f/.12 : f > .88 ? (1-f)/.12 : 1, down = f > .12 && f < .85;
+        g.save(); g.globalAlpha = clamp(alpha, 0, 1); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 6; g.fillStyle = down ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(fx, fy, down ? 30 : 36, 0, 7); g.fill(); g.shadowColor = 'transparent'; g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.beginPath(); g.arc(fx, fy, down ? 30 : 36, 0, 7); g.stroke(); g.restore();
+      }
       if (path.length < 2 && !h.way) return void g.restore(); const [x, y] = path.at(-1), [px, py] = path.findLast(q => q[0] !== x || q[1] !== y) ?? [x, y-1], a = Math.atan2(y-py, x-px); g.fillStyle = '#fff1a8'; g.beginPath(); g.moveTo(x+Math.cos(a)*20, y+Math.sin(a)*20); g.lineTo(x+Math.cos(a+2.4)*20, y+Math.sin(a+2.4)*20); g.lineTo(x+Math.cos(a-2.4)*20, y+Math.sin(a-2.4)*20); g.closePath(); g.fill(); g.restore();
     }
     function useHammer() { const p = play; if (!p || p.result) return; if (p.armed) { p.armed = false; sfx('tap'); return note('Hammer put away'); } if (!running() || shop('hammer', 'Hammer')) return; p.armed = true; sfx('swish'); note('Tap a block to break it', 8000); }
@@ -354,7 +368,7 @@ const workshopGame = (() => {
       g.save(); D.openings(g, gates, b); g.clip(); const up = q => +(q.id === p.held || q.id === p.mate);
       const coming = p.rising?.ids; for (const q of [...pieces].sort((a, c) => up(a)-up(c) || a.row-c.row)) { if (coming?.has(q.id)) continue; if (q.crate) { const [cx, cy] = cellsOf(q)[0]; if (engine.crateAt(q.column+cx, q.row+cy)) continue; } put(q, ...at(q), state(p, q)); }
       if (p.rising) workshopMech.shaft(g, b, L.lift, prog(p.rising.a), () => { for (const q of pieces) if (p.rising.ids.has(q.id)) put(q, ...at(q), state(p, q)); });
-      drawHint(p, b, sq);
+      coaching(p); drawHint(p, b, sq);
       for (const ends of p.knots) { const [u, v] = ends.map(([id, c]) => { const q = pieces.find(k => k.id === id); if (!q) return null; const [x, y] = at(q); return [x+(c[0]+.5)*b.s, y+(c[1]+.5)*b.s]; }); if (u && v) X.rope(g, b.s, u, v); } for (const f of p.ropes) X.rope(g, b.s, ...f.ends.map(([x, y]) => sq(x, y)), prog(f.a));
       for (const c of L.crates ?? []) if (c.open > engine.exitCount()) D.crate(g, b, {...c, left:c.open-engine.exitCount()}); g.restore();
       // A departing block squares up with the opening, then accelerates over the chute floor and under the lip, as if drawn in.
