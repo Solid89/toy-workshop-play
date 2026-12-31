@@ -5,7 +5,7 @@ const mem=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=
 test('a level starts with three stars; each item costs one and the last stays until time runs out',()=>{
   a.deepEqual([0,1,2,3,9].map(C.rate),[3,2,1,1,1]);
 });
-test('the bonus is for using no items, is paid once, and the best stars are kept',()=>{
+test('playing without items pays no coins, and the best stars are kept',()=>{
   const s=mem(),c=C.open(s);let r=c.win(1,80,1);a.deepEqual([r.stars,r.bonus,r.coins],[2,0,50]);
   r=c.win(1,80);a.deepEqual([r.stars,r.bonus,r.coins],[3,C.BONUS,0]);r=c.win(1,7);a.equal(r.bonus,0);c.win(1,30,2);
   const kept=C.open(s).state();a.equal(kept.stars['level-001'],3);a.equal(kept.coins,C.GIFT.coins+50+C.BONUS);

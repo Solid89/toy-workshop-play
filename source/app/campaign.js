@@ -6,7 +6,7 @@ const workshopCampaign = (() => {
   const SHELVES = node ? require('./toys/shelves.json') : workshopToys, CLOTHES = node ? require('./avatar/avatar.json') : workshopWardrobe, WARDROBE = CLOTHES.names;
   const LAST = 1000, SECTION = 10, WORLD = 50, GIFT = {coins:500, freeze:3, hammer:3, sand:3}, HEARTS = saves.HEARTS;
   const PRICE = {freeze:300, hammer:500, sand:400}, TOOLS = Object.keys(PRICE), HINT = 600;   // the lightbulb is bought like a tool but is never a prize of the rounds
-  const BONUS = 25;
+  const BONUS = 0;                                               // no coins for playing without items: nothing rewards holding items back
   // Every level starts with three stars. Each item used costs one; the last only falls when time runs out.
   const rate = (items = 0) => Math.max(1, 3 - items);
   const id = n => 'level-' + String(n).padStart(3,'0'), worldOf = n => Math.ceil(n/WORLD), sectionOf = n => Math.ceil(n/SECTION), two = n => String(n).padStart(2,'0');
@@ -56,7 +56,7 @@ const workshopCampaign = (() => {
   // Three challenges a day, one out of each row: [what is counted, how many, what it says]. All three done wins one item.
   const DARES = [[['wins', 3, 'Win 3 new levels'], ['wins', 5, 'Win 5 new levels']],
     [['stars', 7, 'Earn 7 stars on new levels'], ['stars', 12, 'Earn 12 stars on new levels'], ['full', 2, 'Win 2 levels with all three stars']],
-    [['clean', 1, 'Win a new level without using items'], ['clean', 3, 'Win 3 new levels without using items']]];
+    [['wins', 1, 'Win a new level'], ['wins', 2, 'Win 2 new levels'], ['full', 1, 'Win a level with all three stars']]];
   // The calendar: [visits in the month, what it wins, how many]. And what hearts cost in coins.
   const MILES = [[5,'coins',200], [10,'hammer',1], [15,'tools',1], [20,'scratch',2], [31,'toy',1]], REFILL = 900;
   // The family's word, kept only as a fingerprint.
