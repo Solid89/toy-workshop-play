@@ -16,9 +16,9 @@ S = 8; big = im.resize((im.width * S, im.height * S), Image.LANCZOS); d = ImageD
 for (x0, y0, x1, y1) in boxes:
     d.rectangle([(x0 - 1) * S, (y0 - 1) * S, (x1 + 1) * S, (y1 + 4) * S], fill=paper + (255,))   # also wipes the faint shadow under each tick
     d.rounded_rectangle([x0 * S + S, y0 * S + S, x1 * S - S, y1 * S - S], radius=4 * S, outline=(176, 112, 52, 255), width=int(1.6 * S))
-big.resize(im.size, Image.LANCZOS).save(A + 'btn_daily_clip_empty.webp', quality=95, method=6)
+big.resize(im.size, Image.LANCZOS).save('app/art/btn_daily_clip_empty.webp', quality=95, method=6)
 
 # the ticked boxes alone, on a clear ground, so a tick can be laid over the empty box without a paler patch showing
 from PIL import ImageFilter
 m = Image.fromarray((green * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7))
-ticks = im.copy(); ticks.putalpha(m); ticks.save(A + 'btn_daily_ticks.webp', quality=95, method=6, exact=True)
+ticks = im.copy(); ticks.putalpha(m); ticks.save('app/art/btn_daily_ticks.webp', quality=95, method=6, exact=True)

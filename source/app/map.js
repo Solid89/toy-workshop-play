@@ -427,7 +427,7 @@ const workshopMap = (() => {
       const r = PAGE.row, x1 = (1024-(4*r.w+3*r.gap))/2, y = H-PAGE.bottom;
       for (const [i, [id, word]] of [['btn_daily_blank', 'Daily'], ['btn_events_blank', 'Events'], ['btn_shop_blank', 'Shop'], ['btn_achievements_blank', 'Achievements']].entries()) { const x = x1+i*(r.w+r.gap); shadowed('row'+id, x, y, r.w, r.h, q => q.drawImage(ui(id), x, y, r.w, r.h));
         if (i === 0) { // the clipboard is its own piece: once the three tasks are done it turns on its centre and jiggles, now and again, until the prize is taken
-          const c = ui('btn_daily_clip_empty'), ticked = ui('btn_daily_ticks'), dares = env.save().dares(), k = r.w/240, cx = x+121*k, cy = y+93*k, ph = (now()%4200)/1000, wob = !calm() && ph < 1.1 && dares.ready ? Math.sin(ph*TAU*3.2)*(1-ph/1.1)*.2 : 0;
+          const c = img['btn_daily_clip_empty'], ticked = img['btn_daily_ticks'], dares = env.save().dares(), k = r.w/240, cx = x+121*k, cy = y+93*k, ph = (now()%4200)/1000, wob = !calm() && ph < 1.1 && dares.ready ? Math.sin(ph*TAU*3.2)*(1-ph/1.1)*.2 : 0;
           g.save(); g.translate(cx, cy); g.rotate(wob); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; g.shadowOffsetY = 4; g.drawImage(c, (57-121)*k, (18-93)*k, c.width*k, c.height*k);
           // a tick appears only when that task is done (boxes cut from tools/clip_boxes.py)
           dares.list.forEach((q, i) => { if (q.done < q.goal) return; const [bx, by, bw, bh] = [[24, 52, 31, 29], [25, 79, 30, 29], [25, 106, 30, 29]][i]; g.drawImage(ticked, bx, by, bw, bh, (57+bx-121)*k, (18+by-93)*k, bw*k, bh*k); });
