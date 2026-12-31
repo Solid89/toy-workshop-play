@@ -3,7 +3,7 @@ const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)
 const at=(y,m,d,edit)=>{let now=new Date(y,m,d,12);const s=mem(),g=C.open(s,{clock:()=>now,random:()=>.5});g.state();if(edit){const q=JSON.parse(s.getItem('toy-workshop.save'));edit(q);s.setItem('toy-workshop.save',JSON.stringify(q));g.forget();}return {g,to:(...t)=>{now=new Date(...t,12);g.forget();}};};
 test('every visit is kept, each reward is paid once, and a new month starts over',()=>{
   const {g,to}=at(2026,7,1);let got=[];for(let d=1;d<=31;d++){to(2026,7,d);g.checkIn();a.equal(g.checkIn(),false);got.push(g.claimGift().length);a.equal(g.month().visits,d);}
-  a.ok(g.month().miles.every(q=>q.won));a.deepEqual(got.map((n,i)=>n>1?i+1:0).filter(Boolean),got.map((n,i)=>[5,10,15,20,31].includes(i+1)&&n>1?i+1:0).filter(Boolean));a.ok(got[4]>1&&got[30]>1);
+  a.ok(g.month().miles.every(q=>q.won));a.deepEqual(got.map((n,i)=>n>1?i+1:0).filter(Boolean),got.map((n,i)=>[3,5,7,10,14,15,20,30,31].includes(i+1)&&n>1?i+1:0).filter(Boolean));a.ok(got[4]>1&&got[30]>1);
   to(2026,8,1);a.equal(g.month().visits,0);a.ok(g.month().miles.every(q=>!q.won));
 });
 test('love notes open for the family word or for who has used them',()=>{

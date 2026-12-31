@@ -65,13 +65,27 @@ test('syncing in another device\'s copy keeps both players\' progress, sets the 
 test('the daily streak counts days in a row, starts over after a missed day, and keeps the best',()=>{
   let day=new Date(2026,11,10,12),st=mem();const open=()=>C.open(st,{clock:()=>day});
   const come=(d)=>{day=new Date(2026,11,d,12);const c=open();c.checkIn();return c.streak();};
-  a.deepEqual(come(10),{count:1,best:1});a.deepEqual(come(10),{count:1,best:1});a.deepEqual(come(11),{count:2,best:2});a.deepEqual(come(12),{count:3,best:3});
-  a.deepEqual(come(15),{count:1,best:3});a.deepEqual(come(16),{count:2,best:3});
+  a.deepEqual(come(10),{count:1,best:1,next:3});a.deepEqual(come(10),{count:1,best:1,next:3});a.deepEqual(come(11),{count:2,best:2,next:3});a.deepEqual(come(12),{count:3,best:3,next:3});
+  a.deepEqual(come(15),{count:1,best:3,next:3});a.deepEqual(come(16),{count:2,best:3,next:3});
   day=new Date(2026,11,20,12);a.equal(open().streak().count,0);                  // a streak she has not kept up shows nothing until she comes by
   day=new Date(2027,0,1,12);st=mem();come(0);                                      // across a month and a year
   day=new Date(2026,11,31,12);st=mem();open().checkIn();day=new Date(2027,0,1,12);open().checkIn();a.equal(open().streak().count,2);
 });
 test('the calendar knows the streak, and merging keeps the further-on one and the best of both',()=>{
-  const x={...base(),streak:{day:'2026-12-10',count:4,best:4}},y={...base(),streak:{day:'2026-12-12',count:2,best:9}};
-  const m=M.merge(x,y);a.deepEqual(m.streak,{day:'2026-12-12',count:2,best:9});S.decode(JSON.stringify({...m,revision:5}));
+  const x={...base(),streak:{day:'2026-12-10',count:4,best:4,paid:3}},y={...base(),streak:{day:'2026-12-12',count:2,best:9,paid:0}};
+  const m=M.merge(x,y);a.deepEqual(m.streak,{day:'2026-12-12',count:2,best:9,paid:2});S.decode(JSON.stringify({...m,revision:5}));
+});
+
+test('days in a row pay gifts once for each run: coins at 3, tools at 7, and nothing is paid twice',()=>{
+  let day=new Date(2026,11,1,12);const st=mem(),open=()=>C.open(st,{clock:()=>day,random:()=>.5});
+  const claim=d=>{day=new Date(2026,11,d,12);const c=open();c.checkIn();const before=c.peek().coins,got=c.claimGift();return {c,got,coins:c.peek().coins-before};};
+  claim(1);claim(2);const third=claim(3);a.ok(third.got.some(p=>p.kind==='coins'&&p.amount===100),'3 days pays 100 coins');a.equal(third.c.peek().streak.paid,3);
+  a.equal(third.c.streak().next,7);
+  for(let d=4;d<=6;d++)claim(d);const seventh=claim(7);a.ok(['freeze','hammer','sand'].every(k=>seventh.got.some(p=>p.kind===k)),'7 days pays the tools');
+  claim(10);const again=claim(11);a.ok(!again.got.some(p=>p.kind==='tools'),'a new run does not pay the old gifts early');a.equal(again.c.peek().streak.paid,0);
+});
+test('older saves without the paid mark still open, and merging never pays a gift twice',()=>{
+  const old={...base(),streak:{day:'2026-12-10',count:4,best:4}};a.equal(S.decode(JSON.stringify({...old,revision:5})).streak.paid,0);
+  const x={...base(),streak:{day:'2026-12-10',count:8,best:8,paid:7}},y={...base(),streak:{day:'2026-12-10',count:8,best:8,paid:3}};a.equal(M.merge(x,y).streak.paid,7);
+  const z={...base(),streak:{day:'2026-12-12',count:1,best:9,paid:0}};a.equal(M.merge(x,z).streak.paid,1);
 });

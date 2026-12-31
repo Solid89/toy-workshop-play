@@ -242,7 +242,7 @@ const workshopCampaign = (() => {
     // ----- daily gift -----
     const giftReady = () => peek().daily.day !== today();
     const nextGift = () => GIFTS[peek().daily.count % GIFTS.length];
-    function claimGift() { const s = state(); if (s.daily.day === today()) return null; const [kind, amount] = GIFTS[s.daily.count % GIFTS.length], got = kind === 'toy' ? anyToy(s) : plain(s, kind, amount); s.daily = {day:today(), count:s.daily.count+1}; came(s); got.push(...reached(s)); commit(s); return got; }
+    function claimGift() { const s = state(); if (s.daily.day === today()) return null; const [kind, amount] = GIFTS[s.daily.count % GIFTS.length], got = kind === 'toy' ? anyToy(s) : plain(s, kind, amount); s.daily = {day:today(), count:s.daily.count+1}; came(s); marched(s); got.push(...reached(s), ...runGifts(s)); commit(s); return got; }
 
     // ----- the calendar of the month: every day she comes by is kept, and enough of them win something -----
     const visits = seen => seen.toString(2).split('1').length-1;
@@ -254,11 +254,14 @@ const workshopCampaign = (() => {
     const reached = s => miles().flatMap(([days, kind, amount], i) => { if (visits(s.cal.seen) < days || s.cal.won & 1 << i) return []; s.cal = {...s.cal, won:s.cal.won | 1 << i}; return kind === 'toy' ? anyToy(s) : kind === 'tools' ? TOOLS.flatMap(t => plain(s, t, amount)) : plain(s, kind, amount); });
     // The streak: days in a row she has come by. A day missed starts it over at one (no scolding); the best one is kept.
     const before = d => { const [y, m, n] = d.split('-').map(Number); return localDay(new Date(y, m-1, n-1)); };
-    function marched(s) { const day = today(); if (s.streak.day === day) return false; const count = s.streak.day === before(day) ? s.streak.count+1 : 1; s.streak = {day, count, best:Math.max(s.streak.best, count)}; return true; }
-    const streak = () => { const q = peek().streak, day = today(); return {count:q.day === day || q.day === before(day) ? q.count : 0, best:q.best}; };
+    function marched(s) { const day = today(); if (s.streak.day === day) return false; const count = s.streak.day === before(day) ? s.streak.count+1 : 1; s.streak = {day, count, best:Math.max(s.streak.best, count), paid:count === 1 ? 0 : s.streak.paid}; return true; }
+    // Gifts for days in a row, paid once for each run (with the day's gift): coins, tools, more coins, a toy, then an outfit item.
+    const RUN = [[3,'coins',100], [7,'tools',1], [14,'coins',300], [30,'toy',1], [60,'item',1]];
+    const runGifts = s => RUN.flatMap(([days, kind, amount]) => { if (s.streak.count < days || s.streak.paid >= days) return []; s.streak = {...s.streak, paid:days}; return kind === 'toy' ? anyToy(s) : kind === 'item' ? anyItem(s) : kind === 'tools' ? TOOLS.flatMap(t => plain(s, t, amount)) : plain(s, kind, amount); });
+    const streak = () => { const q = peek().streak, day = today(), count = q.day === day || q.day === before(day) ? q.count : 0, next = RUN.find(r => r[0] >= count && r[0] > (count ? q.paid : 0)); return {count, best:q.best, next:next ? next[0] : 0}; };
     function checkIn() { const s = state(), a = came(s), b = marched(s); if (!a && !b) return false; commit(s); return true; }
     function month() { const s = peek(), now = s.cal.month === today().slice(0, 7), seen = now ? s.cal.seen : 0, won = now ? s.cal.won : 0;
-      return {streak:streak().count, day:+today().slice(8), seen, visits:visits(seen), ready:giftReady(), missed:missed(seen, +today().slice(8)), miles:miles().map(([days, kind, amount], i) => ({days, kind, amount, won:Boolean(won & 1 << i)}))}; }
+      return {streak:streak().count, streakNext:streak().next, day:+today().slice(8), seen, visits:visits(seen), ready:giftReady(), missed:missed(seen, +today().slice(8)), miles:miles().map(([days, kind, amount], i) => ({days, kind, amount, won:Boolean(won & 1 << i)}))}; }
 
     // ----- the family's word opens the love notes; who has used them keeps them -----
     const family = () => { const s = peek(); return Boolean(s.marks.family) || s.love.total > 0 || s.love.done.length > 0; };

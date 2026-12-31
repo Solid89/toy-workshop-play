@@ -325,3 +325,6 @@ Kelly's ruling: the exits use the clean arched doorway from `app/ui/gameplay/blu
 
 ## World names (Kelly, Dec 31)
 Worlds 2 to 6 are now Candy Factory, Frosty Orbit, Dino Jungle, Screwdriver Bay and Layer Cake Peaks (were Clockwork Atelier, Candy Kitchen, Gift-Wrap Hall, Parade Street, Paint Studio); each has five new area names. Names only: colours, backgrounds, trophy art and toys are still the old themes, so a world's look does not yet match its name (e.g. Candy Factory still shows gears and clocks). Where names live: `app/worlds.js`, `WORLDS` in `app/campaign.js`, the trophy names in `app/toys/shelves.json`.
+
+## Streak gifts (Kelly ruled, Dec 31)
+Days in a row now pay once per run, with the day's gift (claimGift): 3 days 100 coins, 7 days one of each tool, 14 days 300 coins, 30 days a toy, 60 days an outfit item (`RUN` in `app/campaign.js`). The save's `streak` gains `paid` (the highest gift already paid in this run; 0 when a run starts over); older saves without it still load (`saves.js` fills 0). Merge keeps `paid` so a gift is never paid twice. The calendar says "a gift at N". Not in the browser feature check: timing-based "lose" animation checks in `tests/browser/features.js` fail now and then, with or without this change.
