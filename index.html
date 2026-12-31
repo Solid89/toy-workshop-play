@@ -175,8 +175,10 @@ dialog[open].peek::backdrop{background:transparent;backdrop-filter:none}
 #extras #more-time{width:100%;min-height:56px;border-radius:17px;border:2px solid #ffd88a;background:linear-gradient(#ffad35,#dd6c00);color:#fff;font:800 20px Toy,'Trebuchet MS',sans-serif;text-shadow:0 2px #0006;box-shadow:0 3px 0 #7c3900}
 #extras #more-time:disabled{opacity:.45}
 /* the train: two columns of cars on an S of track */
-#extras .train{display:grid;grid-template-columns:1fr 30px 1fr;padding:6px 2px 4px}
-#extras .link{position:relative;display:block}
+#extras .train{position:relative;margin:6px auto 4px;overflow:hidden}
+#extras .train.rolling{transition:height .45s ease}
+#extras .rails,#extras .link{position:absolute}
+#extras .link{display:block}
 #extras .link.side{background:linear-gradient(#c99a48,#c99a48) 0 36%/100% 4px no-repeat,linear-gradient(#c99a48,#c99a48) 0 64%/100% 4px no-repeat,repeating-linear-gradient(90deg,#6b4a20 0 5px,transparent 5px 11px) 0 50%/100% 70% no-repeat}
 #extras .link.up{background:linear-gradient(#c99a48,#c99a48) 36% 0/4px 100% no-repeat,linear-gradient(#c99a48,#c99a48) 64% 0/4px 100% no-repeat,repeating-linear-gradient(#6b4a20 0 5px,transparent 5px 11px) 50% 0/70% 100% no-repeat;width:30px;justify-self:center}
 #extras .link::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border:9px solid transparent;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 0 #3a240f)}
@@ -186,7 +188,7 @@ dialog[open].peek::backdrop{background:transparent;backdrop-filter:none}
 #extras .link.tail.straight{background:linear-gradient(#c99a48,#c99a48) 74% 0/4px 100% no-repeat,linear-gradient(#c99a48,#c99a48) 83% 0/4px 100% no-repeat}
 #extras .link.tail::after{left:auto;right:16px;top:23px;transform:translate(0,-50%);border-right:13px solid #ffe08a;border-left:0}
 #extras .link.tail.straight::after{left:78%;right:auto;top:30%;border-right:9px solid transparent;border-left:9px solid transparent;border-bottom:13px solid #ffe08a;border-top:0;transform:translate(-50%,-50%)}
-#extras .wagon{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:122px;padding:8px 8px 7px;border:3px solid #e8c36a;border-radius:16px;background:linear-gradient(#2a7a78,#175052);color:#fbefd2;font:700 15px Toy,'Trebuchet MS',sans-serif;line-height:1.1}
+#extras .wagon{position:absolute;box-sizing:border-box;width:126px;height:124px;transition:left .5s ease-in-out,top .5s ease-in-out,opacity .45s ease,transform .38s ease-in;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 8px 7px;border:3px solid #e8c36a;border-radius:16px;background:linear-gradient(#2a7a78,#175052);color:#fbefd2;font:700 15px Toy,'Trebuchet MS',sans-serif;line-height:1.1}
 #extras .wagon::after{content:'';position:absolute;left:18px;right:18px;bottom:-10px;height:14px;background:radial-gradient(circle 7px at 8px 7px,#3a240f 40%,#e8b84a 45% 98%,transparent) left/50% 100%;pointer-events:none}
 #extras .wagon:disabled{color:#fbefd2;opacity:1}
 #extras .wagon .what{font-size:14.5px;white-space:nowrap}#extras .wagon .how{min-height:13px;font-weight:400;font-size:12px;opacity:.8}
@@ -346,6 +348,14 @@ dialog[data-store] h2{padding-top:7px}
 #loading.ready #bar::before{animation:none}
 @media(prefers-reduced-motion:reduce){#bar::before{animation:none}}
 .cal-track .streak.plus{margin-top:-4px;font-size:.82em;font-weight:700}
+#extras .wagon.off{opacity:0 !important;transform:translateY(-34px) scale(.88)}
+#extras .wagon .hitch{position:absolute;pointer-events:none;background:linear-gradient(#e8b84a,#a8741a);box-shadow:0 0 0 2px #3a240f}
+#extras .wagon .hitch.east,#extras .wagon .hitch.west{top:50%;width:22px;height:9px;margin-top:-4px}
+#extras .wagon .hitch.east{left:100%;margin-left:3px}#extras .wagon .hitch.west{right:100%;margin-right:3px}
+#extras .wagon .hitch.down{left:50%;top:100%;width:9px;height:16px;margin:-3px 0 0 -4px}
+#extras .train.rolling .hitch{opacity:0}
+@media (prefers-reduced-motion:reduce){#extras .wagon,#extras .train{transition:none}}
+dialog.still #extras .wagon,dialog.still #extras .train{transition:none}
 </style>
 <meta name="robots" content="noindex"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"></head>
 <body>
@@ -1774,7 +1784,7 @@ const workshopCampaign = (() => {
   const SHELVES = node ? require('./toys/shelves.json') : workshopToys, CLOTHES = node ? require('./avatar/avatar.json') : workshopWardrobe, WARDROBE = CLOTHES.names;
   const LAST = 1000, SECTION = 10, WORLD = 50, GIFT = {coins:500, freeze:3, hammer:3, sand:3}, HEARTS = saves.HEARTS;
   const PRICE = {freeze:300, hammer:500, sand:400}, TOOLS = Object.keys(PRICE), HINT = 600;   // the lightbulb is bought like a tool but is never a prize of the rounds
-  const BONUS = 25;
+  const BONUS = 0;                                               // no coins for playing without items: nothing rewards holding items back
   // Every level starts with three stars. Each item used costs one; the last only falls when time runs out.
   const rate = (items = 0) => Math.max(1, 3 - items);
   const id = n => 'level-' + String(n).padStart(3,'0'), worldOf = n => Math.ceil(n/WORLD), sectionOf = n => Math.ceil(n/SECTION), two = n => String(n).padStart(2,'0');
@@ -1824,7 +1834,7 @@ const workshopCampaign = (() => {
   // Three challenges a day, one out of each row: [what is counted, how many, what it says]. All three done wins one item.
   const DARES = [[['wins', 3, 'Win 3 new levels'], ['wins', 5, 'Win 5 new levels']],
     [['stars', 7, 'Earn 7 stars on new levels'], ['stars', 12, 'Earn 12 stars on new levels'], ['full', 2, 'Win 2 levels with all three stars']],
-    [['clean', 1, 'Win a new level without using items'], ['clean', 3, 'Win 3 new levels without using items']]];
+    [['wins', 1, 'Win a new level'], ['wins', 2, 'Win 2 new levels'], ['full', 1, 'Win a level with all three stars']]];
   // The calendar: [visits in the month, what it wins, how many]. And what hearts cost in coins.
   const MILES = [[5,'coins',200], [10,'hammer',1], [15,'tools',1], [20,'scratch',2], [31,'toy',1]], REFILL = 900;
   // The family's word, kept only as a fingerprint.
@@ -5107,24 +5117,53 @@ const workshopStore = (() => {
 
     // ----- the train: it comes every other day, with a name of its own. A car's lock teeters and drops once the car is open. -----
     const WHAT = {coins:['coins', n => n.toLocaleString('en-US')+' coins'], hammer:['hammer', () => 'A hammer'], freeze:['freezeIcon', () => 'A freeze'], sand:['sand', () => 'An hourglass'], hint:['bulb', () => 'A hint'], unlimited:['heart', n => n+' min unlimited']};
-    // Two columns of cars on an S of track. The train runs toward the top left. A car that is collected drives off and the rest move up; the two at the top can be claimed, the others say Free until they get there. The line comes in at the bottom right.
+    // Two columns of cars on an S of track, every car one fixed size on every screen. The train runs toward the top left and the cars are coupled: a car that is collected drives off, and the cars behind it, hitched to each other, roll up together. Only as many rows as the pop-up has room for are shown; the cars past them wait below the edge and fade in from the bottom as room appears. The two at the top can be claimed; the others say Free until they get there. The line comes in at the bottom right.
+    const CAR = {w:126, h:124, gx:30, gy:24, tail:40, max:4};
     function train() {
-      const t = save().train(); if (!t) return; const here = t.cars.filter(q => !q.gone).sort((a, b) => a.place-b.place), n = here.length, rows = Math.ceil(n/2), col = i => { const r = i >> 1, first = i % 2 === 0; return (r % 2 === 0) === first ? 1 : 3; };
-      const cars = here.map(q => {
-        const i = t.cars.indexOf(q), [pic, say] = WHAT[q.kind], free = !q.price;
-        const how = q.price ? 'In the store soon' : q.claim ? '' : !q.open ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : 'After the ' + t.cars[2].price + ' car') : 'Next in line';
-        const b = button('wagon' + (q.price ? ' pay' : '') + (q.claim ? ' open' : ''), '', () => { const got = save().claimCar(i); if (got) { sfx('coin'); refresh(); train(); } }); b.disabled = !q.claim;
-        b.style.gridArea = (2*(q.place >> 1)+1) + ' / ' + col(q.place); b.append(art(pic, q.price ? 52 : 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.price ? q.price : q.claim ? 'Claim' : 'Free'));
-        if (free && !q.claim) { const lock = el('i', 'lock'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); } else if (q.claim && q.need) { const lock = el('i', 'lock falls'); lock.setAttribute('aria-hidden', 'true'); b.append(lock); }
-        return b;
-      });
-      // the track between them: sideways inside a row (the arrow points toward the front), upward between rows, and the way in under the last car
-      const links = [];
-      for (let r = 0; r < rows; r++) { if (2*r+1 < n) { const l = el('i', 'link side ' + (r % 2 ? 'east' : 'west')); l.style.gridArea = (2*r+1) + ' / 2'; links.push(l); }
-        if (r < rows-1) { const u = el('i', 'link up'); u.style.gridArea = (2*r+2) + ' / ' + (r % 2 ? 1 : 3); links.push(u); } }
-      if (n) { const tail = el('i', 'link tail ' + (col(n-1) === 3 ? 'straight' : 'around')); tail.style.gridArea = (2*rows) + ' / 1 / auto / 4'; links.push(tail); }
-      const fill = el('i'); fill.style.width = t.wins/t.of*100+'%'; const road = el('div', 'train', ...links, ...cars); road.style.gridTemplateRows = Array.from({length:rows}, () => 'auto 24px').join(' ') + ' 40px';
-      info(t.name, 'Here today only: ' + workshopEvents.left(t.ends-Date.now()) + ' left.', [['Close', () => {}, 'go']], false, {fit:true, parts:[el('div', 'meter', el('div', 'track', fill), el('span', '', t.wins+'/'+t.of+' wins')), n ? road : el('p', '', 'Every car is collected. A new train comes in two days.')]});
+      const first = save().train(); if (!first) return;
+      const slot = p => { const r = p >> 1, lead = p % 2 === 0, right = (r % 2 === 0) !== lead; return {x:right ? CAR.w+CAR.gx : 0, y:r*(CAR.h+CAR.gy), right}; };
+      const dialog = document.getElementById('dialog'), road = el('div', 'train'), rails = el('div', 'rails'), wagons = new Map(), view = () => { const t = save().train(); t.cars.forEach((q, i) => { q.i = i; }); return t; };
+      let rows = CAR.max; road.style.width = (2*CAR.w+CAR.gx)+'px'; road.append(rails);
+      const lock = fall => { const l = el('i', 'lock' + (fall ? ' falls' : '')); l.setAttribute('aria-hidden', 'true'); return l; };
+      // a car's face: what it holds, what it says, its lock and tag, and the hitch to the car behind it
+      function face(b, q, t, last) {
+        const [pic, say] = WHAT[q.kind], how = q.price ? 'In the store soon' : q.claim ? '' : !q.open ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : 'After the ' + t.cars[2].price + ' car') : 'Next in line';
+        b.className = 'wagon' + (q.price ? ' pay' : '') + (q.claim ? ' open' : '') + (b.classList.contains('off') ? ' off' : ''); b.disabled = !q.claim;
+        b.replaceChildren(art(pic, q.price ? 52 : 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.price ? q.price : q.claim ? 'Claim' : 'Free'));
+        if (!q.price && !q.claim) b.append(lock(false)); else if (q.claim && q.need) b.append(lock(true));
+        if (!last) b.append(el('i', 'hitch ' + (q.place % 2 ? 'down' : slot(q.place).right ? 'west' : 'east')));
+        b.onclick = () => { const got = save().claimCar(q.i); if (got) { sfx('coin'); refresh(); leave(b); } };
+      }
+      // the track under the visible places: sideways inside a row (the arrow points toward the front), upward between rows, and the way in under the last one
+      function lay(n) {
+        const shown = Math.min(n, 2*rows), r2 = Math.ceil(shown/2), rail = []; if (!shown) { rails.replaceChildren(); return; }
+        const put = (cls, x, y, w, h) => { const l = el('i', 'link ' + cls); Object.assign(l.style, {left:x+'px', top:y+'px', width:w+'px', height:h+'px'}); rail.push(l); };
+        for (let r = 0; r < r2; r++) { if (2*r+1 < shown) put('side ' + (r % 2 ? 'east' : 'west'), CAR.w, r*(CAR.h+CAR.gy), CAR.gx, CAR.h);
+          if (r < r2-1) put('up', (r % 2 ? 0 : CAR.w+CAR.gx) + (CAR.w-30)/2, r*(CAR.h+CAR.gy)+CAR.h, 30, CAR.gy); }
+        put('tail ' + (slot(shown-1).right ? 'straight' : 'around'), 0, r2*(CAR.h+CAR.gy)-CAR.gy+CAR.gy, 2*CAR.w+CAR.gx, CAR.tail);
+        rails.replaceChildren(...rail); road.style.height = (r2*(CAR.h+CAR.gy)+CAR.tail)+'px';
+      }
+      // every car goes to its place; those past the last visible row wait, unseen, below the edge
+      function seat(t) {
+        const here = t.cars.filter(q => !q.gone).sort((a, b) => a.place-b.place);
+        for (const q of here) { const b = wagons.get(q.i), {x, y} = slot(q.place), on = q.place < 2*rows; face(b, q, t, q.place === here.length-1);
+          b.style.left = x+'px'; b.style.top = y+'px'; b.style.opacity = on ? 1 : 0; b.style.pointerEvents = on ? '' : 'none'; b.tabIndex = on ? 0 : -1; b.setAttribute('aria-hidden', on ? 'false' : 'true'); if (!on) b.disabled = true; }
+        lay(here.length); return here.length;
+      }
+      // the collected car drives off the front, then the rest roll up one place together and the next car fades in from below
+      function leave(b) {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || dialog.classList.contains('still'); road.classList.add('rolling'); b.classList.add('off'); b.disabled = true;
+        setTimeout(() => { const t = view(); for (const [i, w] of wagons) if (t.cars[i].gone) { w.remove(); wagons.delete(i); } if (!seat(t)) road.replaceWith(el('p', '', 'Every car is collected. A new train comes in two days.')); setTimeout(() => road.classList.remove('rolling'), calm ? 0 : 560); }, calm ? 0 : 380);
+      }
+      // as many rows as the pop-up has room for, never squeezed: the rest stay off the screen
+      function room() {
+        if (!road.isConnected) return; dialog.style.removeProperty('--k');
+        for (rows = CAR.max; rows > 1; rows--) { seat(view()); if (dialog.scrollHeight <= dialog.clientHeight+1) break; } seat(view());
+      }
+      const t = view(), fill = el('i'); fill.style.width = t.wins/t.of*100+'%'; const none = !t.cars.some(q => !q.gone);
+      for (const q of t.cars) if (!q.gone) { const b = el('button', 'wagon'); b.type = 'button'; wagons.set(q.i, b); road.append(b); }
+      info(t.name, 'Here today only: ' + workshopEvents.left(t.ends-Date.now()) + ' left.', [['Close', () => {}, 'go']], false, {fit:true, parts:[el('div', 'meter', el('div', 'track', fill), el('span', '', t.wins+'/'+t.of+' wins')), none ? el('p', '', 'Every car is collected. A new train comes in two days.') : road]});
+      if (!none) { room(); addEventListener('resize', room); }
     }
 
     // ----- the store -----
