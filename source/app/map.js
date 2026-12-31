@@ -400,12 +400,13 @@ const workshopMap = (() => {
         q.save(); q.beginPath(); q.rect(cap*k, 0, w-2*cap*k, h); q.clip(); for (let x = cap*k-1; x < w-cap*k; x += 70*k) q.drawImage(a, 160, 0, 70, a.height, x, 0, 70*k+1, h); q.restore(); return c;
       });
     }
-    function rivet(q, x, y, k) { const a = ui('bar_empty'); q.save(); q.beginPath(); q.arc(x, y, 14*k, 0, 7); q.clip(); q.drawImage(a, 261-16, 45-16, 32, 32, x-16*k, y-16*k, 32*k, 32*k); q.restore(); }
+    // a brass stud, drawn in full so nothing of the track shows through it
+    function rivet(q, x, y, k) { const r = 14*k; q.save(); q.fillStyle = 'rgba(0,0,0,.35)'; q.beginPath(); q.arc(x+1.5*k, y+3*k, r, 0, 7); q.fill(); const v = q.createRadialGradient(x-r*.35, y-r*.4, r*.1, x, y, r); v.addColorStop(0, '#fff0b8'); v.addColorStop(.35, '#e6b04a'); v.addColorStop(1, '#8a5a18'); q.fillStyle = v; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); q.lineWidth = 2*k; q.strokeStyle = '#5c3a0c'; q.stroke(); q.restore(); }
     function eventBar(x, y, w, h, frac, n) {
       const k = h/88, t = trackPiece(Math.round(w), h); g.drawImage(t, x, y, w, h);
-      const L = x+40*k, R = x+w-40*k, T = y+25*k, B = y+65*k, f = Math.max(0, Math.min(1, frac));
-      if (f > 0) { g.save(); g.beginPath(); D.round(g, L, T, R-L, B-T, (B-T)/2); g.clip(); const e = L+(R-L)*f, v = g.createLinearGradient(0, T, 0, B); v.addColorStop(0, '#ff9a3a'); v.addColorStop(.55, '#f4720f'); v.addColorStop(1, '#c4520a'); g.fillStyle = v; D.round(g, L, T, e-L, B-T, (B-T)/2); g.fill(); g.fillStyle = 'rgba(255,230,170,.35)'; g.fillRect(L, T+3*k, e-L-6*k, 4*k); g.restore(); }
-      for (let i = 1; i <= n; i++) rivet(g, L+(R-L)*i/(n+1), y+45*k, k);
+      const L = x+38*k, R = x+w-37*k, T = y+24.5*k, B = y+63.5*k, f = Math.max(0, Math.min(1, frac));
+      if (f > 0) { g.save(); g.beginPath(); D.round(g, L, T, R-L, B-T, (B-T)/2); g.clip(); const e = L+(R-L)*f, v = g.createLinearGradient(0, T, 0, B); v.addColorStop(0, '#ff9a3a'); v.addColorStop(.55, '#f4720f'); v.addColorStop(1, '#c4520a'); g.fillStyle = v; g.fillRect(L, T, e-L, B-T); g.fillStyle = 'rgba(255,230,170,.35)'; g.fillRect(L, T+3*k, Math.max(0, e-L-6*k), 4*k); g.restore(); }
+      for (let i = 1; i <= n; i++) rivet(g, L+(R-L)*i/(n+1), (T+B)/2, k);
     }
     function mainPage(s, current) {
       const H = env.H(), top = PAGE.head+s.top, hard = workshopCampaign.hard(env.selected()), mid = levelAt(cam);
@@ -421,7 +422,7 @@ const workshopMap = (() => {
       workshopHearts.heart(g, img, -34, 0, 36*(1+beat), shown < 1); g.font = '800 28px '+D.FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fbefd2'; g.fillText(word, -10, 2); if (cut < 2600) workshopHearts.broken(g, img, -34, 0, 52, cut); g.restore();
       g.restore();
       // the event bar, only while a train event is on
-      const train = env.save().train(); if (train) { g.save(); g.translate(0, top+172); eventBar(40, 0, 880, 84, train.wins/train.of, 4); g.save(); g.translate(940, 44); g.rotate(-.12); g.drawImage(ui('gift'), -50, -48, 100, 96); g.restore(); g.restore(); }
+      const train = env.save().train(); if (train) { g.save(); g.translate(0, top+172); eventBar(40, 0, 880, 84, Math.max(0, train.ends-env.save().clock())/864e5, 4); g.save(); g.translate(940, 44); g.rotate(-.12); g.drawImage(ui('gift'), -50, -48, 100, 96); g.restore(); g.restore(); }
       // the bottom row, on a darker floor so the map's own props never show through
       { const v = g.createLinearGradient(0, H-PAGE.bottom-40, 0, H-PAGE.bottom+30); v.addColorStop(0, 'rgba(8,20,22,0)'); v.addColorStop(1, 'rgba(8,20,22,.9)'); g.fillStyle = v; g.fillRect(-env.side(), H-PAGE.bottom-40, 1024+2*env.side(), PAGE.bottom+40); }
       const r = PAGE.row, x1 = (1024-(4*r.w+3*r.gap))/2, y = H-PAGE.bottom;

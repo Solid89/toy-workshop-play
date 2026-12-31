@@ -19,7 +19,7 @@ const workshopSound = (() => {
     if (sheet || !ctx || asked && performance.now()-asked < 4000) return;
     asked = performance.now(); try { const b = await decode('audio/effects.mp3'), d = b.getChannelData(0), n = Math.min(d.length, b.sampleRate*.35 | 0); let top = 0, at = 0; for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(d[i])); for (let i = 0; i < n; i++) if (Math.abs(d[i]) > top*.5) { at = i; break; } skew = clamp(at/b.sampleRate-SHEET.click, -.02, .12); sheet = b; } catch { asked = performance.now(); }
   }
-  function wake() { if (!start()) return; if (ctx.state !== 'running' && !away) ctx.resume?.().catch?.(() => {}); fetchSheet(); if (want) follow(); }
+  function wake() { if (!start()) return; if (ctx.state !== 'running' && !away) ctx.resume?.().then(() => stale && revive(), () => {}); else if (stale && !away) revive(); fetchSheet(); if (want) follow(); }
   // ----- loudness -----
   let ducks = [];
   function levels(over=.12) {
@@ -50,7 +50,10 @@ const workshopSound = (() => {
     const b = tunes.get(name), src = ctx.createBufferSource(), gain = ctx.createGain(), at = ctx.currentTime+.03; tunes.delete(name); tunes.set(name, b); quiet(fade); src.buffer = b; src.loop = true; src.loopStart = .15; src.loopEnd = Math.min(b.duration, .15+t.loop); gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(1, at+Math.min(fade, .7)); src.connect(gain).connect(room); src.start(at, .15); now = {name, src, gain};
   }
   function music(name, fade=1.1) { want = name; if (ctx) follow(fade); }
-  function rest(on) { away = on; if (!ctx) return; if (on) ctx.suspend?.(); else ctx.resume?.().catch?.(() => {}); }
+  // Coming back from the background the phone may have cut the music or left the context asleep: start the tune again, now or on the next touch.
+  let stale = false;
+  function revive() { if (!ctx || ctx.state !== 'running') return false; stale = false; if (now) quiet(.05); follow(.4); return true; }
+  function rest(on) { away = on; if (!ctx) return; if (on) { stale = true; ctx.suspend?.(); } else { ctx.resume?.().then(revive, () => {}); setTimeout(() => stale && revive(), 600); } }
   function configure(s) { settings = {loud:1, tune:.7, music:true, ...s}; levels(.05); if (settings.music === false) { if (now) quiet(.3); } else if (ctx) follow(.5); }
   // For tests: the samples of one effect, straight from the sheet.
   async function sample(name) { start(); await fetchSheet(); const [a, n] = SHEET.at[name], r = sheet.sampleRate, i = Math.round((a+skew)*r); return {rate:r, data:sheet.getChannelData(0).slice(i, i+Math.round(n*r))}; }

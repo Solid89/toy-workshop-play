@@ -40,7 +40,7 @@ const workshopStore = (() => {
       const lock = fall => { const l = el('i', 'lock' + (fall ? ' falls' : '')); l.setAttribute('aria-hidden', 'true'); return l; };
       // a car's face: what it holds, what it says, its lock and tag, and the hitch to the car behind it
       function face(b, q, t, last) {
-        const [pic, say] = WHAT[q.kind], how = q.price ? 'In the store soon' : q.claim ? '' : !q.open ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : 'After the ' + t.cars[2].price + ' car') : 'Next in line';
+        const [pic, say] = WHAT[q.kind], how = q.price ? 'In the store soon' : q.claim ? '' : !q.open ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : '') : 'Next in line';
         b.className = 'wagon' + (q.price ? ' pay' : '') + (q.claim ? ' open' : '') + (b.classList.contains('off') ? ' off' : ''); b.disabled = !q.claim;
         b.replaceChildren(art(pic, q.price ? 52 : 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.price ? q.price : q.claim ? 'Claim' : 'Free'));
         if (!q.price && !q.claim) b.append(lock(false)); else if (q.claim && q.need) b.append(lock(true));

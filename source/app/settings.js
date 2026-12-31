@@ -16,19 +16,16 @@ const workshopSettings = (() => {
       const toggles = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ...workshopNative.present() ? [['reminders', 'Reminders']] : []].map(([name, label]) => {
         const b = el('button', 'trow', el('i', 'tico ' + name), el('span', '', label), el('i', 'tog')); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(Boolean(set()[name])));
         b.onclick = () => { flip(name); b.setAttribute('aria-checked', String(Boolean(set()[name]))); }; return b; });
-      // loudness: two sliders, and how lively things move
-      const slider = ([name, label]) => { const r = el('input', ''); r.type = 'range'; r.min = 0; r.max = 10; r.step = 1; r.value = set()[name]; r.setAttribute('aria-label', label + ' volume'); const n = el('b', '', String(set()[name])); r.oninput = () => { volume(name, +r.value); n.textContent = r.value; }; return el('label', 'tvol', el('span', '', label), r, n); };
-      const seg = el('div', 'tseg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Motion');
-      for (const [v, word] of LEVER) { const b = el('button', '', word); b.type = 'button'; b.setAttribute('aria-pressed', String(set().motion === v)); b.onclick = () => { motion(v); [...seg.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); }; seg.append(b); }
       const away = fn => () => { sfx('tap'); card = false; fn(); dlg.addEventListener('close', () => go(back), {once:true}); };   // a pop-up of its own opens in place of this one; closing it goes back to where she came from
       const pill = (label, fn) => { const b = el('button', 'tmore', label); b.type = 'button'; b.onclick = fn; return b; };
-      const when = key => { const d = save().peek().days[key]; return d ? ': ' + MONTHS[+d.slice(0, 2)-1].slice(0, 3) + ' ' + +d.slice(3) : ''; };
-      const pills = [pill('How to play', () => { sfx('open'); card = false; dlg.close(); go('guide', back); }), pill('Back up', away(() => backup.show())), ...PAGES.map(p => pill(p[1] + when(p[0]), away(() => pick(p)))), ...save().family() ? [] : [pill('Enter a code', away(code))]];
+      const pills = [pill('How to play', () => { sfx('open'); card = false; dlg.close(); go('guide', back); }), pill('Back up', away(() => backup.show()))];
       const over = el('button', 'tover', 'Start over…'); over.type = 'button'; over.onclick = away(() => { lifted = now(); startOver(); });
       const links = el('p', 'tlinks', ...LINKS2.flatMap(([text, href], i) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return i ? [' · ', a] : [a]; }));
       const status = el('p', 'tstatus', env.status());
-      info('Settings', '', [['Done', leave, 'go']], false, {parts:[...toggles, el('h3', 'thead', 'Volume'), slider(['loud', 'Sounds']), slider(['tune', 'Music']), el('h3', 'thead', 'Motion'), seg, el('h3', 'thead', 'More'), ...pills, over, status, links]});
-      dlg.addEventListener('close', () => { if (card) leave(); }, {once:true});
+      const arrow = el('button', 'tback'); arrow.type = 'button'; arrow.setAttribute('aria-label', 'Back'); arrow.onclick = leave;
+      info('Settings', '', [], false, {parts:[...toggles, ...pills, over, status, links]});
+      dlg.append(arrow);
+      dlg.addEventListener('close', () => { arrow.remove(); if (card) leave(); }, {once:true});
     }
     const change = (name, value) => { save().setting(name, value); env.tune(); };
     function flip(name) { const on = !set()[name]; change(name, on); flips[name] = now(); sfx('press'); if (name === 'sound') on ? react('joy', 'Beep boop! I’m back!', 'bot_yay') : react('giggle', 'My lips are sealed.'); else if (name === 'music') on ? react('dance', 'I love this song!', 'bot_dance') : react('giggle', 'I’ll hum to myself then.', 'bot_hum'); else if (name === 'symbols') on ? react('joy', 'A sign for every color!', 'bot_yay') : react('giggle', 'Plain and simple.', 'bot_think'); else if (name === 'reminders') { if (on) workshopNative.ask(); workshopNative.tell(); on ? react('joy', 'I’ll give you a nudge!', 'bot_yay') : react('giggle', 'Quiet as a mouse.', 'bot_think'); } else { if (on) navigator.vibrate?.(40); on ? react('giggle', 'Bzzz! That tickles!', 'bot_tickle') : react('joy', 'No more buzzing.', 'bot_think'); } refresh(); }
