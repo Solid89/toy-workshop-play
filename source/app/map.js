@@ -432,7 +432,7 @@ const workshopMap = (() => {
           // a tick appears only when that task is done (boxes cut from tools/clip_boxes.py)
           dares.list.forEach((q, i) => { if (q.done < q.goal) return; const [bx, by, bw, bh] = [[24, 52, 31, 29], [25, 79, 30, 29], [25, 106, 30, 29]][i]; g.drawImage(ticked, bx, by, bw, bh, (57+bx-121)*k, (18+by-93)*k, bw*k, bh*k); });
           g.restore(); }
-        env.F.fitText(word, x+r.w/2, y+r.h*.83, 32, r.w-34); }
+      }
       // Play
       const p = PAGE.play, py = H-PAGE.bottom-p.h-34;
       shadowed('play', (1024-p.w)/2, py, p.w, p.h, q => q.drawImage(ui('play_blank'), (1024-p.w)/2, py, p.w, p.h));

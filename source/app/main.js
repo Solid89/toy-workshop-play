@@ -150,7 +150,7 @@ function info(title, text, actions, sticky = false, more = {}) {
   dialog.classList.toggle('still', calm()); dialog.toggleAttribute('data-long', title.length > 18); dialog.toggleAttribute('data-welcome', Boolean(more.welcome)); dialog.toggleAttribute('data-store', Boolean(more.store)); if (more.store) dialog.style.setProperty('--np', 'url(ui/store/' + more.store + '_nameplate.webp)'); dialog.style.setProperty('--tf', title.length >= 17 ? '23px' : title.length >= 15 ? '25px' : '27px'); $('dialog-title').textContent = title; $('dialog-body').textContent = text; $('extras').replaceChildren(...more.parts ?? []); const act = ([label, fn, style = '', off = false]) => { const b = put('button', {type:'button', className:style, disabled:off}, label); b.onclick = () => { sfx('tap'); dialog.close(); fn(); }; return b; };
   // a won level leaves by one of two exits: the second button on the left, the first on the right
   $('dialog-actions').replaceChildren(...more.exits ? [workshopGates.make([actions[1], actions[0]].map(a => { const button = act(a); button.autofocus = a[2] === 'go'; return {button, go:() => { dialog.close(); a[1](); }}; }), {D, calm:calm(), sfx})] : actions.map(a => Array.isArray(a[0]) ? put('div', {className:'pair'}, ...a.map(act)) : act(a))); dialog.dataset.sticky = String(sticky); $('save-status').textContent = unsaved ? 'Progress cannot be saved in this browser.' : ''; if (!dialog.open) dialog.showModal(); dialog.scrollTop = 0; rest();
-  if (more.stars) workshopStars.start(sky, shelf, more.stars, {calm:calm(), sfx}); if (hearts) workshopHearts.start(sky, shelf, {left:more.hearts, max:C.HEARTS}, D.images, {calm:calm() || more.quiet, sfx:more.quiet ? () => {} : sfx}); if (more.scene) workshopGuide.start($('scene'), more.scene, {calm:calm()}); more.after?.(); fit(Boolean(more.exits || more.fit));
+  if (more.stars) workshopStars.start(sky, shelf, more.stars, {calm:calm(), sfx}); if (hearts) workshopHearts.start(sky, shelf, {left:more.hearts, max:C.HEARTS}, D.images, {calm:calm() || more.quiet, sfx:more.quiet ? () => {} : sfx}); if (more.scene) workshopGuide.start($('scene'), more.scene, {calm:calm()}); more.after?.(); fit(Boolean(more.exits || more.fit)); sizeDialog();
 }
 // The won screen never scrolls: on a short phone its parts are drawn smaller, as far as it takes.
 function fit(on) {
@@ -158,6 +158,9 @@ function fit(on) {
   for (let k = 1; dialog.scrollHeight > dialog.clientHeight && k > .4; ) dialog.style.setProperty('--k', k -= .04);
 }
 addEventListener('resize', () => { if (dialog.open && dialog.classList.contains('fit')) fit(true); });
+// Every pop-up is the same size on every screen (372 wide, 780 tall at most, scrolling inside if it has more). A screen too small for that shows the same pop-up smaller, whole, never reflowed.
+function sizeDialog() { if (!dialog.open) return; const k = Math.min(1, (innerWidth-16)/dialog.offsetWidth, (innerHeight-20)/dialog.offsetHeight); dialog.style.setProperty('--ps', Math.max(.4, k).toFixed(3)); }
+new ResizeObserver(() => requestAnimationFrame(sizeDialog)).observe(dialog); addEventListener('resize', sizeDialog);
 dialog.addEventListener('cancel', e => { if (dialog.dataset.sticky === 'true') e.preventDefault(); });
 // A tap beside a pop-up closes it, as its Close button would. A won or lost level stays: it is left through its own buttons.
 const beside = e => { const r = dialog.getBoundingClientRect(); return e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
@@ -215,8 +218,8 @@ function keepDraft() { const hot = globalThis.claude?.hot; hot?.snapshot?.(() =>
 // An automated browser goes straight in, unless it asks for the page with #start.
 function opening() {
   const sign = $('loading'), tap = $('start'), auto = navigator.webdriver && location.hash !== '#start', leave = () => { sign.classList.add('gone'); setTimeout(() => sign.remove(), 500); };
-  if (auto) return leave();
-  tap.hidden = false; sign.classList.add('ready'); tap.focus(); tap.onclick = () => { sound.wake(); leave(); checkIn(); dialog.addEventListener('close', () => setTimeout(checkIn, 450)); };
+  if (auto) { leave(); return whoPlays(); }
+  tap.hidden = false; sign.classList.add('ready'); tap.focus(); tap.onclick = () => { sound.wake(); leave(); whoPlays(); if (!dialog.open) checkIn(); dialog.addEventListener('close', () => setTimeout(checkIn, 450)); };
 }
 // The first time each day, she is taken straight to the calendar to claim the day's gift.
 let asked = '';
@@ -255,7 +258,7 @@ $('loading-words').textContent = LINES[Math.floor(Math.random() * LINES.length)]
   if (k < 1) requestAnimationFrame(show);
 })();
 const filledLong = () => new Promise(done => { const wait = () => filled >= 1 || document.hidden ? done() : setTimeout(wait, 60); wait(); });
-Promise.all([D.load(workshopArt, k => { loaded = k; }).then(() => { loaded = 1; }), document.fonts?.load('800 40px Toy')]).then(() => navigator.webdriver ? 0 : filledLong()).then(() => { applySound(); layout(); openMap(); frame(); keepDraft(); whoPlays(); sound.wake(); opening(); document.body.dataset.ready = 'true'; dispatchEvent(new Event('workshop-ready')); setTimeout(workshopFiles.fill, 1500); })
+Promise.all([D.load(workshopArt, k => { loaded = k; }).then(() => { loaded = 1; }), document.fonts?.load('800 40px Toy')]).then(() => navigator.webdriver ? 0 : filledLong()).then(() => { applySound(); layout(); openMap(); frame(); keepDraft(); sound.wake(); opening(); document.body.dataset.ready = 'true'; dispatchEvent(new Event('workshop-ready')); setTimeout(workshopFiles.fill, 1500); })
   .catch(() => { const again = put('button', {type:'button'}, 'Try again'); again.onclick = () => location.reload(); $('loading-words').textContent = 'The workshop could not open.'; $('loading').classList.add('failed'); $('loading').querySelector('.splash').append(again); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('loading') && (!navigator.webdriver || location.hash === '#start')) setTimeout(checkIn, 400); });
 // Read-only hook for automated browser checks.

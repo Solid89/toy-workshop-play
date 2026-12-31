@@ -5,20 +5,29 @@ const workshopSettings = (() => {
   function create(env) {
     const {g, D, C, now, calm, sfx, save, button, H, refresh, F, go, map, info} = env, img = D.images; let back = 'map', flips = {}, drag = null, act = null, word = null, lifted = 0, t0 = 0, card = false;
     const set = () => save().peek().settings, e = () => F.extra(), top = () => e()*.2+148, Y = v => top()+v*(H()-top()-26)/1362;
-    const SW = [['sound','Sounds',158],['music','Music',388],['haptics','Buzz',618],['symbols','Symbols',848]], RAIL = [['loud','Sounds',420],['tune','Music',548]], X0 = 330, X1 = 880, LEVER = [['reduced','Gentle'],['system','Like my device'],['full','Lively']], LINKS = [['How to play',186,'guide'],['Every world',448,'atlas'],['Back up',710]], backup = workshopBackup.create(env), PAGES = [['birthday','My birthday',188],['anniversary','Our anniversary',468]];
+    const SW = [['sound','Sounds',158],['music','Music',388],['haptics','Buzz',618],['symbols','Symbols',848]], RAIL = [['loud','Sounds',420],['tune','Music',548]], X0 = 330, X1 = 880, LEVER = [['reduced','Gentle'],['system','Like my device'],['full','Lively']], LINKS = [['How to play',186,'guide'],['Back up',448]], backup = workshopBackup.create(env), PAGES = [['birthday','My birthday',188],['anniversary','Our anniversary',468]];
     // What he says and does.
     const react = (name, text, voice) => { act = {name, t0:now()}; word = {text, t0:now()}; if (voice) sfx(voice); };
-    function enter(_, from) { if (from) back = from; t0 = now(); flips = {}; act = word = null; lifted = 0; F.clear(); card = Boolean(from); if (card) queueMicrotask(showCard); }
+    function enter(_, from) { if (from) back = from; t0 = now(); flips = {}; act = word = null; lifted = 0; F.clear(); card = true; queueMicrotask(showCard); }
     // ----- the front card: the three switches everyone wants, and the way to the whole control board -----
     const LINKS2 = [['Privacy policy', 'https://gettribune.com/assets/toy-workshop-privacy.html'], ['Support', 'https://gettribune.com/assets/toy-workshop-support.html']];
     function showCard() {
       if (!card) return; const dlg = document.getElementById('dialog'), el = (tag, cls, ...kids) => { const e = document.createElement(tag); e.className = cls; e.append(...kids); return e; };
-      const rows = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ['symbols', 'Colorblind assist'], ...workshopNative.present() ? [['reminders', 'Reminders']] : []].map(([name, label]) => {
+      const toggles = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ...workshopNative.present() ? [['reminders', 'Reminders']] : []].map(([name, label]) => {
         const b = el('button', 'trow', el('i', 'tico ' + name), el('span', '', label), el('i', 'tog')); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(Boolean(set()[name])));
         b.onclick = () => { flip(name); b.setAttribute('aria-checked', String(Boolean(set()[name]))); }; return b; });
-      const more = el('button', 'tmore', 'More settings'); more.type = 'button'; more.onclick = () => { sfx('tap'); card = false; dlg.close(); refresh(); };
+      // loudness: two sliders, and how lively things move
+      const slider = ([name, label]) => { const r = el('input', ''); r.type = 'range'; r.min = 0; r.max = 10; r.step = 1; r.value = set()[name]; r.setAttribute('aria-label', label + ' volume'); const n = el('b', '', String(set()[name])); r.oninput = () => { volume(name, +r.value); n.textContent = r.value; }; return el('label', 'tvol', el('span', '', label), r, n); };
+      const seg = el('div', 'tseg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Motion');
+      for (const [v, word] of LEVER) { const b = el('button', '', word); b.type = 'button'; b.setAttribute('aria-pressed', String(set().motion === v)); b.onclick = () => { motion(v); [...seg.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); }; seg.append(b); }
+      const away = fn => () => { sfx('tap'); card = false; fn(); dlg.addEventListener('close', () => go(back), {once:true}); };   // a pop-up of its own opens in place of this one; closing it goes back to where she came from
+      const pill = (label, fn) => { const b = el('button', 'tmore', label); b.type = 'button'; b.onclick = fn; return b; };
+      const when = key => { const d = save().peek().days[key]; return d ? ': ' + MONTHS[+d.slice(0, 2)-1].slice(0, 3) + ' ' + +d.slice(3) : ''; };
+      const pills = [pill('How to play', () => { sfx('open'); card = false; dlg.close(); go('guide', back); }), pill('Back up', away(() => backup.show())), ...PAGES.map(p => pill(p[1] + when(p[0]), away(() => pick(p)))), ...save().family() ? [] : [pill('Enter a code', away(code))]];
+      const over = el('button', 'tover', 'Start over…'); over.type = 'button'; over.onclick = away(() => { lifted = now(); startOver(); });
       const links = el('p', 'tlinks', ...LINKS2.flatMap(([text, href], i) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return i ? [' · ', a] : [a]; }));
-      info('Settings', '', [['Done', leave, 'go']], false, {parts:[...rows, more, links]});
+      const status = el('p', 'tstatus', env.status());
+      info('Settings', '', [['Done', leave, 'go']], false, {parts:[...toggles, el('h3', 'thead', 'Volume'), slider(['loud', 'Sounds']), slider(['tune', 'Music']), el('h3', 'thead', 'Motion'), seg, el('h3', 'thead', 'More'), ...pills, over, status, links]});
       dlg.addEventListener('close', () => { if (card) leave(); }, {once:true});
     }
     const change = (name, value) => { save().setting(name, value); env.tune(); };

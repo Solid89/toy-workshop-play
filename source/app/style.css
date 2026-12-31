@@ -131,7 +131,7 @@ dialog h2{margin:0 0 6px;font-size:30px;line-height:1.1;text-shadow:0 2px 0 #000
 .stash.jar::before{content:'';position:absolute;inset:8% 6% 0;border:3px solid #9a6a26;border-radius:18px;background:#ffffff66}
 .stash.jar::after{content:'';position:absolute;left:16%;right:16%;top:0;height:10%;border-radius:6px;background:#9a6a26}
 /* the won screen shrinks to the phone it is on (--k), and keeps clear of the cut-out and the home bar */
-#dialog{max-height:calc(100dvh - 28px - 2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)))}
+#dialog{max-height:780px}
 #dialog.fit{overflow:hidden;padding-block:calc(20px*var(--k,1))}
 #dialog.fit h2{font-size:calc(30px*max(var(--k,1),.75))}
 #dialog.fit #dialog-body{font-size:calc(17px*max(var(--k,1),.82))}
@@ -194,7 +194,7 @@ dialog[open].peek::backdrop{background:transparent;backdrop-filter:none}
 dialog.still .wagon .lock.falls{animation:none;opacity:0}
 
 /* ---- assembly Batch 4: the popups are built from the new pieces (app/ui/popup): quilted panel, nameplate title, pill buttons, cream cards ---- */
-dialog{--gold:#e8c36a;border:22px solid transparent;border-image:url(ui/popup/gen_panel_big.webp) 45 fill / 22px stretch;border-radius:30px;padding:6px 14px 4px;width:min(372px,calc(100vw - 16px));max-height:calc(100dvh - 20px);
+dialog{--gold:#e8c36a;border:22px solid transparent;border-image:url(ui/popup/gen_panel_big.webp) 45 fill / 22px stretch;border-radius:30px;padding:6px 14px 4px;width:372px;max-width:none;max-height:780px;scale:var(--ps,1);
  background:none;
  box-shadow:0 20px 60px #000a}
 dialog h2{margin:0 6px 12px;height:66px;line-height:64px;padding:0 6px;border:0;border-image:url(ui/popup/day_nameplate.webp) 0 75 0 75 fill / 0 37px 0 37px stretch;font-size:var(--tf,27px);color:#fff4d6;white-space:nowrap;text-shadow:0 2px 0 #2a1a08,0 0 8px #0006}
@@ -347,3 +347,12 @@ dialog[data-store] h2{padding-top:7px}
 #extras .train.rolling .hitch{opacity:0}
 @media (prefers-reduced-motion:reduce){#extras .wagon,#extras .train{transition:none}}
 dialog.still #extras .wagon,dialog.still #extras .train{transition:none}
+#extras .thead{margin:12px 0 4px;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ffd87a;text-align:left}
+#extras .tvol{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:8px 14px;border-radius:16px;background:linear-gradient(#fff6e2,#eed8ae);box-shadow:0 3px 0 #8c5a34;color:#4a2208;font-weight:800}
+#extras .tvol span{flex:none;width:64px;text-align:left}#extras .tvol input{flex:1;min-width:0;accent-color:#e2711a;height:30px}#extras .tvol b{flex:none;width:22px;text-align:right}
+#extras .tseg{display:flex;gap:6px}#extras .tseg button{flex:1;min-height:48px;padding:4px 6px;border:2px solid #e8c36a;border-radius:14px;background:linear-gradient(#2a7a78,#175052);color:#fbefd2;font:800 14px/1.1 Toy,'Trebuchet MS',sans-serif}
+#extras .tseg button[aria-pressed=true]{background:linear-gradient(#ffa63c,#e2711a);border-color:#ffe2a0;color:#fff;box-shadow:0 0 10px #ffb23f}
+#extras .tmore+.tmore{margin-top:8px}
+#extras .tover{display:block;margin:12px auto 0;padding:8px 18px;border:0;border-radius:999px;background:#6e1d12;color:#ffe9d0;font:800 15px Toy,'Trebuchet MS',sans-serif}
+#extras .tstatus{margin:12px 0 0;font-size:13px;opacity:.85}
+
