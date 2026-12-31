@@ -158,8 +158,9 @@ function fit(on) {
   for (let k = 1; dialog.scrollHeight > dialog.clientHeight && k > .4; ) dialog.style.setProperty('--k', k -= .04);
 }
 addEventListener('resize', () => { if (dialog.open && dialog.classList.contains('fit')) fit(true); });
-// Every pop-up is the same size on every screen (372 wide, 780 tall at most, scrolling inside if it has more). A screen too small for that shows the same pop-up smaller, whole, never reflowed.
-function sizeDialog() { if (!dialog.open) return; const k = Math.min(1, (innerWidth-16)/dialog.offsetWidth, (innerHeight-20)/dialog.offsetHeight); dialog.style.setProperty('--ps', Math.max(.4, k).toFixed(3)); }
+// Every pop-up is the same size on every screen (372 wide, 860 tall at most, scrolling inside if it has more). A screen too small for that shows the same pop-up smaller, whole, never reflowed.
+// What scrolls inside counts too: nothing may hide under the buttons.
+function sizeDialog() { if (!dialog.open) return; const tall = dialog.offsetHeight+Math.max(0, dialog.scrollHeight-dialog.clientHeight), k = Math.min(1, (innerWidth-16)/dialog.offsetWidth, (innerHeight-20)/tall);  dialog.style.setProperty('--ps', Math.max(.4, k).toFixed(3)); }
 new ResizeObserver(() => requestAnimationFrame(sizeDialog)).observe(dialog); addEventListener('resize', sizeDialog);
 dialog.addEventListener('cancel', e => { if (dialog.dataset.sticky === 'true') e.preventDefault(); });
 // A tap beside a pop-up closes it, as its Close button would. A won or lost level stays: it is left through its own buttons.

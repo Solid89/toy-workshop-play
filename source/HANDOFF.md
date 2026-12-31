@@ -359,3 +359,6 @@ Settings: "Start over" is the last toggle row (red, off art tinted red: `ui/popu
 ## Stars pill squashed on busy win screens (Dec 31)
 On a win screen with many rows (level 25: coins, toy, stamps, two event bars) the dialog is a flex column and `#stars` shrank below its 112 px, so the stars sat outside a flat pill. `dialog.fit #stars, h2, #dialog-body, #extras, #dialog-actions` are now `flex:none`; `fit()` shrinks the content (`--k`) instead.
 
+## Calendar popup hidden under its buttons (Dec 31)
+Her phone showed the calendar's prize card cut off by "Open today's gift". The popup was at its max height, so the content scrolled inside while the sticky buttons covered the card's last rows. Now the max height is 860 px, and `sizeDialog()` in `app/main.js` counts content that scrolls inside the popup (`scrollHeight`) so the popup is scaled down whole until nothing scrolls. Not reproduced exactly (my fonts fit); tested by forcing a taller card.
+
