@@ -255,13 +255,14 @@ const workshopCampaign = (() => {
     // The streak: days in a row she has come by. A day missed starts it over at one (no scolding); the best one is kept.
     const before = d => { const [y, m, n] = d.split('-').map(Number); return localDay(new Date(y, m-1, n-1)); };
     function marched(s) { const day = today(); if (s.streak.day === day) return false; const count = s.streak.day === before(day) ? s.streak.count+1 : 1; s.streak = {day, count, best:Math.max(s.streak.best, count), paid:count === 1 ? 0 : s.streak.paid}; return true; }
-    // Gifts for days in a row, paid once for each run (with the day's gift): coins, tools, more coins, a toy, then an outfit item.
-    const RUN = [[3,'coins',100], [7,'tools',1], [14,'coins',300], [30,'toy',1], [60,'item',1]];
-    const runGifts = s => RUN.flatMap(([days, kind, amount]) => { if (s.streak.count < days || s.streak.paid >= days) return []; s.streak = {...s.streak, paid:days}; return kind === 'toy' ? anyToy(s) : kind === 'item' ? anyItem(s) : kind === 'tools' ? TOOLS.flatMap(t => plain(s, t, amount)) : plain(s, kind, amount); });
-    const streak = () => { const q = peek().streak, day = today(), count = q.day === day || q.day === before(day) ? q.count : 0, next = RUN.find(r => r[0] >= count && r[0] > (count ? q.paid : 0)); return {count, best:q.best, next:next ? next[0] : 0}; };
+    // Days in a row pay a little each day, growing with the streak and then capped (10, 15, 20, 25, 30 coins), and one tool every seventh day. Never hearts.
+    // Paid once per day with the day's gift; `paid` is the last day-count that was paid, so a gift is never paid twice.
+    const STREAK_COINS = [10, 15, 20, 25, 30], bonusFor = n => STREAK_COINS[Math.min(n, STREAK_COINS.length)-1];
+    const runGifts = s => { const n = s.streak.count; if (n < 1 || s.streak.paid >= n) return []; s.streak = {...s.streak, paid:n}; return [...plain(s, 'coins', bonusFor(n)), ...(n % 7 === 0 ? plain(s, TOOLS[(n/7-1) % TOOLS.length], 1) : [])].map(q => ({...q, streak:true})); };
+    const streak = () => { const q = peek().streak, day = today(), count = q.day === day || q.day === before(day) ? q.count : 0, due = count && q.paid < count, toolIn = count ? (count % 7 === 0 && due ? 0 : 7-count%7) : 7; return {count, best:q.best, bonus:bonusFor(Math.max(1, count)), toolIn}; };
     function checkIn() { const s = state(), a = came(s), b = marched(s); if (!a && !b) return false; commit(s); return true; }
     function month() { const s = peek(), now = s.cal.month === today().slice(0, 7), seen = now ? s.cal.seen : 0, won = now ? s.cal.won : 0;
-      return {streak:streak().count, streakNext:streak().next, day:+today().slice(8), seen, visits:visits(seen), ready:giftReady(), missed:missed(seen, +today().slice(8)), miles:miles().map(([days, kind, amount], i) => ({days, kind, amount, won:Boolean(won & 1 << i)}))}; }
+      return {streak:streak().count, streakBonus:streak().bonus, streakTool:streak().toolIn, day:+today().slice(8), seen, visits:visits(seen), ready:giftReady(), missed:missed(seen, +today().slice(8)), miles:miles().map(([days, kind, amount], i) => ({days, kind, amount, won:Boolean(won & 1 << i)}))}; }
 
     // ----- the family's word opens the love notes; who has used them keeps them -----
     const family = () => { const s = peek(); return Boolean(s.marks.family) || s.love.total > 0 || s.love.done.length > 0; };

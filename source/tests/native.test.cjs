@@ -65,8 +65,8 @@ test('syncing in another device\'s copy keeps both players\' progress, sets the 
 test('the daily streak counts days in a row, starts over after a missed day, and keeps the best',()=>{
   let day=new Date(2026,11,10,12),st=mem();const open=()=>C.open(st,{clock:()=>day});
   const come=(d)=>{day=new Date(2026,11,d,12);const c=open();c.checkIn();return c.streak();};
-  a.deepEqual(come(10),{count:1,best:1,next:3});a.deepEqual(come(10),{count:1,best:1,next:3});a.deepEqual(come(11),{count:2,best:2,next:3});a.deepEqual(come(12),{count:3,best:3,next:3});
-  a.deepEqual(come(15),{count:1,best:3,next:3});a.deepEqual(come(16),{count:2,best:3,next:3});
+  const n=r=>({count:r.count,best:r.best});a.deepEqual(n(come(10)),{count:1,best:1});a.deepEqual(n(come(10)),{count:1,best:1});a.deepEqual(n(come(11)),{count:2,best:2});a.deepEqual(n(come(12)),{count:3,best:3});
+  a.deepEqual(n(come(15)),{count:1,best:3});a.deepEqual(n(come(16)),{count:2,best:3});
   day=new Date(2026,11,20,12);a.equal(open().streak().count,0);                  // a streak she has not kept up shows nothing until she comes by
   day=new Date(2027,0,1,12);st=mem();come(0);                                      // across a month and a year
   day=new Date(2026,11,31,12);st=mem();open().checkIn();day=new Date(2027,0,1,12);open().checkIn();a.equal(open().streak().count,2);
@@ -76,13 +76,16 @@ test('the calendar knows the streak, and merging keeps the further-on one and th
   const m=M.merge(x,y);a.deepEqual(m.streak,{day:'2026-12-12',count:2,best:9,paid:2});S.decode(JSON.stringify({...m,revision:5}));
 });
 
-test('days in a row pay gifts once for each run: coins at 3, tools at 7, and nothing is paid twice',()=>{
+test('days in a row pay 10, 15, 20, 25, then 30 coins a day and a tool every seventh day, never hearts, and never twice',()=>{
   let day=new Date(2026,11,1,12);const st=mem(),open=()=>C.open(st,{clock:()=>day,random:()=>.5});
-  const claim=d=>{day=new Date(2026,11,d,12);const c=open();c.checkIn();const before=c.peek().coins,got=c.claimGift();return {c,got,coins:c.peek().coins-before};};
-  claim(1);claim(2);const third=claim(3);a.ok(third.got.some(p=>p.kind==='coins'&&p.amount===100),'3 days pays 100 coins');a.equal(third.c.peek().streak.paid,3);
-  a.equal(third.c.streak().next,7);
-  for(let d=4;d<=6;d++)claim(d);const seventh=claim(7);a.ok(['freeze','hammer','sand'].every(k=>seventh.got.some(p=>p.kind===k)),'7 days pays the tools');
-  claim(10);const again=claim(11);a.ok(!again.got.some(p=>p.kind==='tools'),'a new run does not pay the old gifts early');a.equal(again.c.peek().streak.paid,0);
+  const claim=d=>{day=new Date(2026,11,d,12);const c=open();c.checkIn();const got=c.claimGift()||[];return {streak:got.filter(p=>p.streak),paid:c.peek().streak.paid,toolIn:c.streak().toolIn};};
+  const coins=r=>r.streak.filter(p=>p.kind==='coins').reduce((t,p)=>t+p.amount,0),tools=r=>r.streak.filter(p=>['freeze','hammer','sand'].includes(p.kind));
+  const paid=[1,2,3,4,5,6,7,8].map(d=>claim(d));a.deepEqual(paid.map(coins),[10,15,20,25,30,30,30,30]);
+  a.deepEqual(paid.map(r=>tools(r).length),[0,0,0,0,0,0,1,0]);a.ok(paid.every(r=>!r.streak.some(p=>p.kind==='heart')));
+  a.equal(paid[6].paid,7);
+  const again=claim(8);a.equal(again.streak.length,0,'the same day pays nothing more');
+  claim(11);const restart=claim(12);a.equal(coins(restart),15,'a missed day starts the count again at one: 10, then 15');
+  a.deepEqual([paid[6].toolIn,paid[0].toolIn],[7,6]);   // after the seventh day is paid the next tool is seven days off
 });
 test('older saves without the paid mark still open, and merging never pays a gift twice',()=>{
   const old={...base(),streak:{day:'2026-12-10',count:4,best:4}};a.equal(S.decode(JSON.stringify({...old,revision:5})).streak.paid,0);
