@@ -2,7 +2,7 @@
    things for her portrait to wear, wheel spins, scratches, the treasure chest, timed events and good deeds. Pure rules; storage, the date and
    the dice are injected. Every change is one commit, made before anything is shown, so closing the page never loses or repeats a prize. */
 const workshopCampaign = (() => {
-  const node = typeof workshopSaves === 'undefined', saves = node ? require('../saves.js') : workshopSaves, events = node ? require('./events.js') : workshopEvents;
+  const node = typeof workshopSaves === 'undefined', saves = node ? require('../saves.js') : workshopSaves, events = node ? require('./events.js') : workshopEvents, merge = node ? require('./merge.js') : workshopMerge;
   const SHELVES = node ? require('./toys/shelves.json') : workshopToys, CLOTHES = node ? require('./avatar/avatar.json') : workshopWardrobe, WARDROBE = CLOTHES.names;
   const LAST = 1000, SECTION = 10, WORLD = 50, GIFT = {coins:500, freeze:3, hammer:3, sand:3}, HEARTS = saves.HEARTS;
   const PRICE = {freeze:300, hammer:500, sand:400}, TOOLS = Object.keys(PRICE), HINT = 600;   // the lightbulb is bought like a tool but is never a prize of the rounds
@@ -72,7 +72,7 @@ const workshopCampaign = (() => {
     let shown = null;                                           // the last state read or written: what the screen draws from, many times a second
     // For what is only looked at, today's puzzle and the shop: a phone without room to save can still show them.
     const keep = s => { try { return commit(s); } catch { return s; } };
-    const commit = s => shown = api.commit(s), pick = list => list[Math.floor(random()*list.length)];
+    const watchers = [], commit = s => { shown = api.commit(s); for (const f of watchers) try { f(); } catch {} return shown; }, pick = list => list[Math.floor(random()*list.length)];
     // A brand-new save gets a starter kit, written once. Every new day brings all hearts back and a fresh list of deeds.
     function state() { const s = api.load().state, day = today(), late = s.love.day !== day; if (s.revision === 0) kit(s); else if (!s.marks[RULES]) raise(s); else if (!late) return s; if (late) { s.love = {...s.love, day, done:[], at:s.love.day ? s.love.at.map((n, i) => spent(s.love.done, i) ? n : turn(n)) : s.love.at}; s.hearts = HEARTS; } return structuredClone(commit(s)); }
     // For drawing only: never change what it returns. forget() after another tab may have written.
@@ -232,6 +232,9 @@ const workshopCampaign = (() => {
         shelf:set([...some(ids(SHOP)), ...some(ids(SHELVES.filter(q => q.kind && q.kind !== 'trophy'))), ...upTo(WORLD, w => 'tr'+two(w))]), closet:set([...some(PRIZES.filter(k => fits(k, false))), ...some(PRIZES.filter(k => fits(k, true))), ...upTo(WORLD, w => ['scene-w'+two(w), 'frame-w'+two(w)])]),
         marks:set([RULES, ...upTo(SECTION, i => 'section-'+i), ...upTo(WORLD, w => 'world-'+w), ...upTo(1, i => squareLevel(i) ? ['toy-'+i] : [])])});
     }
+    // The other device's copy of the save (from iCloud): what she earned on either is kept, the older copy is put aside first.
+    function sync(raw) { const there = read(raw), here = state(); if (JSON.stringify(there) === JSON.stringify(here)) return false; const merged = merge.merge(here, there); try { storage.setItem('toy-workshop.save.before-sync', JSON.stringify(here)); } catch {} commit(raise({...merged, revision:here.revision})); return true; }
+    const ending = () => { const now = clock().getTime(); return events.all(clock(), peek().days, isMan(peek())).filter(e => e.kind !== 'month' && e.end > now && e.end-now < 9*864e5).map(e => ({name:e.name, end:e.end})); };
     function paste(raw) { const s = read(raw), here = state(); commit(raise({...structuredClone(s), revision:here.revision, settings:here.settings})); }
 
     // ----- daily gift -----
@@ -302,7 +305,7 @@ const workshopCampaign = (() => {
     function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; return out; }
     function become(sex) { const s = state(); s.look = {...s.look, sex:sex === 'man' ? 'man' : 'woman'}; commit(s); }
     function wear(slot, k) { if (k && /^(hat|face|neck|ears|body|beard|scene|frame)$/.test(slot) && !(k.startsWith(slot+'-') && owns(k) && fits(k, man()))) return false; if (k && slot === 'pal' && !peek().shelf[k]) return false; const s = state(); s.look = {...s.look, [slotOf(slot, isMan(s))]:k ?? ''}; if (slot !== 'pal' && s.fresh[k]) { s.fresh = {...s.fresh}; delete s.fresh[k]; } commit(s); return true; }
-    return {state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
+    return {onChange:f => { watchers.push(f); }, sync, ending, state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
   }
   // The seventh level of every section is a hard one, from the second world's second section on: marked on the map, and it pays double.
   const hard = n => n > 60 && n % SECTION === 7;

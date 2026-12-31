@@ -13,7 +13,7 @@ const workshopSettings = (() => {
     const LINKS2 = [['Privacy policy', 'https://gettribune.com/assets/toy-workshop-privacy.html'], ['Support', 'https://gettribune.com/assets/toy-workshop-support.html']];
     function showCard() {
       if (!card) return; const dlg = document.getElementById('dialog'), el = (tag, cls, ...kids) => { const e = document.createElement(tag); e.className = cls; e.append(...kids); return e; };
-      const rows = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ['symbols', 'Colorblind assist']].map(([name, label]) => {
+      const rows = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ['symbols', 'Colorblind assist'], ...workshopNative.present() ? [['reminders', 'Reminders']] : []].map(([name, label]) => {
         const b = el('button', 'trow', el('i', 'tico ' + name), el('span', '', label), el('i', 'tog')); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(Boolean(set()[name])));
         b.onclick = () => { flip(name); b.setAttribute('aria-checked', String(Boolean(set()[name]))); }; return b; });
       const more = el('button', 'tmore', 'More settings'); more.type = 'button'; more.onclick = () => { sfx('tap'); card = false; dlg.close(); refresh(); };
@@ -22,7 +22,7 @@ const workshopSettings = (() => {
       dlg.addEventListener('close', () => { if (card) leave(); }, {once:true});
     }
     const change = (name, value) => { save().setting(name, value); env.tune(); };
-    function flip(name) { const on = !set()[name]; change(name, on); flips[name] = now(); sfx('press'); if (name === 'sound') on ? react('joy', 'Beep boop! I’m back!', 'bot_yay') : react('giggle', 'My lips are sealed.'); else if (name === 'music') on ? react('dance', 'I love this song!', 'bot_dance') : react('giggle', 'I’ll hum to myself then.', 'bot_hum'); else if (name === 'symbols') on ? react('joy', 'A sign for every color!', 'bot_yay') : react('giggle', 'Plain and simple.', 'bot_think'); else { if (on) navigator.vibrate?.(40); on ? react('giggle', 'Bzzz! That tickles!', 'bot_tickle') : react('joy', 'No more buzzing.', 'bot_think'); } refresh(); }
+    function flip(name) { const on = !set()[name]; change(name, on); flips[name] = now(); sfx('press'); if (name === 'sound') on ? react('joy', 'Beep boop! I’m back!', 'bot_yay') : react('giggle', 'My lips are sealed.'); else if (name === 'music') on ? react('dance', 'I love this song!', 'bot_dance') : react('giggle', 'I’ll hum to myself then.', 'bot_hum'); else if (name === 'symbols') on ? react('joy', 'A sign for every color!', 'bot_yay') : react('giggle', 'Plain and simple.', 'bot_think'); else if (name === 'reminders') { if (on) workshopNative.ask(); workshopNative.tell(); on ? react('joy', 'I’ll give you a nudge!', 'bot_yay') : react('giggle', 'Quiet as a mouse.', 'bot_think'); } else { if (on) navigator.vibrate?.(40); on ? react('giggle', 'Bzzz! That tickles!', 'bot_tickle') : react('joy', 'No more buzzing.', 'bot_think'); } refresh(); }
     const LINES = {0:'Shhh… quiet as a sock.', 3:'Nice and gentle.', 6:'Just right.', 9:'Now we’re talking!', 10:'WHAT? I CAN’T HEAR YOU!'};
     function volume(name, v) { v = Math.round(clamp(v, 0, 10)); if (v === set()[name]) return; change(name, v); sfx('tick', {rate:.8+.05*v}); }
     const said = name => { const v = set()[name], line = LINES[v] ?? LINES[v < 3 ? 3 : v < 9 ? 6 : 9]; react(v > 8 ? 'dance' : 'giggle', line, v ? 'bot_hey' : null); if (name === 'loud') sfx('note'); };

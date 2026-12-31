@@ -256,6 +256,7 @@ dialog.fit #dialog-body:empty{display:none}
 #extras .tico{flex:none;width:54px;height:54px;background:url(ui/popup/set_tile_teal.webp) center/100% 100% no-repeat;position:relative}
 #extras .tico::after{content:'';position:absolute;inset:9px;background:center/contain no-repeat}
 #extras .tico.music::after{background-image:url(ui/popup/set_icon_music.webp)}#extras .tico.sound::after{background-image:url(ui/popup/set_icon_sound.webp)}#extras .tico.haptics::after{background-image:url(ui/popup/set_icon_haptics.webp)}
+#extras .tico.reminders::after{background-image:url(ui/popup/gen_icon_gift.webp)}
 #extras .tico.symbols::after{content:'\25C6\25B2';display:grid;place-items:center;inset:0;color:#ffd87a;font-size:17px;letter-spacing:-1px}
 #extras .tog{flex:none;width:92px;height:52px;background:url(ui/popup/set_toggle_off.webp) center/100% 100% no-repeat}
 #extras .trow[aria-checked=true] .tog{background-image:url(ui/popup/set_toggle_on.webp)}

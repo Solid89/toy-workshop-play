@@ -306,3 +306,13 @@ Fixed on the way: the month's collectibles had no picture for their flight back 
 
 ## Cart knobs (Dec 30)
 - `tools/brass_knobs.py` repaints the small white round knobs on the block carts (`app/cars/car2..5.webp`) in rail brass; they read as stray white dots on the map. Run once on the originals (backup of the old sheets is not kept in the repo; git history has them).
+
+## Game Center, reminders, iCloud: the page's side (Dec 30)
+Kelly's rulings: every game has Game Center, opt-in local reminders, and iCloud save sync. `app/native.js` (page to app and back) and `app/merge.js` (two saves into one) are done and tested (`tests/native.test.cjs`); the app side in `ios/` is Alfred's. With no app around (`webkit.messageHandlers.app` missing) every call does nothing.
+**Page to app** (`webkit.messageHandlers.app.postMessage({...})`, same handler as buzz/copy):
+- `{gc:{achievements:[{id,percent}], scores:[{id,value}]}}`: report to Game Center. Ids `toyworkshop.ach.{first_win,star_collector,toy_hunter,perfectionist,love_notes,level_50,quick_finish,workshop_regular}` (percent 1-100; 100 = earned) and leaderboards `toyworkshop.lb.stars`, `toyworkshop.lb.levels` (all-time, higher is better). Only changes are sent. Reply with `workshopNative.ack(['id',...])` once reported, so they are not sent again; unacknowledged ones are re-sent on the next change.
+- `{notify:{plan:[{id,at,kind,title,body}]}}`: the whole list of local notifications wanted (`at` = ms since 1970, local 10:30, at most one a day, next seven days). Clear every pending one first, then schedule these. Sent on each open and on each save change, only when the list changed. The list is empty when Reminders is off.
+- `{notify:{ask:true}}`: ask for notification permission now (the page has already shown its own friendly screen). Reply `workshopNative.permission('granted'|'denied')`. If denied, schedule nothing.
+- `{cloud:{save:"<json text>"}}`: the current save, to write to iCloud (key-value store or a file in the ubiquity container). Sent after each change.
+**App to page:** `workshopNative.cloud(jsonText)` whenever the iCloud copy is new or changed (also once at launch). The page merges: best stars/levels/toys/medals from both, the rest from the copy played more; the old local copy is first set aside under `toy-workshop.save.before-sync`.
+The Reminders row in Settings only shows inside the app (it needs `webkit.messageHandlers.app`). New setting `settings.reminders` (false), additive; save version stays 1. Reminder wording in `LINES` (native.js) is a draft waiting for Kelly's yes.

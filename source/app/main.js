@@ -9,6 +9,7 @@ const now = () => performance.now(), sfx = (name, o) => sound.play(name, o);
 // Where the browser refuses to store anything the game still runs, and says so.
 const memory = (() => { const m = new Map(); return {getItem:k => m.get(k) ?? null, setItem:(k, v) => m.set(k, v)}; })();
 let storage = memory, save = null, unsaved = false; try { localStorage.getItem('x'); storage = localStorage; } catch { unsaved = true; } try { save = C.open(storage); save.state(); } catch { save = C.open(memory); unsaved = true; }
+try { workshopNative.attach(save, storage); } catch {}
 const stock = () => { try { return save.peek(); } catch { save = C.open(memory); unsaved = true; return save.peek(); } };
 const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), calm = () => { const m = stock().settings.motion; return m === 'reduced' || (m === 'system' && Boolean(still?.matches)); };
 
@@ -59,9 +60,16 @@ function show(to) { screen = to; refresh(); score(); }
 // Back to the map. A level just won for the first time is ridden up from: first its prizes fly to where they belong, then he sets off.
 // What an event paid is held up on its own before that, whichever level won it.
 let owed = null, begun = false, festive = [], letter = false;
+// After her first win, once: a friendly question before the system asks anything. Only inside the app, which is what can send reminders.
+function offerReminders() {
+  try {
+    if (!workshopNative.present() || screen !== 'map' || dialog.open || save.peek().completedThrough < 1 || save.peek().settings.reminders || !save.offer('reminders')) return;
+    info('A little nudge?', 'Want the workshop to tell you when your daily gift is ready or a special event is about to end? A few gentle notes, never more than one a day. You can turn them off in Settings.', [['Yes, remind me', () => { save.setting('reminders', true); workshopNative.ask(); workshopNative.tell(); }, 'go'], ['Not now', () => {}]]);
+  } catch {}
+}
 function openMap() {
   try { save.checkIn(); } catch {}
-  const played = game.play?.n, here = save.current(), first = !begun, due = owed, at = workshopMap.height, treats = festive; owed = null; festive = []; begun = true; game.leave(); F.clear(); party.stop(); map.stop(); screen = 'map'; measure(); selected = here;
+  const played = game.play?.n, here = save.current(), first = !begun, due = owed, at = workshopMap.height, treats = festive; owed = null; festive = []; begun = true; if (played) setTimeout(offerReminders, 900); game.leave(); F.clear(); party.stop(); map.stop(); screen = 'map'; measure(); selected = here;
   // A finished event gets a party of its own, one after another; then its card leaves the map and the next one moves up.
   let gone = null; const fete = () => { const e = save.unfeted()[0]; if (!e) { const today = save.holiday(); if (today) { save.greet(today.key); map.look(at(due?.from ?? here), 1); say(today.title + '. ' + today.hello + ' ' + today.line); return party.day(today, fete); } if (letters.due(() => { go('map'); fete(); })) return; if (gone && !save.running().some(q => q.key === gone.key)) { arcade.retire(gone); score(); } return onward(); } save.fete(e.key); gone = e; map.look(at(due?.from ?? here), 1); party.event(e, save.running().find(q => q.key !== e.key) ?? null, fete); say(e.name + ' complete! Every prize is yours.'); };
   const onward = () => {
