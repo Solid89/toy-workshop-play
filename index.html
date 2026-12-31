@@ -140,7 +140,7 @@ dialog h2{margin:0 0 6px;font-size:30px;line-height:1.1;text-shadow:0 2px 0 #000
 .stash.jar::before{content:'';position:absolute;inset:8% 6% 0;border:3px solid #9a6a26;border-radius:18px;background:#ffffff66}
 .stash.jar::after{content:'';position:absolute;left:16%;right:16%;top:0;height:10%;border-radius:6px;background:#9a6a26}
 /* the won screen shrinks to the phone it is on (--k), and keeps clear of the cut-out and the home bar */
-#dialog{max-height:780px}
+#dialog{max-height:860px}
 #dialog.fit{overflow:hidden;padding-block:calc(20px*var(--k,1))}
 #dialog.fit h2{font-size:calc(30px*max(var(--k,1),.75))}
 #dialog.fit #dialog-body{font-size:calc(17px*max(var(--k,1),.82))}
@@ -203,7 +203,7 @@ dialog[open].peek::backdrop{background:transparent;backdrop-filter:none}
 dialog.still .wagon .lock.falls{animation:none;opacity:0}
 
 /* ---- assembly Batch 4: the popups are built from the new pieces (app/ui/popup): quilted panel, nameplate title, pill buttons, cream cards ---- */
-dialog{--gold:#e8c36a;border:22px solid transparent;border-image:url(ui/popup/gen_panel_big.webp) 45 fill / 22px stretch;border-radius:30px;padding:6px 14px 4px;width:372px;max-width:none;max-height:780px;scale:var(--ps,1);
+dialog{--gold:#e8c36a;border:22px solid transparent;border-image:url(ui/popup/gen_panel_big.webp) 45 fill / 22px stretch;border-radius:30px;padding:6px 14px 4px;width:372px;max-width:none;max-height:860px;scale:var(--ps,1);
  background:none;
  box-shadow:0 20px 60px #000a}
 dialog h2{margin:0 6px 12px;height:66px;line-height:64px;padding:0 6px;border:0;border-image:url(ui/popup/day_nameplate.webp) 0 75 0 75 fill / 0 37px 0 37px stretch;font-size:var(--tf,27px);color:#fff4d6;white-space:nowrap;text-shadow:0 2px 0 #2a1a08,0 0 8px #0006}
@@ -5128,7 +5128,7 @@ const workshopStore = (() => {
       for (let d = 1; d <= count; d++) { const came = m.seen & 2**(d-1), now = d === m.day, cell = el('div', 'day' + (now && m.ready ? ' now' : came ? ' got' : d < m.day ? ' miss' : ''), came && !(now && m.ready) ? '' : String(d));   // a visited day shows only its check mark, in the middle of the tile
         cell.append(now && m.ready ? art('gift', 22) : el('i', '', came ? '✓' : '')); cell.setAttribute('aria-label', name+' '+d+(came ? ', visited' : '')); grid.append(cell); }
       const fill = el('i'); fill.style.width = Math.min(100, m.visits/m.miles.at(-1).days*100)+'%';
-      const miles = m.miles.map(q => { const [pic, say] = WON[q.kind]; return el('div', 'mile' + (q.won ? ' won' : ''), art(pic, 30), el('span', '', say(q.amount)), el('b', '', q.days+' days'), el('em', '', q.won ? '✓ won' : Math.max(0, q.days-m.visits)+' to go')); });
+      const miles = m.miles.map(q => { const [pic, say] = WON[q.kind]; return el('div', 'mile' + (q.won ? ' won' : ''), art(pic, 30), el('span', '', say(q.amount)), el('b', '', q.days+' days'), el('em', '', q.won ? 'Claimed!' : Math.max(0, q.days-m.visits)+' to go')); });
       const again = [];
       info(name+' Calendar', note ?? 'Come by every day. More days, bigger prizes.', m.ready ? [['Open today’s gift', () => go('gift', 'map'), 'go'], ...again, ['Not now', () => {}]] : [['Come back tomorrow', () => {}, 'go'], ...again], false,
         {parts:[grid, el('div', 'cal-track', el('strong', '', m.visits + (m.visits === 1 ? ' visit' : ' visits') + ' this month'), ...m.streak >= 2 ? [el('span', 'streak', '🔥 ' + m.streak + ' days in a row'), el('span', 'streak plus', '+' + m.streakBonus + ' coins a day' + (m.streakNext ? ' · a gift at ' + m.streakNext + ' days' : ''))] : [], el('div', 'track', fill), el('div', 'miles', ...miles))]});
@@ -6366,8 +6366,9 @@ function fit(on) {
   for (let k = 1; dialog.scrollHeight > dialog.clientHeight && k > .4; ) dialog.style.setProperty('--k', k -= .04);
 }
 addEventListener('resize', () => { if (dialog.open && dialog.classList.contains('fit')) fit(true); });
-// Every pop-up is the same size on every screen (372 wide, 780 tall at most, scrolling inside if it has more). A screen too small for that shows the same pop-up smaller, whole, never reflowed.
-function sizeDialog() { if (!dialog.open) return; const k = Math.min(1, (innerWidth-16)/dialog.offsetWidth, (innerHeight-20)/dialog.offsetHeight); dialog.style.setProperty('--ps', Math.max(.4, k).toFixed(3)); }
+// Every pop-up is the same size on every screen (372 wide, 860 tall at most, scrolling inside if it has more). A screen too small for that shows the same pop-up smaller, whole, never reflowed.
+// What scrolls inside counts too: nothing may hide under the buttons.
+function sizeDialog() { if (!dialog.open) return; const tall = dialog.offsetHeight+Math.max(0, dialog.scrollHeight-dialog.clientHeight), k = Math.min(1, (innerWidth-16)/dialog.offsetWidth, (innerHeight-20)/tall);  dialog.style.setProperty('--ps', Math.max(.4, k).toFixed(3)); }
 new ResizeObserver(() => requestAnimationFrame(sizeDialog)).observe(dialog); addEventListener('resize', sizeDialog);
 dialog.addEventListener('cancel', e => { if (dialog.dataset.sticky === 'true') e.preventDefault(); });
 // A tap beside a pop-up closes it, as its Close button would. A won or lost level stays: it is left through its own buttons.
