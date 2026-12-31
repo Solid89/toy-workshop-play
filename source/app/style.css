@@ -336,3 +336,4 @@ dialog[data-store] h2{padding-top:7px}
 @keyframes shine{from{background-position:-60% 0}to{background-position:160% 0}}
 #loading.ready #bar::before{animation:none}
 @media(prefers-reduced-motion:reduce){#bar::before{animation:none}}
+.cal-track .streak.plus{margin-top:-4px;font-size:.82em;font-weight:700}

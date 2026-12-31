@@ -25,7 +25,7 @@ const workshopStore = (() => {
       const miles = m.miles.map(q => { const [pic, say] = WON[q.kind]; return el('div', 'mile' + (q.won ? ' won' : ''), art(pic, 30), el('span', '', say(q.amount)), el('b', '', q.days+' days'), el('em', '', q.won ? '✓ won' : Math.max(0, q.days-m.visits)+' to go')); });
       const again = [];
       info(name+' Calendar', note ?? 'Come by every day. More days, bigger prizes.', m.ready ? [['Open today’s gift', () => go('gift', 'map'), 'go'], ...again, ['Not now', () => {}]] : [['Come back tomorrow', () => {}, 'go'], ...again], false,
-        {parts:[grid, el('div', 'cal-track', el('strong', '', m.visits + (m.visits === 1 ? ' visit' : ' visits') + ' this month'), ...m.streak >= 2 ? [el('span', 'streak', '🔥 ' + m.streak + ' days in a row · +' + m.streakBonus + ' coins a day · ' + (m.streakTool ? 'a tool in ' + m.streakTool + (m.streakTool === 1 ? ' day' : ' days') : 'a tool today'))] : [], el('div', 'track', fill), el('div', 'miles', ...miles))]});
+        {parts:[grid, el('div', 'cal-track', el('strong', '', m.visits + (m.visits === 1 ? ' visit' : ' visits') + ' this month'), ...m.streak >= 2 ? [el('span', 'streak', '🔥 ' + m.streak + ' days in a row'), el('span', 'streak plus', '+' + m.streakBonus + ' coins a day · ' + (m.streakTool ? 'a tool in ' + m.streakTool + (m.streakTool === 1 ? ' day' : ' days') : 'a tool today'))] : [], el('div', 'track', fill), el('div', 'miles', ...miles))]});
     }
 
     // ----- the train: it comes every other day, with a name of its own. A car's lock teeters and drops once the car is open. -----
