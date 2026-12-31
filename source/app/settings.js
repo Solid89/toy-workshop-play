@@ -13,17 +13,17 @@ const workshopSettings = (() => {
     const LINKS2 = [['Privacy policy', 'https://gettribune.com/assets/toy-workshop-privacy.html'], ['Support', 'https://gettribune.com/assets/toy-workshop-support.html']];
     function showCard() {
       if (!card) return; const dlg = document.getElementById('dialog'), el = (tag, cls, ...kids) => { const e = document.createElement(tag); e.className = cls; e.append(...kids); return e; };
-      const toggles = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ...workshopNative.present() ? [['reminders', 'Reminders']] : []].map(([name, label]) => {
+      const toggles = [['music', 'Music'], ['sound', 'Sound effects'], ['haptics', 'Haptics'], ...workshopNative.present() ? [['reminders', 'Reminders']] : [], ['reset', 'Start over']].map(([name, label]) => {
         const b = el('button', 'trow', el('i', 'tico ' + name), el('span', '', label), el('i', 'tog')); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(Boolean(set()[name])));
+        if (name === 'reset') { b.classList.add('danger'); b.setAttribute('aria-checked', 'false'); b.onclick = () => { b.setAttribute('aria-checked', 'true'); away(() => { lifted = now(); startOver(); })(); }; return b; }
         b.onclick = () => { flip(name); b.setAttribute('aria-checked', String(Boolean(set()[name]))); }; return b; });
       const away = fn => () => { sfx('tap'); card = false; fn(); dlg.addEventListener('close', () => go(back), {once:true}); };   // a pop-up of its own opens in place of this one; closing it goes back to where she came from
       const pill = (label, fn) => { const b = el('button', 'tmore', label); b.type = 'button'; b.onclick = fn; return b; };
       const pills = [pill('How to play', () => { sfx('open'); card = false; dlg.close(); go('guide', back); }), pill('Back up', away(() => backup.show()))];
-      const over = el('button', 'tover', 'Start over…'); over.type = 'button'; over.onclick = away(() => { lifted = now(); startOver(); });
       const links = el('p', 'tlinks', ...LINKS2.flatMap(([text, href], i) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return i ? [' · ', a] : [a]; }));
       const status = el('p', 'tstatus', env.status());
       const arrow = el('button', 'tback'); arrow.type = 'button'; arrow.setAttribute('aria-label', 'Back'); arrow.onclick = leave;
-      info('Settings', '', [], false, {parts:[...toggles, ...pills, over, status, links]});
+      info('Settings', '', [], false, {parts:[...toggles, ...pills, status, links]});
       dlg.append(arrow);
       dlg.addEventListener('close', () => { arrow.remove(); if (card) leave(); }, {once:true});
     }

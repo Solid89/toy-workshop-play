@@ -403,9 +403,10 @@ const workshopMap = (() => {
     // a brass stud, drawn in full so nothing of the track shows through it
     function rivet(q, x, y, k) { const r = 14*k; q.save(); q.fillStyle = 'rgba(0,0,0,.35)'; q.beginPath(); q.arc(x+1.5*k, y+3*k, r, 0, 7); q.fill(); const v = q.createRadialGradient(x-r*.35, y-r*.4, r*.1, x, y, r); v.addColorStop(0, '#fff0b8'); v.addColorStop(.35, '#e6b04a'); v.addColorStop(1, '#8a5a18'); q.fillStyle = v; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); q.lineWidth = 2*k; q.strokeStyle = '#5c3a0c'; q.stroke(); q.restore(); }
     function eventBar(x, y, w, h, frac, n) {
-      const k = h/88, t = trackPiece(Math.round(w), h); g.drawImage(t, x, y, w, h);
+      const k = h/88, t = trackPiece(Math.round(w), h); g.save(); g.fillStyle = '#3a2810'; D.round(g, x+3*k, y+9*k, w-6*k, h-18*k, (h-18*k)/2); g.fill(); g.restore(); g.drawImage(t, x, y, w, h);   // a solid backing: the map must not show through the bar
+      
       const L = x+38*k, R = x+w-37*k, T = y+24.5*k, B = y+63.5*k, f = Math.max(0, Math.min(1, frac));
-      if (f > 0) { g.save(); g.beginPath(); D.round(g, L, T, R-L, B-T, (B-T)/2); g.clip(); const e = L+(R-L)*f, v = g.createLinearGradient(0, T, 0, B); v.addColorStop(0, '#ff9a3a'); v.addColorStop(.55, '#f4720f'); v.addColorStop(1, '#c4520a'); g.fillStyle = v; g.fillRect(L, T, e-L, B-T); g.fillStyle = 'rgba(255,230,170,.35)'; g.fillRect(L, T+3*k, Math.max(0, e-L-6*k), 4*k); g.restore(); }
+      if (f > 0) { g.save(); g.beginPath(); D.round(g, L, T, R-L, B-T, (B-T)/2); g.clip(); const e = L+(R-L)*f, v = g.createLinearGradient(0, T, 0, B); v.addColorStop(0, '#ff9a3a'); v.addColorStop(.55, '#f4720f'); v.addColorStop(1, '#c4520a'); g.fillStyle = v; D.round(g, L, T, Math.max(B-T, e-L), B-T, (B-T)/2); g.fill(); g.fillStyle = 'rgba(255,230,170,.35)'; g.fillRect(L, T+3*k, Math.max(0, e-L-6*k), 4*k); g.restore(); }
       for (let i = 1; i <= n; i++) rivet(g, L+(R-L)*i/(n+1), (T+B)/2, k);
     }
     function mainPage(s, current) {

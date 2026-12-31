@@ -353,3 +353,6 @@ Settings now: Music, Sound effects, Haptics, How to play, Back up, Start over, l
 ## Win screen: stars, praise words, longer clocks (Dec 31)
 Bug: the stars drew off-centre and too small in the win popup. Cause: the popup got `scale:var(--ps)` in the pop-up size change, and any `scale` makes the dialog the containing block of the `position:fixed` canvases inside it (`#party`), so stars and hearts were stretched. `app/stars.js` and `app/hearts.js` now draw in screen pixels from the canvas's own rect (`zoom`), and star size/spacing shrink with a scaled popup. Title is now a praise word (`PRAISE` in `app/main.js`, by stars), no "left on the clock" or items-used lines. `ROOM = 1.7` in `app/game.js`: every clock runs 1.7x the level file (rounded up to 5 s), so level 25's 39 s is 70 s; tune `ROOM`, the level files are unchanged.
 
+## Start over is a red toggle; train bar backing (Dec 31)
+Settings: "Start over" is the last toggle row (red, off art tinted red: `ui/popup/set_toggle_red.webp`); flipping it closes Settings and opens the same "Start all over?" warning. The train bar on the main page has a solid dark backing (map showed through the art) and the orange fill has a rounded end (`eventBar` in `app/map.js`).
+
