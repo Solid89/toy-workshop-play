@@ -356,3 +356,6 @@ Bug: the stars drew off-centre and too small in the win popup. Cause: the popup 
 ## Start over is a red toggle; train bar backing (Dec 31)
 Settings: "Start over" is the last toggle row (red, off art tinted red: `ui/popup/set_toggle_red.webp`); flipping it closes Settings and opens the same "Start all over?" warning. The train bar on the main page has a solid dark backing (map showed through the art) and the orange fill has a rounded end (`eventBar` in `app/map.js`).
 
+## Stars pill squashed on busy win screens (Dec 31)
+On a win screen with many rows (level 25: coins, toy, stamps, two event bars) the dialog is a flex column and `#stars` shrank below its 112 px, so the stars sat outside a flat pill. `dialog.fit #stars, h2, #dialog-body, #extras, #dialog-actions` are now `flex:none`; `fit()` shrinks the content (`--k`) instead.
+
