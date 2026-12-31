@@ -171,7 +171,8 @@ const workshopDraw = (() => {
     const name=dim?'iron':gt.color,img=images['gate_'+name];if(!img)return exitArtOld(g,gt,board,dim,rail);
     const part=rail?[0,GATE_SPLIT]:[GATE_SPLIT,1],t=turn(gt),th=[0,Math.PI/2,Math.PI,-Math.PI/2][t];
     g.save();const len=gateFrame(g,gt,board),X=f=>GATE_IN-GATE_D+f*GATE_D,dx=X(part[0]),dw=(part[1]-part[0])*GATE_D;
-    baked(g,['gate',name,len,t,rail?1:0].join(),[-GATE_D-24,-24,GATE_D+60,len+48],q=>{
+    const pad=rail?24:2,bx=dx-pad,bw=dw+pad*2;   // only as big as the part (and its shadow) needs
+    baked(g,['gate',name,len,t,rail?1:0].join(),[bx,-pad,bw,len+pad*2],q=>{
       const sx=part[0]*img.width,sw=(part[1]-part[0])*img.width,sh=img.height,cap=GATE_CAP*sh,end=Math.min(cap*GATE_D/img.width,len/2);
       if(rail){q.shadowColor='rgba(0,0,0,.8)';q.shadowBlur=14;q.shadowOffsetX=9*Math.cos(th)+13*Math.sin(th);q.shadowOffsetY=-9*Math.sin(th)+13*Math.cos(th);}   // the light is the screen's top left, whichever way the exit faces
       q.drawImage(img,sx,0,sw,cap,dx,0,dw,end);if(len>end*2)q.drawImage(img,sx,cap,sw,sh-cap*2,dx,end-.5,dw,len-end*2+1);q.drawImage(img,sx,sh-cap,sw,cap,dx,len-end,dw,end);
