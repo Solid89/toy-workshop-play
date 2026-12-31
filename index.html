@@ -3223,11 +3223,13 @@ const workshopStars = (() => {
   }
   function confetti(s, x, y, n, power) { for (let i = 0; i < n; i++) { const a = -Math.PI/2 + (Math.random()-.5)*2.3, v = power*(.45+Math.random()*.75); s.bits.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, a:Math.random()*TAU, w:(Math.random()-.5)*11, c:COLORS[i%5], k:8+Math.random()*7, two:i%3 === 0, flip:Math.random()*TAU}); } }
   function frame(s, t) {
-    const {canvas, count, calm} = s, dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, g = canvas.getContext('2d');
-    if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) { canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const {canvas, count, calm} = s, dpr = Math.min(2, devicePixelRatio || 1), g = canvas.getContext('2d');
+    // The canvas lies in the dialog, which may be scaled down to fit: draw in screen pixels whatever its own size.
+    const rect = canvas.getBoundingClientRect(), cw = canvas.offsetWidth || innerWidth, ch = canvas.offsetHeight || innerHeight, zoom = rect.width ? rect.width/cw : 1, w = cw*zoom, h = ch*zoom;
+    if (canvas.width !== Math.round(cw*dpr) || canvas.height !== Math.round(ch*dpr)) { canvas.width = Math.round(cw*dpr); canvas.height = Math.round(ch*dpr); }
+    g.setTransform(dpr/zoom, 0, 0, dpr/zoom, 0, 0); g.clearRect(0, 0, w, h);
     const box = s.anchor.getBoundingClientRect(), own = canvas.getBoundingClientRect(), cx = box.left-own.left+box.width/2, cy = box.top-own.top+box.height*.56, dt = Math.min(.04, (t-s.last)/1000); s.last = t; if (calm) t = 1e6;
-    const at = i => [cx+(i-1)*Math.min(98, box.width*.31), cy-(i === 1 ? 9 : 0), i === 1 ? 45 : 38], land = LAND[count], end = land.at(-1);
+    const at = i => [cx+(i-1)*Math.min(98*Math.min(1, zoom), box.width*.31), cy-(i === 1 ? 9 : 0)*Math.min(1, zoom), (i === 1 ? 45 : 38)*Math.min(1, zoom)], land = LAND[count], end = land.at(-1);
     if (!calm) while (s.landed < count && t >= land[s.landed]) { const [x, y, r] = at(s.landed), n = count === 3 ? 16 : count === 2 ? 7 : 0; for (let i = 0; i < n; i++) { const a = i/n*TAU+Math.random()*.4, v = (count === 3 ? 230 : 130)*(.6+Math.random()*.6); s.sparks.push({x:x+Math.cos(a)*r*.7, y:y+Math.sin(a)*r*.7, vx:Math.cos(a)*v, vy:Math.sin(a)*v, t:0}); }
       s.landed++; if (count > 1) s.sfx('star'+s.landed); }
     if (!calm && count === 3 && t > end+260 && !s.cheered) { s.cheered = true; s.sfx('cheer'); confetti(s, cx, cy, 70, 640); }
@@ -3290,9 +3292,9 @@ const workshopHearts = (() => {
   // `left` is the count after the loss. Afterwards the hearts still held close ranks and take the middle.
   function start(canvas, anchor, {left, max}, art, {calm=false, sfx=()=>{}}={}) {
     stop(); const s = show = {canvas, left, t0:performance.now(), done:false}; sfx('heartbreak');
-    const step = () => { if (s.stopped) return; const t = calm ? 9e3 : performance.now()-s.t0, dpr = Math.min(3, devicePixelRatio || 1), w = innerWidth, h = innerHeight, g = canvas.getContext('2d');
-      if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) { canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); const box = anchor.getBoundingClientRect(), own = canvas.getBoundingClientRect(), x = box.left-own.left+box.width/2, y = box.top-own.top, k = out(clamp((t-2150)/420)), size = 25+17*k;
+    const step = () => { if (s.stopped) return; const t = calm ? 9e3 : performance.now()-s.t0, dpr = Math.min(3, devicePixelRatio || 1), g = canvas.getContext('2d'), rect = canvas.getBoundingClientRect(), cw = canvas.offsetWidth || innerWidth, ch = canvas.offsetHeight || innerHeight, kk = rect.width ? rect.width/cw : 1, w = cw*kk, h = ch*kk;
+      if (canvas.width !== Math.round(cw*dpr) || canvas.height !== Math.round(ch*dpr)) { canvas.width = Math.round(cw*dpr); canvas.height = Math.round(ch*dpr); }
+      g.setTransform(dpr/kk, 0, 0, dpr/kk, 0, 0); g.clearRect(0, 0, w, h); const box = anchor.getBoundingClientRect(), own = canvas.getBoundingClientRect(), x = box.left-own.left+box.width/2, y = box.top-own.top, k = out(clamp((t-2150)/420)), size = 25+17*k;
       row(g, art, x, y+box.height-16-(box.height/2-16)*k, size, t > 1230 ? left : left+1, max, 1.12); if (!calm) broken(g, art, x, y+42, 88, t); s.done = t > 2600; s.raf = requestAnimationFrame(step); }; step();
   }
   return {heart, row, broken, mending, start, stop, get playing() { return show ? {left:show.left, done:show.done} : null; }};
@@ -5780,6 +5782,7 @@ const workshopFrost = (() => {
    the bench. The rules live in geometry, glide and session; this file presents them and tells main.js when a level is won or lost. */
 const workshopGame = (() => {
   const GEO = workshopGeometry, X = workshopFittings, S = workshopSound;
+  const ROOM = 1.7;                                              // every clock runs this much longer than the level file says: she should feel she is playing
   const SAND = 15, FREEZE = 10;                               // seconds an hourglass adds, and seconds the clock stands still
   const FLIP = 8000, FLASH = 1700;                            // running time between two colours of an exit, and how long before the change it flashes
   const WAIT = 4000, YAWN = 24000, TAP = 380, COMBO = 4500;   // how long he lets you think before he fidgets, and before he yawns; how short a tap is; how close together exits count as a run
@@ -5843,7 +5846,7 @@ const workshopGame = (() => {
       leave(); const p = {...more, base:more.level.countdownSeconds, world:workshopWorlds.world(more.n || save().current()), ...fresh(), board:D.boardFor(more.level.columns, more.level.rows), robot:workshopRobot.create()}; wind(p); setUp(p); play = p; p.blocks = p.engine.snapshot().length+p.engine.lifted().length; hide(p, tokens);
     }
     // The clock of an attempt: the level's own time and, when she has been stuck on it, a little more.
-    function wind(p) { p.level.countdownSeconds = p.base+(p.daily ? 0 : save().help(p.n)); p.session = workshopSession.create({seconds:p.level.countdownSeconds}); }
+    function wind(p) { p.level.countdownSeconds = Math.ceil(p.base*ROOM/5)*5+(p.daily ? 0 : save().help(p.n)); p.session = workshopSession.create({seconds:p.level.countdownSeconds}); }
     // While a month's event is on, three plain blocks carry its token; a board that is full of signs already gets a single one. Each counts as one.
     function hide(p, many) {
       const e = many && save().live().find(e => e.token); p.tokens = new Set(); if (!e) return; const plain = p.engine.snapshot().filter(q => !['inner', 'core', 'movement', 'order', 'raw', 'turns', 'alarm', 'bonus', 'gold', 'driver', 'keyId', 'lockId', 'screwed', 'thaw', 'wrap', 'crate', 'tied'].some(k => q[k]) && D.SIGNS[q.color]); let r = (p.level.number*2654435761 ^ (e.token.i+1)*40503) >>> 0; const roll = () => { r = (Math.imul(r, 1664525)+1013904223) >>> 0; return r/4294967296; };
@@ -6369,14 +6372,15 @@ const beside = e => { const r = dialog.getBoundingClientRect(); return e.target 
 let pressed = false; dialog.addEventListener('pointerdown', e => { pressed = beside(e); });
 dialog.addEventListener('click', e => { if (pressed && beside(e) && dialog.dataset.sticky !== 'true') { sfx('close'); dialog.close(); } pressed = false; });
 dialog.addEventListener('close', () => { draft = null; workshopStars.stop(); workshopHearts.stop(); workshopGuide.stop(); workshopStickers.stop(); rest(); refresh(); });
+const PRAISE = {3:['Perfect!', 'Amazing!', 'Fabulous!', 'Terrific!', 'Brilliant!', 'Fantastic!'], 2:['Great job!', 'Wonderful!', 'Superb!', 'Well done!', 'Splendid!'], 1:['Nice work!', 'Good going!', 'You did it!', 'Nicely done!']};
 // The winner's screen: stars, coins, then every prize slapped on as a sticker. The words only say how it went.
 function won(p, got, round, saved) {
-  let text2 = ''; const last = p.n >= C.LAST && !p.daily, left = Math.ceil(round.remainingMs/1000), went = Math.floor(left/60) + ':' + String(left%60).padStart(2, '0') + ' left on the clock' + (p.uses ? '\n' + workshopStage.plural(p.uses, 'item') + ' used' : ''), prizes = got.prizes.filter(q => q.kind !== 'event' && q.kind !== 'token'), loot = got.prizes.find(q => q.kind === 'token'), events = got.prizes.filter(q => q.kind === 'event'), parts = []; festive.push(...prizes.filter(q => q.event).map(q => ({...q, from:events.find(e => e.id === q.event)?.name ?? 'Event'}))); if (got.total && got.first) text2 = got.total%C.PUZZLE_BIG ? workshopStage.plural(C.PUZZLE_BIG-got.total%C.PUZZLE_BIG, 'more puzzle') + ' for a double scratch' : 'Five solved: two scratches!'; if (p.daily && got.first && got.total%C.PUZZLE_BIG === 0) letter = true; if (got.first && !p.daily) owed = {from:p.n, prizes:got.prizes};
+  let text2 = ''; const last = p.n >= C.LAST && !p.daily, praise = (PRAISE[got.stars] ?? PRAISE[1])[(p.n*7+got.stars)%(PRAISE[got.stars] ?? PRAISE[1]).length], prizes = got.prizes.filter(q => q.kind !== 'event' && q.kind !== 'token'), loot = got.prizes.find(q => q.kind === 'token'), events = got.prizes.filter(q => q.kind === 'event'), parts = []; festive.push(...prizes.filter(q => q.event).map(q => ({...q, from:events.find(e => e.id === q.event)?.name ?? 'Event'}))); if (got.total && got.first) text2 = got.total%C.PUZZLE_BIG ? workshopStage.plural(C.PUZZLE_BIG-got.total%C.PUZZLE_BIG, 'more puzzle') + ' for a double scratch' : 'Five solved: two scratches!'; if (p.daily && got.first && got.total%C.PUZZLE_BIG === 0) letter = true; if (got.first && !p.daily) owed = {from:p.n, prizes:got.prizes};
   const lag = calm() ? 0 : [0, 1500, 1500, 2100][got.stars], opts = {calm:calm(), sfx}; let stickers = null, card = null;
   if (got.coins || got.bonus) { const c = put('canvas', {width:120, height:120}); F.fit('coins', 60, 60, 112, c.getContext('2d')); parts.push(put('p', {className:'purse'}, c, put('b', {}, '+' + (got.coins+got.bonus)), p.hard && got.first || got.bonus ? put('small', {}, [p.hard && got.first && 'double for a hard one', got.bonus && got.bonus + ' for no items'].filter(Boolean).join(', ')) : '')); }
   if (prizes.length) parts.push(stickers = put('div', {id:'stickers'})); if (got.stamp) { parts.push(card = put('canvas', {id:'stamps'})); card.setAttribute('role', 'img'); card.setAttribute('aria-label', got.stamp + ' of ' + C.STAMPS + ' stars on the toy hunt card'); }
   const live = save.live(), bars = events.slice(0, prizes.length > 8 ? 0 : prizes.length > 2 ? 1 : 2).map(e => ({of:live.find(l => l.key === e.key), ...e, c:put('canvas', {className:'bar'})})).filter(b => b.of && b.of.prizes.at(-1)[0] > b.points-b.amount); for (const b of bars) { b.c.setAttribute('role', 'img'); b.c.setAttribute('aria-label', b.name + ': ' + workshopStage.plural(b.points, 'star')); parts.push(b.c); } const month = loot && live.find(l => l.key === loot.key), bag = month?.token ? put('canvas', {className:'bar'}) : null; if (bag) { bag.setAttribute('role', 'img'); bag.setAttribute('aria-label', '+' + loot.amount + ', now ' + loot.points + ' ' + month.token.many); parts.push(bag); } if (!saved) parts.push(put('p', {}, 'This result could not be saved.'));
-  info(last ? 'You finished Toy Workshop!' : p.daily ? 'Daily puzzle solved!' : 'Level ' + p.n + ' complete!', went + (text2 && '\n' + text2), [[got.first && !last && !p.daily ? 'Next level' : 'World map', openMap, 'go'], ['Replay', game.restart]], true, {stars:got.stars, parts, exits:true, after:() => { if (stickers) workshopStickers.fill(stickers, prizes, {...opts, wait:lag}); if (card) workshopStickers.stampCard(card, got.stamp, {...opts, wait:lag+prizes.length*240+200}); bars.forEach((b, i) => workshopStickers.eventBar(b.c, b.of, b.points, b.amount, {...opts, wait:lag+prizes.length*240+500+i*300})); if (bag) workshopStickers.tokenBar(bag, month, loot.points, loot.amount, {...opts, wait:lag+prizes.length*240+500+bars.length*300}); }});
+  info(last ? 'You finished Toy Workshop!' : p.daily ? 'Daily puzzle solved!' : praise, text2, [[got.first && !last && !p.daily ? 'Next level' : 'World map', openMap, 'go'], ['Replay', game.restart]], true, {stars:got.stars, parts, exits:true, after:() => { if (stickers) workshopStickers.fill(stickers, prizes, {...opts, wait:lag}); if (card) workshopStickers.stampCard(card, got.stamp, {...opts, wait:lag+prizes.length*240+200}); bars.forEach((b, i) => workshopStickers.eventBar(b.c, b.of, b.points, b.amount, {...opts, wait:lag+prizes.length*240+500+i*300})); if (bag) workshopStickers.tokenBar(bag, month, loot.points, loot.amount, {...opts, wait:lag+prizes.length*240+500+bars.length*300}); }});
 }
 // Out of time: the hearts break, and then he pops up from behind the edge with something kind to say.
 const BOWS = {wave:'joy', jump:'joy', cheer:'dance', giggle:'giggle', wink:'giggle', nod:'dance'};
