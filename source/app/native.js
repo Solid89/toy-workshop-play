@@ -4,7 +4,7 @@
    Game Center: medals as achievements (percent), two leaderboards. Reminders: local notifications, planned here and sent whole, so the
    app only has to clear what it had and schedule this list. iCloud: the save goes out as text and the other device's copy comes in. */
 const workshopNative = (() => {
-  const KEY = 'toy-workshop.native', PREFIX = 'toyworkshop.ach.', BOARDS = {stars:'toyworkshop.lb.stars', levels:'toyworkshop.lb.levels'};
+  const KEY = 'toy-workshop.native', PREFIX = 'com.gettribune.toyworkshop.ach.', BOARDS = {stars:'com.gettribune.toyworkshop.lb.stars', levels:'com.gettribune.toyworkshop.lb.levels'};
   const IDS = {'First Win':'first_win', 'Star Collector':'star_collector', 'Toy Hunter':'toy_hunter', 'Perfectionist':'perfectionist', 'Love Notes':'love_notes', 'Level 50':'level_50', 'Quick Finish':'quick_finish', 'Workshop Regular':'workshop_regular'};
   // ----- Game Center: the medals as percents, the boards as numbers, both straight from the save -----
   const percent = a => a.done ? 100 : Math.max(0, Math.min(99, Math.floor(100*a.have/a.need)));

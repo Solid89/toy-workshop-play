@@ -1,7 +1,7 @@
 // The page's side of Game Center, reminders and iCloud: what is reported, when, and that two copies of a save never lose progress.
 const {test}=require('node:test'),a=require('node:assert/strict'),S=require('../saves.js'),C=require('../app/campaign.js'),N=require('../app/native.js'),M=require('../app/merge.js');
 const mem=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),m};};
-const IDS=['first_win','star_collector','toy_hunter','perfectionist','love_notes','level_50','quick_finish','workshop_regular'].map(k=>'toyworkshop.ach.'+k);
+const IDS=['first_win','star_collector','toy_hunter','perfectionist','love_notes','level_50','quick_finish','workshop_regular'].map(k=>'com.gettribune.toyworkshop.ach.'+k);
 
 test('every medal in the game has a Game Center id, all eight, none twice',()=>{
   const c=C.open(mem()),names=c.achievements().map(q=>q.name);a.equal(names.length,8);a.deepEqual(names.map(n=>N.IDS[n]).filter(Boolean).length,8);
@@ -13,7 +13,7 @@ test('a medal reports its percent, capped below 100 until it is earned',()=>{
 });
 test('the leaderboards are total stars and the furthest level, from the save only',()=>{
   const c=C.open(mem());c.win(1,80,1);c.win(2,80);const b=N.boards(c.peek());
-  a.deepEqual(b.map(q=>q.id),['toyworkshop.lb.stars','toyworkshop.lb.levels']);a.equal(b[1].value,2);a.equal(b[0].value,Object.values(c.peek().stars).reduce((n,v)=>n+v,0));
+  a.deepEqual(b.map(q=>q.id),['com.gettribune.toyworkshop.lb.stars','com.gettribune.toyworkshop.lb.levels']);a.equal(b[1].value,2);a.equal(b[0].value,Object.values(c.peek().stars).reduce((n,v)=>n+v,0));
 });
 test('only what changed is sent, and nothing at zero',()=>{
   const items=[{id:'x',percent:0},{id:'y',percent:40},{id:'z',percent:100}];
