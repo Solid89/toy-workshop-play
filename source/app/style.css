@@ -166,8 +166,10 @@ dialog[open].peek::backdrop{background:transparent;backdrop-filter:none}
 #extras #more-time{width:100%;min-height:56px;border-radius:17px;border:2px solid #ffd88a;background:linear-gradient(#ffad35,#dd6c00);color:#fff;font:800 20px Toy,'Trebuchet MS',sans-serif;text-shadow:0 2px #0006;box-shadow:0 3px 0 #7c3900}
 #extras #more-time:disabled{opacity:.45}
 /* the train: two columns of cars on an S of track */
-#extras .train{display:grid;grid-template-columns:1fr 30px 1fr;padding:6px 2px 4px}
-#extras .link{position:relative;display:block}
+#extras .train{position:relative;margin:6px auto 4px;overflow:hidden}
+#extras .train.rolling{transition:height .45s ease}
+#extras .rails,#extras .link{position:absolute}
+#extras .link{display:block}
 #extras .link.side{background:linear-gradient(#c99a48,#c99a48) 0 36%/100% 4px no-repeat,linear-gradient(#c99a48,#c99a48) 0 64%/100% 4px no-repeat,repeating-linear-gradient(90deg,#6b4a20 0 5px,transparent 5px 11px) 0 50%/100% 70% no-repeat}
 #extras .link.up{background:linear-gradient(#c99a48,#c99a48) 36% 0/4px 100% no-repeat,linear-gradient(#c99a48,#c99a48) 64% 0/4px 100% no-repeat,repeating-linear-gradient(#6b4a20 0 5px,transparent 5px 11px) 50% 0/70% 100% no-repeat;width:30px;justify-self:center}
 #extras .link::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border:9px solid transparent;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 0 #3a240f)}
@@ -177,7 +179,7 @@ dialog[open].peek::backdrop{background:transparent;backdrop-filter:none}
 #extras .link.tail.straight{background:linear-gradient(#c99a48,#c99a48) 74% 0/4px 100% no-repeat,linear-gradient(#c99a48,#c99a48) 83% 0/4px 100% no-repeat}
 #extras .link.tail::after{left:auto;right:16px;top:23px;transform:translate(0,-50%);border-right:13px solid #ffe08a;border-left:0}
 #extras .link.tail.straight::after{left:78%;right:auto;top:30%;border-right:9px solid transparent;border-left:9px solid transparent;border-bottom:13px solid #ffe08a;border-top:0;transform:translate(-50%,-50%)}
-#extras .wagon{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:122px;padding:8px 8px 7px;border:3px solid #e8c36a;border-radius:16px;background:linear-gradient(#2a7a78,#175052);color:#fbefd2;font:700 15px Toy,'Trebuchet MS',sans-serif;line-height:1.1}
+#extras .wagon{position:absolute;box-sizing:border-box;width:126px;height:124px;transition:left .5s ease-in-out,top .5s ease-in-out,opacity .45s ease,transform .38s ease-in;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 8px 7px;border:3px solid #e8c36a;border-radius:16px;background:linear-gradient(#2a7a78,#175052);color:#fbefd2;font:700 15px Toy,'Trebuchet MS',sans-serif;line-height:1.1}
 #extras .wagon::after{content:'';position:absolute;left:18px;right:18px;bottom:-10px;height:14px;background:radial-gradient(circle 7px at 8px 7px,#3a240f 40%,#e8b84a 45% 98%,transparent) left/50% 100%;pointer-events:none}
 #extras .wagon:disabled{color:#fbefd2;opacity:1}
 #extras .wagon .what{font-size:14.5px;white-space:nowrap}#extras .wagon .how{min-height:13px;font-weight:400;font-size:12px;opacity:.8}
@@ -337,3 +339,11 @@ dialog[data-store] h2{padding-top:7px}
 #loading.ready #bar::before{animation:none}
 @media(prefers-reduced-motion:reduce){#bar::before{animation:none}}
 .cal-track .streak.plus{margin-top:-4px;font-size:.82em;font-weight:700}
+#extras .wagon.off{opacity:0 !important;transform:translateY(-34px) scale(.88)}
+#extras .wagon .hitch{position:absolute;pointer-events:none;background:linear-gradient(#e8b84a,#a8741a);box-shadow:0 0 0 2px #3a240f}
+#extras .wagon .hitch.east,#extras .wagon .hitch.west{top:50%;width:22px;height:9px;margin-top:-4px}
+#extras .wagon .hitch.east{left:100%;margin-left:3px}#extras .wagon .hitch.west{right:100%;margin-right:3px}
+#extras .wagon .hitch.down{left:50%;top:100%;width:9px;height:16px;margin:-3px 0 0 -4px}
+#extras .train.rolling .hitch{opacity:0}
+@media (prefers-reduced-motion:reduce){#extras .wagon,#extras .train{transition:none}}
+dialog.still #extras .wagon,dialog.still #extras .train{transition:none}

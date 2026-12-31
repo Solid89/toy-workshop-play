@@ -335,3 +335,6 @@ Played for the first time (the level just after the last one finished, levels 1 
 ## No coins for playing without items (Kelly, Dec 31)
 She does not want anything to reward holding items back. `BONUS` in `app/campaign.js` is 0 (the win code still marks `perfect` for the Perfectionist medal, and paid nothing), and the daily challenge "Win a new level without using items" became "Win a new level" / "Win 2 new levels" / "Win a level with all three stars". Stars still drop with items used (`rate(items)`); not changed, awaiting her word.
 
+## Train pop-up (Kelly, Dec 31)
+`train()` in `app/store.js`: cars are one fixed size (126x124) on every screen, placed absolutely on the S of track (`slot`), each hitched to the car behind it (`.hitch`). Collecting a car makes it drive off (`.off`), then the cars behind roll up together (CSS transitions on left/top) and the next hidden car fades in from the bottom. Only as many rows as the pop-up has room for are shown (`room()`, 4 at most, measured against the dialog; recomputed on resize); the rest wait below the edge, unseen and not tappable. No zoom squeeze for this pop-up (`--k` is cleared). Nothing saved or changed in the train rules (`campaign.js` untouched).
+
