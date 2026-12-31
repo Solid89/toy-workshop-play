@@ -316,3 +316,6 @@ Kelly's rulings: every game has Game Center, opt-in local reminders, and iCloud 
 - `{cloud:{save:"<json text>"}}`: the current save, to write to iCloud (key-value store or a file in the ubiquity container). Sent after each change.
 **App to page:** `workshopNative.cloud(jsonText)` whenever the iCloud copy is new or changed (also once at launch). The page merges: best stars/levels/toys/medals from both, the rest from the copy played more; the old local copy is first set aside under `toy-workshop.save.before-sync`.
 The Reminders row in Settings only shows inside the app (it needs `webkit.messageHandlers.app`). New setting `settings.reminders` (false), additive; save version stays 1. Reminder wording in `LINES` (native.js) is approved by Kelly (Dec 30), emoji included.
+
+## Daily streak (Dec 30)
+`streak:{day,count,best}` in the save (additive, save version stays 1, decoded with `counts`). `checkIn()` in `campaign.js` advances it once per day: yesterday's day continues it, a missed day starts again at 1 (no punishment), the best is kept. `streak()` returns `{count, best}` (count is 0 if she has not been by since yesterday). The calendar popup shows "N days in a row" from 2 days on. It pays nothing yet; rewards would be a separate ruling. `merge.js` keeps the further-on streak and the best of both. Tests in `tests/native.test.cjs`.

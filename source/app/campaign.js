@@ -250,9 +250,13 @@ const workshopCampaign = (() => {
     // A missed day is one before today without a visit.
     const missed = (seen, day) => { for (let d = day-1; d > 0; d--) if (!(seen & 2**(d-1))) return d; return 0; };
     const reached = s => miles().flatMap(([days, kind, amount], i) => { if (visits(s.cal.seen) < days || s.cal.won & 1 << i) return []; s.cal = {...s.cal, won:s.cal.won | 1 << i}; return kind === 'toy' ? anyToy(s) : kind === 'tools' ? TOOLS.flatMap(t => plain(s, t, amount)) : plain(s, kind, amount); });
-    function checkIn() { const s = state(); if (!came(s)) return false; commit(s); return true; }
+    // The streak: days in a row she has come by. A day missed starts it over at one (no scolding); the best one is kept.
+    const before = d => { const [y, m, n] = d.split('-').map(Number); return localDay(new Date(y, m-1, n-1)); };
+    function marched(s) { const day = today(); if (s.streak.day === day) return false; const count = s.streak.day === before(day) ? s.streak.count+1 : 1; s.streak = {day, count, best:Math.max(s.streak.best, count)}; return true; }
+    const streak = () => { const q = peek().streak, day = today(); return {count:q.day === day || q.day === before(day) ? q.count : 0, best:q.best}; };
+    function checkIn() { const s = state(), a = came(s), b = marched(s); if (!a && !b) return false; commit(s); return true; }
     function month() { const s = peek(), now = s.cal.month === today().slice(0, 7), seen = now ? s.cal.seen : 0, won = now ? s.cal.won : 0;
-      return {day:+today().slice(8), seen, visits:visits(seen), ready:giftReady(), missed:missed(seen, +today().slice(8)), miles:miles().map(([days, kind, amount], i) => ({days, kind, amount, won:Boolean(won & 1 << i)}))}; }
+      return {streak:streak().count, day:+today().slice(8), seen, visits:visits(seen), ready:giftReady(), missed:missed(seen, +today().slice(8)), miles:miles().map(([days, kind, amount], i) => ({days, kind, amount, won:Boolean(won & 1 << i)}))}; }
 
     // ----- the family's word opens the love notes; who has used them keeps them -----
     const family = () => { const s = peek(); return Boolean(s.marks.family) || s.love.total > 0 || s.love.done.length > 0; };
@@ -305,7 +309,7 @@ const workshopCampaign = (() => {
     function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; return out; }
     function become(sex) { const s = state(); s.look = {...s.look, sex:sex === 'man' ? 'man' : 'woman'}; commit(s); }
     function wear(slot, k) { if (k && /^(hat|face|neck|ears|body|beard|scene|frame)$/.test(slot) && !(k.startsWith(slot+'-') && owns(k) && fits(k, man()))) return false; if (k && slot === 'pal' && !peek().shelf[k]) return false; const s = state(); s.look = {...s.look, [slotOf(slot, isMan(s))]:k ?? ''}; if (slot !== 'pal' && s.fresh[k]) { s.fresh = {...s.fresh}; delete s.fresh[k]; } commit(s); return true; }
-    return {onChange:f => { watchers.push(f); }, sync, ending, state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
+    return {streak, onChange:f => { watchers.push(f); }, sync, ending, state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
   }
   // The seventh level of every section is a hard one, from the second world's second section on: marked on the map, and it pays double.
   const hard = n => n > 60 && n % SECTION === 7;

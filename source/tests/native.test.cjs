@@ -61,3 +61,17 @@ test('syncing in another device\'s copy keeps both players\' progress, sets the 
   a.equal(c.sync(JSON.stringify(other)),true);const now=c.peek();a.equal(now.completedThrough,30);a.equal(now.stars['level-020'],3);a.ok(now.stars['level-001']>=1);a.ok(st.getItem('toy-workshop.save.before-sync'));
   a.equal(c.sync(c.copy()),false);
 });
+
+test('the daily streak counts days in a row, starts over after a missed day, and keeps the best',()=>{
+  let day=new Date(2026,11,10,12),st=mem();const open=()=>C.open(st,{clock:()=>day});
+  const come=(d)=>{day=new Date(2026,11,d,12);const c=open();c.checkIn();return c.streak();};
+  a.deepEqual(come(10),{count:1,best:1});a.deepEqual(come(10),{count:1,best:1});a.deepEqual(come(11),{count:2,best:2});a.deepEqual(come(12),{count:3,best:3});
+  a.deepEqual(come(15),{count:1,best:3});a.deepEqual(come(16),{count:2,best:3});
+  day=new Date(2026,11,20,12);a.equal(open().streak().count,0);                  // a streak she has not kept up shows nothing until she comes by
+  day=new Date(2027,0,1,12);st=mem();come(0);                                      // across a month and a year
+  day=new Date(2026,11,31,12);st=mem();open().checkIn();day=new Date(2027,0,1,12);open().checkIn();a.equal(open().streak().count,2);
+});
+test('the calendar knows the streak, and merging keeps the further-on one and the best of both',()=>{
+  const x={...base(),streak:{day:'2026-12-10',count:4,best:4}},y={...base(),streak:{day:'2026-12-12',count:2,best:9}};
+  const m=M.merge(x,y);a.deepEqual(m.streak,{day:'2026-12-12',count:2,best:9});S.decode(JSON.stringify({...m,revision:5}));
+});

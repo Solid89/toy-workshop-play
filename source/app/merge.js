@@ -12,6 +12,8 @@ const workshopMerge = (() => {
     s.practiceBestMoves = maps(base.practiceBestMoves, other.practiceBestMoves, true);
     s.love = {...base.love, total:Math.max(here.love.total, there.love.total)};
     s.train = {...base.train, paid:Math.max(here.train.paid, there.train.paid)};      // a bought car stays bought
+    const [p, q] = [here.streak, there.streak], ahead = p.day !== q.day ? (p.day > q.day ? p : q) : p.count >= q.count ? p : q;     // the streak that is further on; the best of both is kept
+    s.streak = {...ahead, best:Math.max(p.best, q.best)};
     s.fresh = Object.fromEntries(Object.entries(base.fresh).filter(([k]) => s.shelf[k] || s.closet[k]));
     return s;
   }
