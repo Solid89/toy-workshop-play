@@ -2,7 +2,7 @@
    clothes, accessories, backdrops and frames are won. Whatever she taps is worn at once and saved. */
 const workshopPortrait = (() => {
   const T = workshopStage, A = workshopAvatar, S = workshopSheets, {soft, spring, clamp} = T;
-  const HERS = [['hat','Hats'],['body','Clothes'],['face','Glasses'],['neck','Neck'],['ears','Earrings'],['pal','Friend'],['me','Me'],['scene','Backdrop'],['frame','Frame']], HIS = [...HERS.slice(0, 5), ['beard','Beard'], ...HERS.slice(5)], CAN_BE_NONE = new Set(['hat','face','neck','ears','beard','pal']);
+  const HERS = [['hat','Hats'],['body','Clothes'],['face','Glasses'],['neck','Neck'],['ears','Earrings'],['pal','Friend'],['me','Me'],['scene','Backdrop'],['frame','Frame']], HIS = [...HERS.slice(0, 4), ['beard','Beard'], ...HERS.slice(5)], CAN_BE_NONE = new Set(['hat','face','neck','ears','beard','pal']);
   function create(env) {
     const {g, D, C, now, calm, sfx, save, button, H, refresh, F, go} = env, scroll = T.scroller(now, calm); let TABS = HERS, tab = 0, t0 = 0, cheer = -1e9, name = '', placed = -1, hint = null;
     const look = () => save().look(), extra = () => F.extra();

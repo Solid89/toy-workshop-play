@@ -31,7 +31,9 @@ const workshopCampaign = (() => {
   const reward = shelf => TOOLS[shelf%3];
   // ----- the wardrobe -----
   // The portrait is a woman or a man. Some things are only for one of them; each keeps a look of their own, so changing over loses nothing.
-  const HERS = new Set(CLOTHES.women), HIS = new Set(CLOTHES.men), fits = (k, man) => !(man ? HERS : HIS).has(k);
+  // Earrings and necklaces (chains, pendants, cords) are for her only; he keeps ties, scarves and bandanas.
+  const JEWELS = new Set([...Object.keys(WARDROBE).filter(k => k.startsWith('ears-')), 'neck-dogtags', 'neck-goldchain', 'neck-silver', 'neck-compass', 'neck-anchor', 'neck-tooth', 'neck-whistle', 'neck-camera', 'neck-star', 'neck-key', 'neck-dove', 'neck-jubilee', 'neck-dreidel', 'neck-lei']);
+  const HERS = new Set([...CLOTHES.women, ...JEWELS]), HIS = new Set(CLOTHES.men.filter(k => !JEWELS.has(k))), GONE = new Set(CLOTHES.men.filter(k => JEWELS.has(k))), fits = (k, man) => man ? !HERS.has(k) : !HIS.has(k) && !GONE.has(k);
   const FREE = ['body-tee-coral','body-tee-stripe','body-sweater','body-dungarees','body-tee-navy','ears-studs','face-round','scene-plain','frame-oak', ...CLOTHES.men.filter(k => k.startsWith('beard-'))];
   const WORLDS = ['Toy Workshop','Clockwork Atelier','Candy Kitchen','Gift-Wrap Hall','Parade Street','Paint Studio','Carousel Fairground','The Switchyard','Harbor Lights','Little Theater','Clock Tower','Lantern Forest','Rainbow Garden','Sail Loft','Key Vault','Nesting Dolls','Dinosaur Valley','Treasure Island','Cloud Castle','Toymaker’s Palace'];
   const NAMES = {...WARDROBE, 'scene-plain':'Plain wall', 'frame-oak':'Oak frame', ...Object.fromEntries(WORLDS.flatMap((w, i) => [['scene-w'+two(i+1), w], ['frame-w'+two(i+1), w + ' frame']]))};
@@ -306,7 +308,7 @@ const workshopCampaign = (() => {
 
     // ----- the portrait -----
     const owns = k => FREE.includes(k) || Boolean(peek().closet[k]), man = () => isMan(peek()), chosen = () => Boolean(peek().look.sex);
-    function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; return out; }
+    function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; else for (const k of ['ears', 'neck']) if (out[k] && !fits(out[k], true)) delete out[k]; return out; }   // what he wore before the change is simply not shown
     function become(sex) { const s = state(); s.look = {...s.look, sex:sex === 'man' ? 'man' : 'woman'}; commit(s); }
     function wear(slot, k) { if (k && /^(hat|face|neck|ears|body|beard|scene|frame)$/.test(slot) && !(k.startsWith(slot+'-') && owns(k) && fits(k, man()))) return false; if (k && slot === 'pal' && !peek().shelf[k]) return false; const s = state(); s.look = {...s.look, [slotOf(slot, isMan(s))]:k ?? ''}; if (slot !== 'pal' && s.fresh[k]) { s.fresh = {...s.fresh}; delete s.fresh[k]; } commit(s); return true; }
     return {streak, onChange:f => { watchers.push(f); }, sync, ending, state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};

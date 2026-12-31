@@ -85,7 +85,8 @@ const workshopEvents = (() => {
   const greetings = (now, days, man) => active(now, days, man).filter(e => GREET[e.id]).map(e => ({...e, on:on(e.id, +e.key.slice(-4), days)})).filter(e => e.on.toDateString() === now.toDateString()).map(e => { const [title, , hello, line, air, quiet = false] = GREET[e.id]; return {...e, title, hello, line, air, quiet}; });
   // What a man's portrait wins where hers wins something that is only for her.
   const HIS = {'hat-earmuffs':'hat-trapper', 'face-hearts':'neck-lovetie', 'hat-bunnyears':'hat-duckcap', 'hat-flowers':'hat-boater', 'hat-witchhat':'hat-pumpkin', 'hat-leaves':'hat-pilgrim', 'ears-heartdrops':'body-velvet',
-    'ears-gems':'body-luckyvest', 'hat-candy':'neck-eggtie', 'neck-locket':'neck-carnation', 'face-mask':'face-phantom', 'hat-veil':'body-groom'};
+    'ears-gems':'body-luckyvest', 'hat-candy':'neck-eggtie', 'neck-locket':'neck-carnation', 'face-mask':'face-phantom', 'hat-veil':'body-groom',
+    'neck-dove':'neck-bolo', 'neck-jubilee':'neck-necktie', 'neck-dreidel':'neck-bandana', 'neck-lei':'hat-fishing'};
   const make = (id, year, name, start, end, prizes, colors, text, kind, shelf) => ({id, key:id+'-'+year, name, start:start.getTime(), end:end.getTime(), prizes, colors, text, kind, shelf});
   const rungs = (steps, toys, item) => [...toys.map(t => ['toy', t]), ['item', item]].map((p, i) => [steps[i], ...p]);
   // Every event that touches the days around `now`; `days` holds the two private dates as MM-DD.
