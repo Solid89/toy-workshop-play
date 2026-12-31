@@ -16,7 +16,7 @@ else(async()=>{
       const why=await kit.solve(p,n);if(why){fail(n,why);throw Error('level given up');}
       await p.waitForFunction(()=>document.getElementById('dialog').open,null,{timeout:8000});
       const s=await p.evaluate(n=>{const s=workshopDebug.save(),P=workshopDebug.play;return {won:s.completedThrough===n,stars:s.stars['level-'+String(n).padStart(3,'0')],title:document.getElementById('dialog-title').textContent,left:P.session.snapshot().remainingMs/1000,all:P.level.countdownSeconds};},n);
-      if(!s.won)fail(n,'win not saved: '+s.title);if(s.stars!==3)fail(n,'no items used, but '+s.stars+' stars');if(s.left<1)fail(n,'won with no time left');tight=Math.min(tight,s.left/s.all);if(s.title!==(n===1000?'You finished Toy Workshop!':`Level ${n} complete!`))fail(n,s.title);
+      if(!s.won)fail(n,'win not saved: '+s.title);if(s.stars!==3)fail(n,'no items used, but '+s.stars+' stars');if(s.left<1)fail(n,'won with no time left');tight=Math.min(tight,s.left/s.all);if(n===1000?s.title!=='You finished Toy Workshop!':!/^(Perfect|Amazing|Fabulous|Terrific|Brilliant|Fantastic)!$/.test(s.title))fail(n,s.title);
       await p.evaluate(()=>document.querySelector('#dialog-actions .go').click());
       if(await p.evaluate(()=>Boolean(workshopDebug.prize))){await p.waitForFunction(()=>workshopDebug.prize.ready,null,{timeout:8000});await press('Collect');treats++;}
       for(let i=0;i<4&&await p.evaluate(()=>workshopDebug.party.state?.event);i++){await p.waitForTimeout(1050);await press('Hooray!');parties++;await p.waitForTimeout(700);}   // and a finished event has its party   // what an event paid is held up first

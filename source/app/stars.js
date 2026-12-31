@@ -49,11 +49,13 @@ const workshopStars = (() => {
   }
   function confetti(s, x, y, n, power) { for (let i = 0; i < n; i++) { const a = -Math.PI/2 + (Math.random()-.5)*2.3, v = power*(.45+Math.random()*.75); s.bits.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, a:Math.random()*TAU, w:(Math.random()-.5)*11, c:COLORS[i%5], k:8+Math.random()*7, two:i%3 === 0, flip:Math.random()*TAU}); } }
   function frame(s, t) {
-    const {canvas, count, calm} = s, dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, g = canvas.getContext('2d');
-    if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) { canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const {canvas, count, calm} = s, dpr = Math.min(2, devicePixelRatio || 1), g = canvas.getContext('2d');
+    // The canvas lies in the dialog, which may be scaled down to fit: draw in screen pixels whatever its own size.
+    const rect = canvas.getBoundingClientRect(), cw = canvas.offsetWidth || innerWidth, ch = canvas.offsetHeight || innerHeight, zoom = rect.width ? rect.width/cw : 1, w = cw*zoom, h = ch*zoom;
+    if (canvas.width !== Math.round(cw*dpr) || canvas.height !== Math.round(ch*dpr)) { canvas.width = Math.round(cw*dpr); canvas.height = Math.round(ch*dpr); }
+    g.setTransform(dpr/zoom, 0, 0, dpr/zoom, 0, 0); g.clearRect(0, 0, w, h);
     const box = s.anchor.getBoundingClientRect(), own = canvas.getBoundingClientRect(), cx = box.left-own.left+box.width/2, cy = box.top-own.top+box.height*.56, dt = Math.min(.04, (t-s.last)/1000); s.last = t; if (calm) t = 1e6;
-    const at = i => [cx+(i-1)*Math.min(98, box.width*.31), cy-(i === 1 ? 9 : 0), i === 1 ? 45 : 38], land = LAND[count], end = land.at(-1);
+    const at = i => [cx+(i-1)*Math.min(98*Math.min(1, zoom), box.width*.31), cy-(i === 1 ? 9 : 0)*Math.min(1, zoom), (i === 1 ? 45 : 38)*Math.min(1, zoom)], land = LAND[count], end = land.at(-1);
     if (!calm) while (s.landed < count && t >= land[s.landed]) { const [x, y, r] = at(s.landed), n = count === 3 ? 16 : count === 2 ? 7 : 0; for (let i = 0; i < n; i++) { const a = i/n*TAU+Math.random()*.4, v = (count === 3 ? 230 : 130)*(.6+Math.random()*.6); s.sparks.push({x:x+Math.cos(a)*r*.7, y:y+Math.sin(a)*r*.7, vx:Math.cos(a)*v, vy:Math.sin(a)*v, t:0}); }
       s.landed++; if (count > 1) s.sfx('star'+s.landed); }
     if (!calm && count === 3 && t > end+260 && !s.cheered) { s.cheered = true; s.sfx('cheer'); confetti(s, cx, cy, 70, 640); }

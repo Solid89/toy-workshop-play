@@ -2,6 +2,7 @@
    the bench. The rules live in geometry, glide and session; this file presents them and tells main.js when a level is won or lost. */
 const workshopGame = (() => {
   const GEO = workshopGeometry, X = workshopFittings, S = workshopSound;
+  const ROOM = 1.7;                                              // every clock runs this much longer than the level file says: she should feel she is playing
   const SAND = 15, FREEZE = 10;                               // seconds an hourglass adds, and seconds the clock stands still
   const FLIP = 8000, FLASH = 1700;                            // running time between two colours of an exit, and how long before the change it flashes
   const WAIT = 4000, YAWN = 24000, TAP = 380, COMBO = 4500;   // how long he lets you think before he fidgets, and before he yawns; how short a tap is; how close together exits count as a run
@@ -65,7 +66,7 @@ const workshopGame = (() => {
       leave(); const p = {...more, base:more.level.countdownSeconds, world:workshopWorlds.world(more.n || save().current()), ...fresh(), board:D.boardFor(more.level.columns, more.level.rows), robot:workshopRobot.create()}; wind(p); setUp(p); play = p; p.blocks = p.engine.snapshot().length+p.engine.lifted().length; hide(p, tokens);
     }
     // The clock of an attempt: the level's own time and, when she has been stuck on it, a little more.
-    function wind(p) { p.level.countdownSeconds = p.base+(p.daily ? 0 : save().help(p.n)); p.session = workshopSession.create({seconds:p.level.countdownSeconds}); }
+    function wind(p) { p.level.countdownSeconds = Math.ceil(p.base*ROOM/5)*5+(p.daily ? 0 : save().help(p.n)); p.session = workshopSession.create({seconds:p.level.countdownSeconds}); }
     // While a month's event is on, three plain blocks carry its token; a board that is full of signs already gets a single one. Each counts as one.
     function hide(p, many) {
       const e = many && save().live().find(e => e.token); p.tokens = new Set(); if (!e) return; const plain = p.engine.snapshot().filter(q => !['inner', 'core', 'movement', 'order', 'raw', 'turns', 'alarm', 'bonus', 'gold', 'driver', 'keyId', 'lockId', 'screwed', 'thaw', 'wrap', 'crate', 'tied'].some(k => q[k]) && D.SIGNS[q.color]); let r = (p.level.number*2654435761 ^ (e.token.i+1)*40503) >>> 0; const roll = () => { r = (Math.imul(r, 1664525)+1013904223) >>> 0; return r/4294967296; };

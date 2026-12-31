@@ -25,9 +25,9 @@ const workshopHearts = (() => {
   // `left` is the count after the loss. Afterwards the hearts still held close ranks and take the middle.
   function start(canvas, anchor, {left, max}, art, {calm=false, sfx=()=>{}}={}) {
     stop(); const s = show = {canvas, left, t0:performance.now(), done:false}; sfx('heartbreak');
-    const step = () => { if (s.stopped) return; const t = calm ? 9e3 : performance.now()-s.t0, dpr = Math.min(3, devicePixelRatio || 1), w = innerWidth, h = innerHeight, g = canvas.getContext('2d');
-      if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) { canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); const box = anchor.getBoundingClientRect(), own = canvas.getBoundingClientRect(), x = box.left-own.left+box.width/2, y = box.top-own.top, k = out(clamp((t-2150)/420)), size = 25+17*k;
+    const step = () => { if (s.stopped) return; const t = calm ? 9e3 : performance.now()-s.t0, dpr = Math.min(3, devicePixelRatio || 1), g = canvas.getContext('2d'), rect = canvas.getBoundingClientRect(), cw = canvas.offsetWidth || innerWidth, ch = canvas.offsetHeight || innerHeight, kk = rect.width ? rect.width/cw : 1, w = cw*kk, h = ch*kk;
+      if (canvas.width !== Math.round(cw*dpr) || canvas.height !== Math.round(ch*dpr)) { canvas.width = Math.round(cw*dpr); canvas.height = Math.round(ch*dpr); }
+      g.setTransform(dpr/kk, 0, 0, dpr/kk, 0, 0); g.clearRect(0, 0, w, h); const box = anchor.getBoundingClientRect(), own = canvas.getBoundingClientRect(), x = box.left-own.left+box.width/2, y = box.top-own.top, k = out(clamp((t-2150)/420)), size = 25+17*k;
       row(g, art, x, y+box.height-16-(box.height/2-16)*k, size, t > 1230 ? left : left+1, max, 1.12); if (!calm) broken(g, art, x, y+42, 88, t); s.done = t > 2600; s.raf = requestAnimationFrame(step); }; step();
   }
   return {heart, row, broken, mending, start, stop, get playing() { return show ? {left:show.left, done:show.done} : null; }};
