@@ -5,7 +5,7 @@ const workshopDraw = (() => {
   const images={}, cache=new Map();
   // All the art that is always on screen. A picture that fails is asked for three times more. `arrived` hears how much is there, from 0 to 1.
   function load(art,arrived=()=>{}){const all=Object.entries(art);let n=0;
-    const one=(k,src,left=3)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{images[k]=i;arrived(++n/all.length);ok();};i.onerror=()=>left?setTimeout(()=>one(k,src,left-1).then(ok,no),900*(4-left)):no(Error(k));workshopFiles.image(i,src);});
+    const one=(k,src,left=3)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{images[k]=i;arrived(++n/all.length);ok();};i.onerror=()=>left?setTimeout(()=>one(k,src,left-1).then(ok,no),900*(4-left)):/^blk_/.test(k)?(arrived(++n/all.length),ok()):no(Error(k));workshopFiles.image(i,src);});
     return Promise.all(all.map(([k,src])=>one(k,src)));}
   // Let go of what is over the limit, now and then, also when nothing new is made.
   const trim=()=>{if(kept>LIMIT)tidy(performance.now());};

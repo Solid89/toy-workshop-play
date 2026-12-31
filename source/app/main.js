@@ -246,12 +246,12 @@ function frame(t = now()) {
   if (screen === 'gift') map.draw(); current().draw(); if (F.prize) F.drawPrize(); if (screen !== 'game') F.dust(); follow();
 }
 // The opening page always plays for a few seconds, even when everything is already on the phone: the bar fills at a steady pace (never faster than the files arrive) and the words change, so there is a little show before play.
-const SHOW = 3800, LINES = ['Winding everything up…', 'Polishing the blocks…', 'Oiling the gears…', 'Waking the robot…', 'Sorting the toys…', 'Almost ready…'];
-const began0 = performance.now(); let loaded = 0, filled = 0, said = -1;
+const SHOW = 3800, LINES = ['Winding everything up…', 'Polishing the blocks…', 'Oiling the gears…', 'Waking the robot…', 'Sorting the toys…', 'Stacking the bricks…', 'Warming up the workshop…', 'Tightening the last bolt…'];
+const began0 = performance.now(); let loaded = 0, filled = 0;
+$('loading-words').textContent = LINES[Math.floor(Math.random() * LINES.length)];   // one sentence for each time the game is opened
 (function show() {
   const t = Math.min(1, (performance.now() - began0) / SHOW), k = Math.min(loaded, t * t * (3 - 2 * t)); filled = k;
   const bar = $('bar'); if (!bar) return; bar.style.width = 4 + 96 * k + '%';
-  const i = Math.min(LINES.length - 1, Math.floor(t * LINES.length)); if (i !== said && !$('loading').classList.contains('failed')) { said = i; $('loading-words').textContent = LINES[i]; }
   if (k < 1) requestAnimationFrame(show);
 })();
 const filledLong = () => new Promise(done => { const wait = () => filled >= 1 || document.hidden ? done() : setTimeout(wait, 60); wait(); });
