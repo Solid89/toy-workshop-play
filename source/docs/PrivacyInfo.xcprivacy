@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- DRAFT for Alfred. Copy to ios/App/PrivacyInfo.xcprivacy and add it to the App target (Copy Bundle Resources).
+     Toy Workshop has no accounts, no ads, no analytics and no network calls of its own. Her photo stays on the device, so nothing is "collected".
+     The wrapper as it stands (ios/App/Main.swift) uses no required-reason API: it reads its own bundled files and writes one JSON file in
+     Application Support, with Data(contentsOf:) and Data.write, which are not on Apple's list.
+     If the StoreKit, Game Center, notification or iCloud code you add uses UserDefaults, file dates, system boot time or disk space,
+     add the matching entry under NSPrivacyAccessedAPITypes (for example UserDefaults: NSPrivacyAccessedAPICategoryUserDefaults, reason CA92.1). -->
+<plist version="1.0">
+<dict>
+  <key>NSPrivacyTracking</key><false/>
+  <key>NSPrivacyTrackingDomains</key><array/>
+  <key>NSPrivacyCollectedDataTypes</key><array/>
+  <key>NSPrivacyAccessedAPITypes</key><array/>
+</dict>
+</plist>
