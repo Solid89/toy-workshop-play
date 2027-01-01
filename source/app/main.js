@@ -18,8 +18,11 @@ let H = 1536, scale = 1, offX = 0, dpr = 1, screen = 'map', strips = [];
 // Every screen is a column of 1024 by at least 1536. A level on a screen held sideways is the exception: there it is lower and wider, so that the
 // board can be as tall as the screen, with the clock and the tools beside it (game.js, `seats`).
 const sideways = () => screen === 'game' && innerWidth > innerHeight*1.15;
-function measure() { const w = innerWidth, h = innerHeight; if (sideways()) { scale = Math.min(h/980, w/1400); H = h/scale; } else { scale = Math.min(w/1024, h/1536); H = Math.max(1536, h/scale); } offX = (w-1024*scale)/2; }
-function layout() { dpr = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(innerWidth*dpr); canvas.height = Math.round(innerHeight*dpr); refresh(); }
+// The notch and the home bar of a phone held sideways: the screen's safe edges (0 in a browser and in portrait), read from CSS once per layout.
+let safe = [0, 0, 0, 0];
+function insets() { const q = document.createElement('div'); q.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(q); const c = getComputedStyle(q); safe = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(v => parseFloat(v) || 0); q.remove(); if (innerWidth <= innerHeight) safe = [0, safe[1], 0, safe[3]]; }
+function measure() { const w = innerWidth-safe[1]-safe[3], h = innerHeight-(innerWidth > innerHeight ? safe[2] : 0); if (sideways()) { scale = Math.min(h/980, w/1400); H = h/scale; } else { scale = Math.min(w/1024, h/1536); H = Math.max(1536, h/scale); } offX = safe[3]+(w-1024*scale)/2; }
+function layout() { insets(); dpr = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(innerWidth*dpr); canvas.height = Math.round(innerHeight*dpr); refresh(); }
 const toStage = e => [(e.clientX-offX)/scale, e.clientY/scale];
 // Every thing on the canvas that can be tapped is also a real button, so keyboards and screen readers work too.
 function box(tag, label, x, y, w, h) { const b = document.createElement(tag); b.setAttribute('aria-label', label); Object.assign(b.style, {left:(offX+x*scale)+'px', top:y*scale+'px', width:w*scale+'px', height:h*scale+'px'}); hits.append(b); return b; }
@@ -131,7 +134,7 @@ addEventListener('keydown', e => { if (open() || F.prize || e.target.type === 'r
 // The Back key of an Android phone, asked by the app made from this game: true when there was something here to go back from.
 globalThis.workshopBack = () => { if (open()) { if (dialog.dataset.sticky !== 'true') dialog.close(); return true; } if (F.prize) return true; if (screen === 'map') return false; hits.querySelector('button[aria-label^="Back"]')?.click(); return true; };
 const rest = () => { if (screen === 'game') game.hold(document.hidden || open()); };
-document.addEventListener('visibilitychange', rest); addEventListener('resize', layout); addEventListener('storage', () => { save.forget(); if (screen === 'map' && !map.riding) refresh(); });
+document.addEventListener('visibilitychange', rest); addEventListener('resize', layout); addEventListener('orientationchange', layout); addEventListener('storage', () => { save.forget(); if (screen === 'map' && !map.riding) refresh(); });
 
 // ---------- dialogs ----------
 const put = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
