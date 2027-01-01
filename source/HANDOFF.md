@@ -374,3 +374,5 @@ Not done: Android; native Swift.
 Not verified on a real phone or iPad: the latest batches, music restarting after the app returns from the background, the notch safe areas (simulated only). Known failing browser checks: level 901 ("Steamed-up exits"), the pumpkin double-pay check in `extras.js`; "lose: stars dangle and drop" timing fails on some runs.
 
 Privacy manifest: a draft is in `source/docs/PrivacyInfo.xcprivacy` (no tracking, no data collected, no required-reason APIs used by the wrapper today). Alfred: copy it to `ios/App/`, add it to the App target, and add an `NSPrivacyAccessedAPITypes` entry if any code you add uses UserDefaults, file dates, boot time or disk space. Confirm against the final build before submitting.
+
+Launch screen: `source/docs/launch-image/` has a ready `LaunchSplash.imageset` (Kelly's splash, unchanged) and steps for Alfred to replace the flat-colour launch screen in `ios/`. The app icon in `ios/` already matches the final one.
