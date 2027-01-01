@@ -376,3 +376,5 @@ Not verified on a real phone or iPad: the latest batches, music restarting after
 Privacy manifest: a draft is in `source/docs/PrivacyInfo.xcprivacy` (no tracking, no data collected, no required-reason APIs used by the wrapper today). Alfred: copy it to `ios/App/`, add it to the App target, and add an `NSPrivacyAccessedAPITypes` entry if any code you add uses UserDefaults, file dates, boot time or disk space. Confirm against the final build before submitting.
 
 Launch screen: `source/docs/launch-image/` has a ready `LaunchSplash.imageset` (Kelly's splash, unchanged) and steps for Alfred to replace the flat-colour launch screen in `ios/`. The app icon in `ios/` already matches the final one.
+
+App Store Connect: `source/docs/APP_STORE_CONNECT.md` lists products and prices, Game Center ids (with the `com.gettribune.` prefix the code really uses), capabilities, privacy and age-rating answers and review notes, with the decisions still open for Kelly.
