@@ -64,7 +64,7 @@ const workshopCampaign = (() => {
   // The five places along the track, coins at both ends; the arrow is fastest over the middle one.
   const WINDFALL = [['coins', 150], ['freeze', 1], ['hammer', 1], ['sand', 1], ['coins', 150]];
   // The train's cars in order [kind, how many] ('tool' changes from train to train), the wins that open the first two, and what each train is called.
-  const CARSET = [['coins', 100], ['tool', 1], ['coins', 2500], ['coins', 150], ['hint', 1], ['unlimited', 15], ['freeze', 1], ['hammer', 1]], WINS = [1, 3], ALL = ['hammer', 'freeze', 'sand', 'hint'];
+  const CARSET = [['coins', 100], ['tool', 1]], WINS = [1, 3], ALL = ['hammer', 'freeze', 'sand', 'hint'];
   const TRAINS = ['Cocoa Express', 'Button Line', 'Lantern Limited', 'Gingerbread Flyer', 'Marble Mail', 'Ribbon Runner', 'Clockwork Comet', 'Teddy Bear Special', 'Sugarplum Shuttle', 'Copper Kettle Local', 'Kite String Express', 'Moonbeam Freight'];
   const daresOf = day => { const n = Math.round(Date.parse(day+'T00:00:00Z')/864e5); return DARES.map((row, i) => row[(n+i)%row.length]); };
   function open(storage, {clock = () => new Date(), today = () => localDay(clock()), random = Math.random, puzzles = typeof workshopCampaignData === 'undefined' ? [] : workshopCampaignData.daily.needs} = {}) {
@@ -147,13 +147,13 @@ const workshopCampaign = (() => {
     const standing = () => Math.round(Date.parse(today()+'T00:00:00Z')/864e5)%2 === 0;
     const riding = s => s.train.key === today() ? s.train : {key:today(), wins:0, got:0, paid:0};
     function haul(s) { if (standing()) s.train = {...riding(s), wins:riding(s).wins+1}; }
-    // Cars 0 and 1 open with wins; car 2 is for money; the five behind it open once car 2 is bought.
+    // Two cars, both opened by wins. (The pay car and the cars behind it were dropped for version 1; a save's `paid` is kept but unused.)
     // The train runs toward its front: a car leaves once it is collected (the pay car once it is bought), the rest move up, and only the first two places can be claimed.
     function train() {
       if (!standing()) return null; const s = peek(), mine = riding(s), day = Math.round(Date.parse(today()+'T00:00:00Z')/864e5)/2, at = new Date(clock()), ends = new Date(at.getFullYear(), at.getMonth(), at.getDate()+1);
-      const cars = CARSET.map(([kind, amount], i) => { const k = kind === 'tool' ? ALL[day%ALL.length] : kind, need = WINS[i] ?? 0, open = i < 2 ? mine.wins >= need : i === 2 ? true : Boolean(mine.paid);
-        return {kind:k, amount, need, price:i === 2 ? '$1.99' : null, open, got:Boolean(mine.got & 1 << i)}; });
-      let place = 0; for (const q of cars) { q.gone = q.got || Boolean(q.price && mine.paid); q.place = q.gone ? -1 : place++; q.top = q.place >= 0 && q.place < 2; q.claim = q.top && q.open && !q.price && !q.got; }
+      const cars = CARSET.map(([kind, amount], i) => { const k = kind === 'tool' ? ALL[day%ALL.length] : kind, need = WINS[i] ?? 0, open = mine.wins >= need;
+        return {kind:k, amount, need, open, got:Boolean(mine.got & 1 << i)}; });
+      let place = 0; for (const q of cars) { q.gone = q.got; q.place = q.gone ? -1 : place++; q.top = q.place >= 0 && q.place < 2; q.claim = q.top && q.open && !q.got; }
       return {name:TRAINS[day%TRAINS.length], wins:Math.min(mine.wins, WINS[1]), of:WINS[1], cars, ends, ready:cars.some(q => q.claim)};
     }
     // The medals: what she has done so far, counted from the save. Each is [name, what it asks, how many she has, how many it needs].
@@ -164,6 +164,9 @@ const workshopCampaign = (() => {
     }
     // A one-time offer: true the first time it is asked for a key, false ever after.
     function offer(key) { const s = state(); if (!mark(s, 'offer-'+key)) return false; commit(s); return true; }
+    // A bundle that can be bought once: `own` is called when the purchase has gone through (true the first time only); `owned` asks. Kept in `marks`, which the iCloud merge joins, so it follows her to every device.
+    function own(key) { const s = state(); if (!mark(s, 'bought-'+key)) return false; commit(s); return true; }
+    const owned = key => Boolean(peek().marks['bought-'+key]);
     function claimCar(i) { const q = train()?.cars[i]; if (!q || !q.claim) return null; const s = state(), mine = riding(s); s.train = {...mine, got:mine.got | 1 << i}; const got = grant(s, q.kind, q.amount); commit(s); return got; }
     // Coins, hearts and items, and also minutes in which no heart is spent.
     const grant = (s, kind, amount) => { if (kind !== 'unlimited') return plain(s, kind, amount); s.unlimited = Math.max(s.unlimited, clock().getTime())+amount*6e4; s.hearts = HEARTS; return [{kind, amount}]; };
@@ -316,7 +319,7 @@ const workshopCampaign = (() => {
     function look(his = man()) { const l = peek().look, out = {...(his ? MAN : PORTRAIT), sex:his ? 'man' : 'woman'}; for (const k of ['skin', 'tint', 'eyes', 'pal', 'scene', 'frame', ...OWN]) { const v = l[slotOf(k, his)]; if (v !== undefined) out[k] = v; } if (!his) delete out.beard; else for (const k of ['ears', 'neck']) if (out[k] && !fits(out[k], true)) delete out[k]; return out; }   // what he wore before the change is simply not shown
     function become(sex) { const s = state(); s.look = {...s.look, sex:sex === 'man' ? 'man' : 'woman'}; commit(s); }
     function wear(slot, k) { if (k && /^(hat|face|neck|ears|body|beard|scene|frame)$/.test(slot) && !(k.startsWith(slot+'-') && owns(k) && fits(k, man()))) return false; if (k && slot === 'pal' && !peek().shelf[k]) return false; const s = state(); s.look = {...s.look, [slotOf(slot, isMan(s))]:k ?? ''}; if (slot !== 'pal' && s.fresh[k]) { s.fresh = {...s.fresh}; delete s.fresh[k]; } commit(s); return true; }
-    return {streak, onChange:f => { watchers.push(f); }, sync, ending, state, peek, offer, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
+    return {streak, onChange:f => { watchers.push(f); }, sync, ending, state, peek, offer, own, owned, achievements, forget, clock, current, unlocked, pay, win, lose, deeds, deed, another, mood, moodReady, spend, buy, setting, special, reset, copy, read, visit, paste, giftReady, nextGift, claimGift, spins, slices, odds, spin, hunt, scratch, chestReady, openChest, orderable, order, live, running, unfeted, fete, coming:() => events.next(clock(), peek().days, isMan(peek())), owns, look, man, chosen, become, wear, waiting, put, pep, help, puzzle, winPuzzle, dares, claimDare, train, claimCar, unlimited, buyTime, checkIn, month, family, redeem, refill, offer, tree, goods, buyItem, holiday, greet};
   }
   // The seventh level of every section is a hard one, from the second world's second section on: marked on the map, and it pays double.
   const hard = n => n > 60 && n % SECTION === 7;

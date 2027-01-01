@@ -10,7 +10,7 @@ Everything below is read from the game's code or `ios/`. Items marked DECIDE nee
 - Orientation: iPhone is portrait only in Info.plist today; landscape is on Alfred's list. Screenshots must match whatever ships.
 
 ## In-app purchases (prices from `app/store.js`, `app/campaign.js`)
-Product ids are proposals. The game has no ads and no subscriptions.
+Product ids are proposals. The game has no ads and no subscriptions. Seven products, after Kelly's Jan 1 rulings (via Drizzle): the monthly tree and the train car are dropped for version 1 and are gone from the code.
 | Proposed id | What | Price | Notes |
 |---|---|---|---|
 | `app.toyworkshop.game.starter` | Starter Bundle: 5 hearts, 250 coins, 2 of each tool | $1.99 | shown once after level 5 |
@@ -20,11 +20,9 @@ Product ids are proposals. The game has no ads and no subscriptions.
 | `app.toyworkshop.game.coins350` | 350 coins | $2.99 | |
 | `app.toyworkshop.game.coins800` | 800 coins | $5.99 | |
 | `app.toyworkshop.game.backin` | "Back in the game": 5 hearts + 1 hammer | $1.99 | offered when out of hearts |
-| `app.toyworkshop.game.tree` | Monthly featured tree | $2.99 | button exists, disabled; DECIDE if it ships |
-| `app.toyworkshop.game.traincar` | Third car on the ribbon-runner train | $1.99 | the train shows this price on one car |
 Refill hearts costs 900 coins, not money: no product.
-- Every product above is a consumable (nothing is permanent). Apps with only consumables need no Restore Purchases button; the board lists Restore Purchases, so DECIDE: keep a Restore button anyway (harmless) or drop the item.
-- DECIDE: the Starter Bundle is meant to be bought once. As a consumable the game must enforce "once" itself (it already remembers the offer in the save); a restore would not bring it back.
+- Every product above is a consumable, so there is no Restore Purchases button (Kelly, Jan 1: dropped; the game has none).
+- Starter Bundle is once per player, enforced by the game: when the purchase succeeds the page must call `own('starter')` (`app/campaign.js`); the store card and the out-of-time offer then disappear. It is kept in the save's `marks`, which the iCloud merge joins, so it follows her across devices. What is not built yet: the messages between the page and StoreKit (ask the app to buy a product, app replies that it went through, page grants the contents). Claude can design and test that page side with Alfred.
 - The store still shows "· soon" and "Coming soon" on real-money items. Those words go once StoreKit 2 is wired; Claude will remove them then.
 
 ## Game Center (the page sends these ids; `app/native.js`)
@@ -43,9 +41,8 @@ Game Center, iCloud (carries the save; never Game Center), local notifications (
 - Purchases and Game Center are handled by Apple.
 - A draft privacy manifest is in `source/docs/PrivacyInfo.xcprivacy`.
 
-## Age rating questionnaire (DECIDE before answering)
-No violence, horror, mature, medical, alcohol, drug, contest or user-to-user content; no unrestricted web access; no user-generated content shared with others. In-app purchases: yes.
-The one to think about: a prize wheel and scratch cards give free rewards earned by playing, and cannot be bought with money. If the questionnaire's "simulated gambling" question is read as casino-style play, the answer could be "infrequent". Kelly/Alfred to decide; Claude is not sure how Apple will read it.
+## Age rating questionnaire
+Kelly's ruling (Jan 1): answer honestly, accept whatever rating Apple gives, and keep the prize wheel and scratch cards. No violence, horror, mature, medical, alcohol, drug, contest or user-to-user content; no unrestricted web access; no user-generated content shared with others. In-app purchases: yes. The wheel and scratch cards give free prizes earned by playing and cannot be bought with money; answer the simulated-gambling question as it honestly reads to you.
 
 ## Review notes (paste into App Review Information)
 "Toy Workshop is a sliding-block puzzle game for one player. No account or sign-in is needed and it works offline. In-app purchases are optional coin and bundle packs (no ads, no subscriptions). Game Center is used for achievements and two leaderboards; iCloud keeps the player's progress across her devices; local reminders are opt-in and asked for only after the first win. The camera/photo access is only for a private photo the player keeps in the game; it never leaves the device. To see the store, tap the shop button on the map."

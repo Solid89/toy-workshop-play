@@ -196,7 +196,7 @@ function expired(p, {seconds, price, buy, quit}) {
   look.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); show(true)(); } }; look.onkeyup = show(false);
   const add = put('button', {type:'button', id:'more-time', disabled:!own && s.coins < price}, own ? 'Hourglass: +' + seconds + ' seconds' : '+' + seconds + ' seconds · ' + price + ' coins'); add.onclick = () => { sfx('tap'); dialog.close(); if (!buy()) quit(); };
   // The Starter Bundle is offered once, the first time time runs out from level 5 on; after that it is in the store.
-  const starter = !p.daily && p.n >= 5 && save.offer('starter') ? put('div', {className:'bundle'}, put('span', {}, put('b', {}, 'Starter Bundle'), put('small', {}, 'A good beginning: hearts, coins and tools')), put('i', {}, '$1.99 · soon')) : null;
+  const starter = !p.daily && p.n >= 5 && !save.owned('starter') && save.offer('starter') ? put('div', {className:'bundle'}, put('span', {}, put('b', {}, 'Starter Bundle'), put('small', {}, 'A good beginning: hearts, coins and tools')), put('i', {}, '$1.99 · soon')) : null;
   const scene = put('div', {className:'oot'}, put('img', {src:'ui/popup/out_robot_worried.webp', alt:'', className:'oot-bot'}), put('div', {className:'oot-clock'}, put('img', {src:'ui/popup/out_clock_frame.webp', alt:''}), put('b', {}, '0:00')));
   info('Out of time!', workshopStage.plural(p.engine.snapshot().length, 'block') + ' left. Give it another go.', [['Try again', quit, 'go']], true, {parts:[scene, add, ...starter ? [starter] : [], look]});
 }

@@ -378,3 +378,13 @@ Privacy manifest: a draft is in `source/docs/PrivacyInfo.xcprivacy` (no tracking
 Launch screen: `source/docs/launch-image/` has a ready `LaunchSplash.imageset` (Kelly's splash, unchanged) and steps for Alfred to replace the flat-colour launch screen in `ios/`. The app icon in `ios/` already matches the final one.
 
 App Store Connect: `source/docs/APP_STORE_CONNECT.md` lists products and prices, Game Center ids (with the `com.gettribune.` prefix the code really uses), capabilities, privacy and age-rating answers and review notes, with the decisions still open for Kelly.
+
+## Kelly's Jan 1 rulings (via Drizzle) and what changed
+- Monthly tree ($2.99) and train car ($1.99) dropped for version 1. The store no longer shows the tree card (its code is removed); the ribbon-runner train is now two cars, both opened by wins (`CARSET` in `app/campaign.js`; a save's old `paid` field is kept and ignored).
+- No Restore Purchases button (every product is a consumable); the game has none.
+- Starter Bundle is once per player: `own('starter')` / `owned('starter')` in `app/campaign.js`, kept in `marks` (joined by the iCloud merge); the store card and the out-of-time offer hide once owned. Nothing calls `own` yet: it is for the StoreKit success path.
+- Age rating: answer honestly, accept Apple's rating, keep the wheel and scratch cards.
+- Smaller audio applied: music 48 kbps, effects 80 kbps (same lengths, so loop points and effect offsets are unchanged); the build went from 45.3 MB to 40.3 MB; `tests/browser/sounds.js` still finds every effect and tune audible, unclipped and seamless.
+- Private Claude page: skipped, web version is enough.
+- Privacy page on gettribune.com is stale in three places: `source/docs/PRIVACY_PAGE_CHANGES.md`.
+

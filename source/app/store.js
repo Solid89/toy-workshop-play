@@ -40,10 +40,10 @@ const workshopStore = (() => {
       const lock = fall => { const l = el('i', 'lock' + (fall ? ' falls' : '')); l.setAttribute('aria-hidden', 'true'); return l; };
       // a car's face: what it holds, what it says, its lock and tag, and the hitch to the car behind it
       function face(b, q, t, last) {
-        const [pic, say] = WHAT[q.kind], how = q.price ? 'In the store soon' : q.claim ? '' : !q.open ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : '') : 'Next in line';
-        b.className = 'wagon' + (q.price ? ' pay' : '') + (q.claim ? ' open' : '') + (b.classList.contains('off') ? ' off' : ''); b.disabled = !q.claim;
-        b.replaceChildren(art(pic, q.price ? 52 : 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.price ? q.price : q.claim ? 'Claim' : 'Free'));
-        if (!q.price && !q.claim) b.append(lock(false)); else if (q.claim && q.need) b.append(lock(true));
+        const [pic, say] = WHAT[q.kind], how = q.claim ? '' : !q.open ? (q.need ? 'Win ' + q.need + (q.need > 1 ? ' levels' : ' level') : '') : 'Next in line';
+        b.className = 'wagon' + (q.claim ? ' open' : '') + (b.classList.contains('off') ? ' off' : ''); b.disabled = !q.claim;
+        b.replaceChildren(art(pic, 46), el('b', 'what', say(q.amount)), el('span', 'how', how), el('span', 'tag', q.claim ? 'Claim' : 'Free'));
+        if (!q.claim) b.append(lock(false)); else if (q.claim && q.need) b.append(lock(true));
         if (!last) b.append(el('i', 'hitch ' + (q.place % 2 ? 'down' : slot(q.place).right ? 'west' : 'east')));
         b.onclick = () => { const got = save().claimCar(q.i); if (got) { sfx('coin'); refresh(); leave(b); } };
       }
@@ -83,55 +83,30 @@ const workshopStore = (() => {
     const each = n => [['hammer', n+' hammer'+(n > 1 ? 's' : '')], ['freezeIcon', n+' freeze'+(n > 1 ? 's' : '')], ['sand', n+' hourglass'+(n > 1 ? 'es' : '')]];
     // Locked prices (Dec 28/29): no ads, no cosmetic carts. What a pack holds is provisional until it is ruled on.
     function goods() {
-      const s = save().peek(), list = [], on = save().live().find(e => e.token), tree = save().tree();
-      list.push({id:'starter', pic:() => art('gift'), name:'Starter Bundle', short:'Starter', line:'A good beginning', tag:'Once', price:'$1.99', holds:[['heart', 'All 5 hearts'], ['coins', '250 coins'], ...each(2)]});
+      const s = save().peek(), list = [], on = save().live().find(e => e.token);
+      if (!save().owned('starter')) list.push({id:'starter', pic:() => art('gift'), name:'Starter Bundle', short:'Starter', line:'A good beginning', tag:'Once', price:'$1.99', holds:[['heart', 'All 5 hearts'], ['coins', '250 coins'], ...each(2)]});
       if (on) list.push({id:'season', pic:() => sticker(on, 46), name:on.name+' Special', short:'Holiday', line:'A holiday bundle, only while the event is on', tag:workshopEvents.left(on.end-Date.now())+' left', price:'$4.99', holds:[['coins', '1,000 coins'], ['heart', '1 hour of unlimited lives'], ['hammer', '1 hammer'], ['sand', '1 hourglass'], ['freezeIcon', '2 freezes'], ['bulb', '3 hints']]});
       list.push({id:'tools', pic:() => art('hammer'), name:'Tool Pack', line:'Hammers, freezes, hourglasses and hints', price:'$1.99', holds:[...each(2), ['bulb', '2 hints']]});
       for (const [n, price] of [[100, '$0.99'], [350, '$2.99'], [800, '$5.99']]) list.push({id:'coins'+n, pic:() => art('coins'), name:n+' coins', line:n === 100 ? 'A handful' : n === 350 ? 'A good stack' : 'The big pile', price, holds:[['coins', n+' coins']]});
       list.push({id:'refill', pic:() => art('heart', 40), name:'Refill hearts', line:'All five, right now', price:C.REFILL+' coins', holds:[['heart', s.hearts >= C.HEARTS ? 'Your hearts are full' : 'Fills all 5 hearts'], ['coins', 'You have '+s.coins.toLocaleString('en-US')+' coins']], buy:() => save().refill(), off:s.hearts >= C.HEARTS || s.coins < C.REFILL, why:s.hearts >= C.HEARTS ? 'Hearts are full' : s.coins < C.REFILL ? 'Not enough coins' : ''});
-      return {list, tree};
-    }
-    // A tree hung with the month's tokens; outside December, a jar of them.
-    function stash(t, size) {
-      const box = el('div', 'stash' + (t.e.id === 'dec' || t.e.key.startsWith('dec') ? ' fir' : ' jar')); box.style.width = size+'px'; box.style.height = size*1.12+'px';
-      const spots = [[50,26],[38,42],[62,44],[50,56],[28,62],[72,62],[40,74],[61,75],[22,80],[78,80]], n = Math.min(spots.length, Math.ceil(t.canes/8));
-      for (let i = 0; i < n; i++) { const c = sticker(t.e, size*.25); c.style.left = spots[i][0]+'%'; c.style.top = spots[i][1]+'%'; c.style.transform = 'translate(-50%,-50%) rotate('+(i%3-1)*16+'deg)'; box.append(c); }
-      return box;
-    }
-    const treeName = t => t.e.key.startsWith('dec') ? 'Candy Cane Tree' : t.e.token.many.replace(/^./, c => c.toUpperCase())+' Jar';
-    function treeCard(t) {
-      return {id:'tree', pic:() => piece('display', 'disp'), name:treeName(t), line:t.canes ? t.canes+' '+t.e.token.many+' ready to add' : 'Fills as you win '+t.e.token.many, price:'$2.99', part:(t.at+Math.min(t.canes, t.need))/t.of};
-    }
-    // A prize as the sticker it is won as; drawn again while its picture is on the way.
-    function prize(p, label) {
-      const c = el('canvas'); c.width = c.height = 156; let tries = 0; const paint = () => { const q = c.getContext('2d'), pic = workshopStickers.make(p); q.clearRect(0, 0, 156, 156); q.drawImage(pic, 0, 0, 156, 156); if (++tries < 8) setTimeout(paint, 180); }; paint(); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label);
-      return el('figure', '', c, el('figcaption', '', label));
-    }
-    const PRIZE = {scratch:n => n > 1 ? n+' scratches' : 'A scratch', coins:n => n+' coins', hammer:() => 'A hammer', freeze:() => 'A freeze', sand:() => 'An hourglass'};
-    function treeDetail(t, back) {
-      const many = t.e.token.many, mine = el('i', 'mine'), add = el('i', 'add'); mine.style.width = t.at/t.of*100+'%'; add.style.width = Math.min(t.of-t.at, t.canes)/t.of*100+'%';
-      const bar = el('div', 'goal', el('div', 'two', mine, add)); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuenow', t.at); bar.setAttribute('aria-valuemax', t.of); bar.setAttribute('aria-label', t.need+' more '+many+' for the next prize');
-      const gets = [...t.lots.map(p => prize(p, PRIZE[p.kind](p.amount))), ...t.golden ? [prize({kind:'toy', id:t.e.token.toy, amount:1}, 'The golden toy')] : []];
-      info(treeName(t), '', [[money({price:'$2.99'}), () => back(), 'go', true], ['Back', back]], false, {store:season(), parts:[
-        el('div', 'tree-sum', el('div', 'gain', sticker(t.e, 40), el('b', '', '+'+t.canes+' '+many)), el('span', '', t.need+' more for the next prize'), bar),
-        el('div', 'tree-wins', el('b', '', gets.length ? 'You will win' : 'Next prize'), el('div', '', ...gets.length ? gets : [prize(t.next, PRIZE[t.next.kind](t.next.amount))]))]});
+      return {list};
     }
     const money = g => g.buy ? g.price : g.price + ' · soon';
     function card(g) {
       const name = el('b', '', g.short ?? g.name); if (g.tag) name.append(el('small', 'tag', g.tag));
       const words = el('span', 'what', name, el('span', '', g.line)); if (g.part !== undefined) { const fill = el('i'); fill.style.width = Math.min(100, g.part*100)+'%'; words.append(el('span', 'track', fill)); }
-      const b = button('good' + (g.id === 'tree' ? ' big' : ''), '', () => g.id === 'tree' ? treeDetail(save().tree(), open) : detail(g)); b.append(g.id === 'tree' ? g.pic() : tile(g.pic()), words, el('span', 'price' + (g.buy ? ' coins' : '') + (g.off ? ' off' : ''), g.price)); return b;
+      const b = button('good', '', () => detail(g)); b.append(tile(g.pic()), words, el('span', 'price' + (g.buy ? ' coins' : '') + (g.off ? ' off' : ''), g.price)); return b;
     }
     function detail(g, back = open) {
       const lines = g.holds.map(([pic, text]) => el('li', '', pic ? art(pic, 34) : g.on ? sticker(g.on, 34) : el('span'), el('span', '', text)));
       info(g.name, g.line, [[g.soon ? 'Coming soon' : g.off && g.why ? g.why : g.buy ? 'Buy for '+g.price : money(g), () => { if (g.buy?.()) { sfx('coin'); refresh(); } back(); }, 'go', !g.buy || Boolean(g.off)], ['Back', back]], false, {store:season(), parts:[el('div', 'shown', g.pic()), el('ul', 'holds', ...lines)]});
     }
     function open() {
-      const {list, tree} = goods(), coins = save().peek().coins, pill = el('span', 'coinpill', el('img', 'coin'), el('b', '', coins.toLocaleString('en-US')));
+      const {list} = goods(), coins = save().peek().coins, pill = el('span', 'coinpill', el('img', 'coin'), el('b', '', coins.toLocaleString('en-US')));
       pill.firstChild.src = 'ui/main/coin.webp'; pill.firstChild.alt = ''; pill.setAttribute('aria-label', coins + ' coins');
       const top = el('div', 'shop-top', piece('counter', 'counter'), pill);
       const sign = el('p', 'sign', 'Tap a card to see what is inside.');
-      info('Workshop Store', '', [['Close', () => {}, 'go']], false, {store:season(), parts:[top, sign, el('div', 'goods', ...tree ? [card(treeCard(tree))] : [], ...list.map(card))]});
+      info('Workshop Store', '', [['Close', () => {}, 'go']], false, {store:season(), parts:[top, sign, el('div', 'goods', ...list.map(card))]});
     }
     // Out of hearts, for those without love notes: once a day with an offer.
     function noHearts(puzzle) {

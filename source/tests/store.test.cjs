@@ -18,3 +18,10 @@ test('hearts for coins, one offer a day, and the bonus pile grows with the token
 test('the last prize takes every day of the month',()=>{
   a.equal(at(2026,1,3).g.month().miles.at(-1).days,28);a.equal(at(2026,3,3).g.month().miles.at(-1).days,30);a.equal(at(2026,11,3).g.month().miles.at(-1).days,31);
 });
+test('the Starter Bundle can be bought once, and the mark is joined by the iCloud merge',()=>{
+  const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};};
+  const C=require('../app/campaign.js'),M=require('../app/merge.js'),g=C.open(mem(),{clock:()=>new Date(2026,7,3,12),random:()=>.5});g.state();
+  a.equal(g.owned('starter'),false);a.equal(g.own('starter'),true);a.equal(g.owned('starter'),true);a.equal(g.own('starter'),false,'a second purchase is not counted');
+  const x=g.state(),y={...x,marks:{}};a.equal(M.merge(y,x).marks['bought-starter'],1,'the other device learns it');
+});
+
