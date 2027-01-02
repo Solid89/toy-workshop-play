@@ -11,7 +11,7 @@ from build import FOLDERS
 
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID, DIST = ROOT / "android", ROOT / "dist"
-VERSION, NAME = 18, "1.18"                                          # raise both with every release
+VERSION, NAME = 19, "1.19"                                          # raise both with every release
 ENV = {**os.environ, "JAVA_TOOL_OPTIONS": "", "_JAVA_OPTIONS": ""}
 STORED = ("mp3", "webp", "png")                                   # already compressed
 
